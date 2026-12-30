@@ -162,10 +162,14 @@ def build_vectors() -> list[dict]:
         out.append(_vector("powerbank_always_on", g, powerbank.CMD_SET_AUTO_LOCK, powerbank.set_always_on_active_tlv(False)))
         out.append(_vector("powerbank_brightness", g, powerbank.CMD_SET_BRIGHTNESS, powerbank.set_brightness_tlv(60)))
         out.append(_vector("powerbank_mode", g, powerbank.CMD_SET_CHARGING_MODE, powerbank.set_charging_mode_tlv(powerbank.MODE_LONGEVITY)))
+        out.append(_vector("powerbank_mode_custom", g, powerbank.CMD_SET_CHARGING_MODE, powerbank.set_charging_mode_tlv(
+            powerbank.MODE_CUSTOM, profile_id=1, flags=0, c1_out=104, c1_in=62, c2_out=83, c2_in=38, a_out=22,
+        )))
         out.append(_vector("powerbank_pomodoro_switch", g, powerbank.CMD_SET_POMODORO, powerbank.set_pomodoro_switch_tlv(False)))
         out.append(_vector("powerbank_pomodoro_duration", g, powerbank.CMD_SET_POMODORO, powerbank.set_pomodoro_duration_tlv(1200)))
         out.append(_vector("powerbank_clock_switch", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_switch_tlv(True)))
         out.append(_vector("powerbank_clock_style", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_style_tlv(powerbank.CLOCK_STYLE_THEME_3)))
+        out.append(_vector("powerbank_clock_custom_text", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_custom_text_tlv("ANKER")))
         out.append(_vector("powerbank_clock_effective", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_effective_tlv(True)))
         out.append(_vector("powerbank_clock_format", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_format_tlv(True)))
         out.append(_vector("powerbank_protocol_mask", g, powerbank.CMD_SET_PROTOCOL_MASK, powerbank.set_protocol_mask_tlv(0x0001, 0x0003)))

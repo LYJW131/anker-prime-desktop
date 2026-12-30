@@ -146,7 +146,8 @@ func (b *Backend) seedPowerBank(id, name string) {
 	pb.BatteryHealthPercent, pb.ScreenBrightness = ip(100), ip(100)
 	pb.AutoLockIndex, pb.AlwaysOnActive = ip(0), bp(true)
 	pb.Language, pb.ChargingMode = ip(1), ip(0)
-	pb.ClockEnabled, pb.ClockAlways, pb.ClockFormat12h, pb.ClockStyle = bp(true), bp(false), bp(false), ip(2)
+	pb.ClockEnabled, pb.ClockAlways, pb.ClockFormat12h, pb.ClockCustom, pb.ClockStyle = bp(true), bp(false), bp(false), bp(false), ip(2)
+	pb.ClockCustomText = sp("ANKER")
 	pb.PomodoroSeconds, pb.PomodoroEnabled = ip(1500), bp(true)
 	pb.ThermalState, pb.FaultMask = ip(1), ip(0)
 }

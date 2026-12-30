@@ -155,11 +155,15 @@ func TestRequestsMatchPython(t *testing.T) {
 	add("powerbank_auto_lock", must(PowerBankAutoLockStep(2, 1)))
 	add("powerbank_always_on", PowerBankAlwaysOnStep(false, 1))
 	add("powerbank_brightness", must(PowerBankBrightnessStep(60, 1)))
-	add("powerbank_mode", must(PowerBankModeStep(PowerBankModeLongevity, 1)))
+	add("powerbank_mode", must(PowerBankModeStep(PowerBankModeLongevity, nil, 1)))
+	add("powerbank_mode_custom", must(PowerBankModeStep(PowerBankModeCustom, &PowerBankCustomProfile{
+		ProfileID: 1, Flags: 0, C1Out: 104, C1In: 62, C2Out: 83, C2In: 38, AOut: 22,
+	}, 1)))
 	add("powerbank_pomodoro_switch", PowerBankPomodoroSwitchStep(false, 1))
 	add("powerbank_pomodoro_duration", must(PowerBankPomodoroDurationStep(1200, 1)))
 	add("powerbank_clock_switch", PowerBankClockSwitchStep(true, 1))
 	add("powerbank_clock_style", must(PowerBankClockStyleStep(2, 0, 1)))
+	add("powerbank_clock_custom_text", must(PowerBankClockCustomTextStep("ANKER", 1)))
 	add("powerbank_clock_effective", PowerBankClockEffectiveStep(true, 1))
 	add("powerbank_clock_format", PowerBankClockFormatStep(true, 1))
 	add("powerbank_protocol_mask", PowerBankProtocolMaskStep(0x0001, 0x0003, 1))

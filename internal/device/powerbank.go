@@ -210,6 +210,7 @@ func (d *PowerBankDecoder) applySnapshot(plain []byte) {
 				flags := v.Payload[0]
 				s.ClockEnabled = ptr(flags&0x80 != 0)
 				s.ClockAlways = ptr(flags&0x40 != 0)
+				s.ClockCustom = ptr(flags&0x10 != 0)
 				s.ClockFormat12h = ptr(flags&0x08 != 0)
 				s.ClockStyle = ptr(int(v.Payload[1]))
 			}
@@ -219,11 +220,26 @@ func (d *PowerBankDecoder) applySnapshot(plain []byte) {
 				s.ChargingMode = intPtr(v.U)
 			}
 			continue
+		case t.Type == pbSnapCustomModeSlot:
+			if v := ff09.ReadTypedValue(t.Value); v.HasInt {
+				if v.U == 0 {
+					s.CustomModeSlot = nil
+				} else {
+					s.CustomModeSlot = intPtr(v.U)
+				}
+			}
+			continue
+		case t.Type == pbSnapCustomText:
+			if v := ff09.ReadTypedValue(t.Value); v.Tag == 0x04 {
+				s.ClockCustomText = ptr(string(v.Payload))
+			}
+			continue
 		case t.Type == pbSnapClockMirror:
 			if v := ff09.ReadTypedValue(t.Value); v.Tag == 0x04 && len(v.Payload) >= 3 {
 				flags := v.Payload[0]
 				s.ClockEnabled = ptr(flags&0x80 != 0)
 				s.ClockAlways = ptr(flags&0x40 != 0)
+				s.ClockCustom = ptr(flags&0x10 != 0 || v.Payload[1] == 1)
 				s.ClockFormat12h = ptr(flags&0x08 != 0)
 				s.ClockStyle = ptr(int(v.Payload[2]))
 			}

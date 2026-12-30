@@ -121,9 +121,11 @@ const (
 	pbSnapPomodoro       = 0xAC // typed u16 seconds
 	pbSnapLanguage       = 0xAD // 0=EN, 1=ZH
 	pbSnapClockState     = 0xAE // 10B struct: [flags, style, ...]
-	pbSnapChargingMode   = 0xAF // 0=Smart, 1=Custom, 2=Longevity
+	pbSnapChargingMode   = 0xAF // 0=Smart, 2=Longevity, 3=Custom
+	pbSnapCustomModeSlot = 0xB1 // 0=inactive, 1+=active custom slot
 	pbSnapShiftFirst     = 0xB2
 	pbSnapShiftLast      = 0xBE
+	pbSnapCustomText     = 0xC0 // variable-length 0..8B ASCII custom display text
 	pbSnapClockMirror    = 0xE1 // 10B struct mirroring 0xAE
 	pbSnapPomoEnable     = 0xE2 // [enabled, seconds u16le]
 )

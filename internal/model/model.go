@@ -48,15 +48,17 @@ type Model struct {
 	IdleSleep           bool     // can be released while idle so it sleeps
 	PortControl         bool     // per-port power switch (0x0207) & countdown (0x0209)
 	PortHistory         bool     // 6-hour paginated port history (0x020C)
-	ChargingModes       bool     // charging mode selector (0x0205/0x0206)
-	CustomPowerMode     bool     // custom per-port wattage profile (0x0206/0x020E)
-	DisplayBrightness   bool     // screen brightness 0..100 (0x0204)
-	AutoLockCount       int      // number of auto-lock timeout presets (5 on charger, 4 on powerbank)
-	AlwaysOnActive      bool     // keep screen awake while active (0x0203 A3)
-	ScreenRotation      bool     // manual orientation (0x020B) + auto-rotate (0x020D)
-	LanguageCount       int      // number of device UI languages (4 on charger, 2 on powerbank)
-	ClockScreensaver    bool     // clock screensaver toggle/style/format/effective (0x0207)
-	Pomodoro            bool     // Pomodoro timer switch & duration (0x0206)
+	ChargingModes           bool     // charging mode selector (0x0205/0x0206)
+	CustomPowerMode         bool     // charger custom output wattage profile (0x0206/0x020E)
+	BidirectionalCustomMode bool     // power bank custom bidirectional wattage budget (0x0205 mode=3)
+	DisplayBrightness       bool     // screen brightness 0..100 (0x0204)
+	AutoLockCount           int      // number of auto-lock timeout presets (5 on charger, 4 on powerbank)
+	AlwaysOnActive          bool     // keep screen awake while active (0x0203 A3)
+	ScreenRotation          bool     // manual orientation (0x020B) + auto-rotate (0x020D)
+	LanguageCount           int      // number of device UI languages (4 on charger, 2 on powerbank)
+	ClockScreensaver        bool     // clock screensaver toggle/style/format/effective (0x0207)
+	ClockCustomText         bool     // custom ASCII display text on clock screensaver (0x0207 A3=1 A8)
+	Pomodoro                bool     // Pomodoro timer switch & duration (0x0206)
 	ProtocolPorts       int      // number of USB-C ports configurable via 0x021D (3 or 2)
 	ProtocolBits        uint16   // supported protocol bitmask for 0x021D
 	DefaultProtocolMask uint16   // firmware default per-port mask for 0x021D
@@ -82,9 +84,9 @@ var Models = []Model{
 		ID: A110G, Family: FamilyPowerBank, Kind: device.KindPowerBank,
 		ModelByte: 0x0A,
 		IdleSleep: true,
-		ChargingModes: true,
+		ChargingModes: true, BidirectionalCustomMode: true,
 		DisplayBrightness: true, AutoLockCount: 4, AlwaysOnActive: true, LanguageCount: 2,
-		ClockScreensaver: true, Pomodoro: true,
+		ClockScreensaver: true, ClockCustomText: true, Pomodoro: true,
 		ProtocolPorts: 2, ProtocolBits: 0x0003, DefaultProtocolMask: 0x0003,
 		Ports: []string{"C1", "C2", "A", "DOCK"},
 	},

@@ -109,10 +109,13 @@ type PowerBank struct {
 	AlwaysOnActive       *bool    `json:"always_on_active"`
 	Language             *int     `json:"language"`
 	ChargingMode         *int     `json:"charging_mode"`
+	CustomModeSlot       *int     `json:"custom_mode_slot"`
 	ClockEnabled         *bool    `json:"clock_enabled"`
 	ClockAlways          *bool    `json:"clock_always"`
 	ClockFormat12h       *bool    `json:"clock_format_12h"`
+	ClockCustom          *bool    `json:"clock_custom"`
 	ClockStyle           *int     `json:"clock_style"`
+	ClockCustomText      *string  `json:"clock_custom_text"`
 
 	// ChargingKnown is set after the first telemetry frame. Until then the
 	// JSON carries null for charging, as the Python contract does.

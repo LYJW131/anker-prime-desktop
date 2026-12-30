@@ -288,6 +288,13 @@
         "body": "a10121a2020102fe0401000000"
       },
       {
+        "name": "powerbank_mode_custom",
+        "group": 15,
+        "command": 517,
+        "expects_response": null,
+        "body": "a10121a2020103a708040100683e532616fe0401000000"
+      },
+      {
         "name": "powerbank_pomodoro_switch",
         "group": 15,
         "command": 518,
@@ -314,6 +321,13 @@
         "command": 519,
         "expects_response": null,
         "body": "a10121a3020100a4050402000000fe0401000000"
+      },
+      {
+        "name": "powerbank_clock_custom_text",
+        "group": 15,
+        "command": 519,
+        "expects_response": null,
+        "body": "a10121a3020101a80604414e4b4552fe0401000000"
       },
       {
         "name": "powerbank_clock_effective",

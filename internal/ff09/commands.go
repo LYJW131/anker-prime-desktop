@@ -246,12 +246,55 @@ func PowerBankBrightnessStep(percent uint8, epoch uint32) (Step, error) {
 	return singleU8Step(CmdSetBrightness, 0xA2, percent, epoch), nil
 }
 
-// PowerBankModeStep builds 0x0205 (0=Smart, 1=Custom, 2=Longevity).
-func PowerBankModeStep(mode uint8, epoch uint32) (Step, error) {
-	if mode > PowerBankModeLongevity {
-		return Step{}, fmt.Errorf("ff09: powerbank mode %d out of range 0..2", mode)
+// PowerBankCustomProfile specifies a custom per-port power budget for 0x0205 mode=3.
+type PowerBankCustomProfile struct {
+	ProfileID uint8
+	Flags     uint8
+	C1Out     uint8
+	C1In      uint8
+	C2Out     uint8
+	C2In      uint8
+	AOut      uint8
+}
+
+// PowerBankModeStep builds 0x0205 (0=Smart, 2=Longevity, 3=Custom).
+func PowerBankModeStep(mode uint8, custom *PowerBankCustomProfile, epoch uint32) (Step, error) {
+	if mode != PowerBankModeSmart && mode != PowerBankModeLongevity && mode != PowerBankModeCustom {
+		return Step{}, fmt.Errorf("ff09: powerbank mode %d must be 0, 2, or 3", mode)
 	}
-	return singleU8Step(CmdPowerBankMode, 0xA2, mode, epoch), nil
+	tlvs := []TLV{
+		{0xA1, []byte{0x21}},
+		{0xA2, []byte{0x01, mode}},
+	}
+	if mode == PowerBankModeCustom {
+		if custom == nil {
+			return Step{}, fmt.Errorf("ff09: powerbank custom mode requires profile parameters")
+		}
+		if custom.ProfileID < 1 || custom.ProfileID > 254 {
+			return Step{}, fmt.Errorf("ff09: profile id %d out of range 1..254", custom.ProfileID)
+		}
+		if custom.C1Out < 20 || custom.C1Out > 140 || custom.C2Out < 20 || custom.C2Out > 140 {
+			return Step{}, fmt.Errorf("ff09: C1/C2 output must be in 20..140W")
+		}
+		if custom.C1In < 20 || custom.C1In > 80 || custom.C2In < 20 || custom.C2In > 80 {
+			return Step{}, fmt.Errorf("ff09: C1/C2 input must be in 20..80W")
+		}
+		if custom.AOut < 18 || custom.AOut > 22 {
+			return Step{}, fmt.Errorf("ff09: USB-A output %d must be in 18..22W", custom.AOut)
+		}
+		if int(custom.C1Out)+int(custom.C2Out)+int(custom.AOut) > 220 {
+			return Step{}, fmt.Errorf("ff09: total custom output exceeds 220W")
+		}
+		if int(custom.C1In)+int(custom.C2In) > 100 {
+			return Step{}, fmt.Errorf("ff09: total custom input exceeds 100W")
+		}
+		tlvs = append(tlvs, TLV{0xA7, []byte{
+			0x04, custom.ProfileID, custom.Flags,
+			custom.C1Out, custom.C1In, custom.C2Out, custom.C2In, custom.AOut,
+		}})
+	}
+	tlvs = append(tlvs, TLV{0xFE, EpochBytes(epoch)})
+	return newStep(GroupTelemetry, CmdPowerBankMode, tlvs, true, PauseSelect)
 }
 
 // PowerBankPomodoroSwitchStep builds 0x0206 A3 (14B, typed 5B FE).
@@ -289,6 +332,26 @@ func PowerBankClockStyleStep(styleIdx uint32, category uint8, epoch uint32) (Ste
 		{0xA1, []byte{0x21}},
 		{0xA3, []byte{0x01, category}},
 		{0xA4, append([]byte{0x04}, u32le(styleIdx)...)},
+		{0xFE, EpochBytes(epoch)},
+	}, true, PauseSelect)
+}
+
+// PowerBankClockCustomTextStep builds 0x0207 A3=1 + A8 to select Custom Display
+// and set 1..8 ASCII letters/spaces.
+func PowerBankClockCustomTextStep(text string, epoch uint32) (Step, error) {
+	if len(text) < 1 || len(text) > 8 {
+		return Step{}, fmt.Errorf("ff09: custom display text length %d out of range 1..8", len(text))
+	}
+	for i := range len(text) {
+		ch := text[i]
+		if !((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch == ' ') {
+			return Step{}, fmt.Errorf("ff09: custom display text accepts ASCII letters and spaces only")
+		}
+	}
+	return newStep(GroupTelemetry, CmdPowerBankClock, []TLV{
+		{0xA1, []byte{0x21}},
+		{0xA3, []byte{0x01, 0x01}},
+		{0xA8, append([]byte{0x04}, text...)},
 		{0xFE, EpochBytes(epoch)},
 	}, true, PauseSelect)
 }

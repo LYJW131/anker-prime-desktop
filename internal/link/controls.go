@@ -316,13 +316,25 @@ func (d *Device) SetAlwaysOnActive(ctx context.Context, enabled bool) error {
 	})
 }
 
-// SetPowerBankMode switches charging mode (0=Smart, 1=Custom, 2=Longevity).
-func (d *Device) SetPowerBankMode(ctx context.Context, mode uint8) error {
+// SetPowerBankMode switches charging mode (0=Smart, 2=Longevity, 3=Custom).
+func (d *Device) SetPowerBankMode(ctx context.Context, mode uint8, custom *device.PowerBankCustomModeParams) error {
 	if !d.cfg.Model.ChargingModes || d.cfg.Model.Family != model.FamilyPowerBank {
 		return fmt.Errorf("model %s does not support power bank modes", d.cfg.Model.ID)
 	}
+	var wireCustom *ff09.PowerBankCustomProfile
+	if custom != nil {
+		wireCustom = &ff09.PowerBankCustomProfile{
+			ProfileID: custom.ProfileID,
+			Flags:     custom.Flags,
+			C1Out:     custom.C1OutW,
+			C1In:      custom.C1InW,
+			C2Out:     custom.C2OutW,
+			C2In:      custom.C2InW,
+			AOut:      custom.AOutW,
+		}
+	}
 	return d.do(ctx, func(ctx context.Context, s *session) error {
-		st, err := ff09.PowerBankModeStep(mode, ff09.EpochOf(time.Now()))
+		st, err := ff09.PowerBankModeStep(mode, wireCustom, ff09.EpochOf(time.Now()))
 		if err != nil {
 			return err
 		}
@@ -373,6 +385,20 @@ func (d *Device) SetClockStyle(ctx context.Context, styleIdx uint32) error {
 	}
 	return d.do(ctx, func(ctx context.Context, s *session) error {
 		st, err := ff09.PowerBankClockStyleStep(styleIdx, 0, ff09.EpochOf(time.Now()))
+		if err != nil {
+			return err
+		}
+		return s.sendWrite(ctx, st, false)
+	})
+}
+
+// SetClockCustomText switches the clock screensaver to Custom Display with 1..8 ASCII letters/spaces.
+func (d *Device) SetClockCustomText(ctx context.Context, text string) error {
+	if !d.cfg.Model.ClockCustomText {
+		return fmt.Errorf("model %s has no custom clock display text", d.cfg.Model.ID)
+	}
+	return d.do(ctx, func(ctx context.Context, s *session) error {
+		st, err := ff09.PowerBankClockCustomTextStep(text, ff09.EpochOf(time.Now()))
 		if err != nil {
 			return err
 		}

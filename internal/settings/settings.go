@@ -13,15 +13,26 @@ type Settings struct {
 	Panel    Panel    `json:"panel"`
 }
 
+// PowerBankCustom remembers the last-applied bidirectional custom budget for a
+// power bank (the firmware echoes the active slot in 0xB1 but not per-port watts).
+type PowerBankCustom struct {
+	C1OutW uint8 `json:"c1_out_w"`
+	C1InW  uint8 `json:"c1_in_w"`
+	C2OutW uint8 `json:"c2_out_w"`
+	C2InW  uint8 `json:"c2_in_w"`
+	AOutW  uint8 `json:"a_out_w"`
+}
+
 // Device is one added device.
 type Device struct {
-	ID            string   `json:"id"`                       // the ble ID: the CoreBluetooth identifier on macOS, the address elsewhere
-	Model         string   `json:"model"`                    // a model.ID
-	Name          string   `json:"name"`                     // advertised name, which is the serial number
-	Nickname      string   `json:"nickname"`                 // the user's name for it; "" shows the model's name
-	Enabled       bool     `json:"enabled"`                  // keep it connected
-	IdleSleep     bool     `json:"idle_sleep"`               // release it while idle so it can sleep, where the model allows
-	ProtocolMasks []uint16 `json:"protocol_masks,omitempty"` // last-applied 0x021D masks (not echoed in telemetry)
+	ID              string           `json:"id"`                       // the ble ID: the CoreBluetooth identifier on macOS, the address elsewhere
+	Model           string           `json:"model"`                    // a model.ID
+	Name            string           `json:"name"`                     // advertised name, which is the serial number
+	Nickname        string           `json:"nickname"`                 // the user's name for it; "" shows the model's name
+	Enabled         bool             `json:"enabled"`                  // keep it connected
+	IdleSleep       bool             `json:"idle_sleep"`               // release it while idle so it can sleep, where the model allows
+	ProtocolMasks   []uint16         `json:"protocol_masks,omitempty"` // last-applied 0x021D masks (not echoed in telemetry)
+	CustomPowerBank *PowerBankCustom `json:"custom_powerbank,omitempty"`
 }
 
 // MenuBar is what the menu bar item shows.

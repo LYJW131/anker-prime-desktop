@@ -41,3 +41,14 @@ type CustomModeParams struct {
 	C2Watts   uint8
 	C3Watts   uint8
 }
+
+// PowerBankCustomModeParams configures a power bank custom power-budget profile.
+type PowerBankCustomModeParams struct {
+	ProfileID uint8
+	Flags     uint8
+	C1OutW    uint8
+	C1InW     uint8
+	C2OutW    uint8
+	C2InW     uint8
+	AOutW     uint8
+}

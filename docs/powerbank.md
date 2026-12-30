@@ -44,15 +44,16 @@ control writes on `v1.7.0.7` (`v0.0.5.2` MCU):
 | `0xAB` | **Packed timeout + always-on**: `(always_on << 7) \| timeout_idx` | moved `0x80..0x83` (`0x0203 A2`) and `0x80 ↔ 0x00` (`0x0203 A3`) |
 | `0xAC` | **Pomodoro timer, seconds** (`u16le`) | moved `1500 → 900 → 1200 → 1800 → 1500` on `0x0206 A2` |
 | `0xAD` | **Display language** (`0`=EN, `1`=ZH) | moved `1 ↔ 0` on `0x0202` |
-| `0xAE` | **Clock screensaver state** (10B): `byte[0]` (`bit7`=ON, `bit6`=Always, `bit3`=12h), `byte[1]` = style `0/1/2` | tracked all four `0x0207` sub-writes |
-| `0xAF` | **Charging mode** (`0`=Smart, `2`=Longevity) | moved `0 ↔ 2` on `0x0205` |
-| `0xE1` | **Clock screensaver mirror** (10B): `byte[0]` flags, `byte[1]` category, `byte[2]` style | XOR-matched `0xAE` on every `0x0207` transition |
+| `0xAE` | **Clock screensaver state** (10B): `byte[0]` (`bit7`=ON, `bit6`=Always, `bit4`=Custom, `bit3`=12h), `byte[1]` = style `0/1/2` | tracked all five `0x0207` sub-writes |
+| `0xAF` | **Charging mode** (`0`=Smart, `2`=Longevity, `3`=Custom) | moved `0 ↔ 2` and `0 ↔ 3` on `0x0205` |
+| `0xB1` | **Custom charging mode slot** (`0`=inactive, `1+`=active slot) | echoed `A7[0]=0x01` while `0xAF=0x03`, cleared to `0` on restore |
+| `0xC0` | **Custom clock display text** (`0..8` ASCII `[A-Za-z ]`, variable length) | tracked `"lyjw" → "ANKER" → "PRIME TE" → "lyjw"`; persists in flash after restoring Standard theme (`0x0200` total length varies 200–208 B) |
+| `0xE1` | **Clock screensaver mirror** (10B): `byte[0]` flags, `byte[1]` category (`0`=Standard, `1`=Custom), `byte[2]` standard theme `0/1/2` | XOR-matched `0xAE` on every `0x0207` transition |
 | `0xE2` | **Pomodoro mirror** `[enabled, seconds u16le]` | tracked `0x0206 A3` and `A2` |
 
-Still unidentified: `0xA3` (constant `7` across months), `0xA5`/`0xB0`/`0xB1`
-(`0`), `0xBE` (`0x0300 0xB1`: `5 → 6 → 27`, likely cycle or boot counter), and
-the 4-byte expansion between `0xBE` and `0xE1` on authenticated 204-byte
-snapshots.
+Still unidentified: `0xA3` (constant `7` across months), `0xA5`/`0xB0` (`0`),
+and `0xBE` (`0x0300 0xB1`: `5 → 6 → 27`, likely cycle or boot counter). All
+remaining bytes of the 200–208 B authenticated `0x0200` snapshot are decoded.
 
 ## Control commands (`grp=0x0F` → `grp=0x11` ACK `00 A1 01 31`)
 
@@ -67,9 +68,9 @@ while the rest take bare 4-byte `FE 04 <epoch>`:
 | `0x0202` | `A2(2):01 <0=EN,1=ZH> FE(4)` | Display language (`0xAD`) |
 | `0x0203` | `A2(2):01 <0=30s,1=1m,2=5m,3=30m> FE(4)` or `A3(2):01 <always_on 0/1> FE(4)` | Auto-lock & always-on while active (`0xAB`) |
 | `0x0204` | `A2(2):01 <0..100> FE(4)` | Screen brightness % (`0xAA`) |
-| `0x0205` | `A2(2):01 <0=Smart,2=Longevity> FE(4)` | Charging mode (`0xAF`) |
+| `0x0205` | `A2(2):01 <0=Smart,2=Longevity,3=Custom>` [`A7(8):04 <slot><flags><c1_out><c1_in><c2_out><c2_in><a_out>`] `FE(4)` | Charging mode (`0xAF`, `0xB1`); budgets: C1/C2 out 20–140W, in 20–80W, A out 18–22W, Σout≤220W, Σin≤100W |
 | `0x0206` | `A3(2):01 <0/1> FE(5):03<ep>` or `A2(3):02 <sec u16le> FE(5):03<ep>` | Pomodoro switch & duration 5–120m (`0xAC`, `0xE2`) |
-| `0x0207` | `A2(2):01<en>` / `A3(2):01 00 A4(5):04<style u32le>` / `A5(2):01<always>` / `A9(2):01<12h>` + `FE(4)` | Clock screensaver switch, standard theme 1–3 (`0..2`), effective time, 12/24h format (`0xAE`, `0xE1`) |
+| `0x0207` | `A2(2):01<en>` / `A3(2):01 00 A4(5):04<style u32le>` / `A3(2):01 01 A8(1+N):04<ascii>` / `A5(2):01<always>` / `A9(2):01<12h>` + `FE(4)` | Clock screensaver switch, standard theme 1–3 (`0..2`), custom display text (1–8 ASCII `[A-Za-z ]`), effective time, 12/24h format (`0xAE`, `0xC0`, `0xE1`) |
 | `0x021D` | `A2(5):04 <c1 u16le><c2 u16le> FE(5):03<ep>` | C1/C2 protocol mask (`bit0=UFCS`, `bit1=SCP`, default `0x0003`) |
 | `0x0223` | *(RX push every 120 s, 15B)* | Periodic region/heartbeat (`A2="CN"`, `A3=8`) |
 

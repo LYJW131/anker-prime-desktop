@@ -40,8 +40,8 @@ AUTO_LOCK_5M = 2
 AUTO_LOCK_30M = 3
 
 MODE_SMART = 0
-MODE_CUSTOM = 1
 MODE_LONGEVITY = 2
+MODE_CUSTOM = 3
 
 CLOCK_STYLE_THEME_1 = 0
 CLOCK_STYLE_THEME_2 = 1
@@ -125,6 +125,8 @@ SNAPSHOT_AUTO_LOCK_PACKED = 0xAB
 SNAPSHOT_LANGUAGE = 0xAD
 SNAPSHOT_CLOCK_STATE = 0xAE
 SNAPSHOT_CHARGING_MODE = 0xAF
+SNAPSHOT_CUSTOM_MODE_SLOT = 0xB1
+SNAPSHOT_CUSTOM_TEXT = 0xC0
 SNAPSHOT_CLOCK_MIRROR = 0xE1
 
 DIRECTION = {1: "out", 2: "in"}
@@ -160,10 +162,13 @@ class PowerBankState(DeviceState):
     always_on_active: Optional[bool] = None
     language: Optional[int] = None
     charging_mode: Optional[int] = None
+    custom_mode_slot: Optional[int] = None
     clock_enabled: Optional[bool] = None
     clock_always: Optional[bool] = None
     clock_format_12h: Optional[bool] = None
+    clock_custom: Optional[bool] = None
     clock_style: Optional[int] = None
+    clock_custom_text: Optional[str] = None
 
     def to_dict(self) -> dict:
         data = super().to_dict()
@@ -190,10 +195,13 @@ class PowerBankState(DeviceState):
                 "always_on_active": self.always_on_active,
                 "language": self.language,
                 "charging_mode": self.charging_mode,
+                "custom_mode_slot": self.custom_mode_slot,
                 "clock_enabled": self.clock_enabled,
                 "clock_always": self.clock_always,
                 "clock_format_12h": self.clock_format_12h,
+                "clock_custom": self.clock_custom,
                 "clock_style": self.clock_style,
+                "clock_custom_text": self.clock_custom_text,
             }
         )
         return data
@@ -240,11 +248,39 @@ def set_brightness_tlv(percent: int) -> list[tuple[int, bytes]]:
     return [(0xA1, b"\x21"), (0xA2, bytes([0x01, percent])), (0xFE, ff09.epoch_bytes())]
 
 
-def set_charging_mode_tlv(mode: int) -> list[tuple[int, bytes]]:
-    """0x0205: 0=Smart dynamic allocation, 2=Longevity (echoes in 0x0200 0xAF)."""
-    if mode not in (MODE_SMART, MODE_CUSTOM, MODE_LONGEVITY):
-        raise ValueError(f"charging mode {mode} out of range 0..2")
-    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, mode])), (0xFE, ff09.epoch_bytes())]
+def set_charging_mode_tlv(
+    mode: int,
+    *,
+    profile_id: int = 1,
+    flags: int = 0,
+    c1_out: int = 100,
+    c1_in: int = 60,
+    c2_out: int = 100,
+    c2_in: int = 40,
+    a_out: int = 20,
+) -> list[tuple[int, bytes]]:
+    """0x0205: 0=Smart dynamic, 2=Longevity, 3=Custom (echoes 0x0200 0xAF/0xB1)."""
+    if mode not in (MODE_SMART, MODE_LONGEVITY, MODE_CUSTOM):
+        raise ValueError(f"charging mode {mode} must be 0, 2, or 3")
+    tlvs: list[tuple[int, bytes]] = [(0xA1, b"\x21"), (0xA2, bytes([0x01, mode]))]
+    if mode == MODE_CUSTOM:
+        if not 1 <= profile_id <= 254:
+            raise ValueError(f"profile_id {profile_id} out of range 1..254")
+        for name, val in (("c1_out", c1_out), ("c2_out", c2_out)):
+            if not 20 <= val <= 140:
+                raise ValueError(f"{name}={val} must be in 20..140")
+        for name, val in (("c1_in", c1_in), ("c2_in", c2_in)):
+            if not 20 <= val <= 80:
+                raise ValueError(f"{name}={val} must be in 20..80")
+        if not 18 <= a_out <= 22:
+            raise ValueError(f"a_out={a_out} must be in 18..22")
+        if c1_out + c2_out + a_out > 220:
+            raise ValueError("total custom output exceeds 220W")
+        if c1_in + c2_in > 100:
+            raise ValueError("total custom input exceeds 100W")
+        tlvs.append((0xA7, bytes([0x04, profile_id, flags & 0xFF, c1_out, c1_in, c2_out, c2_in, a_out])))
+    tlvs.append((0xFE, ff09.epoch_bytes()))
+    return tlvs
 
 
 def set_pomodoro_switch_tlv(enabled: bool) -> list[tuple[int, bytes]]:
@@ -284,6 +320,21 @@ def set_clock_style_tlv(style_idx: int, category: int = 0) -> list[tuple[int, by
         (0xA1, b"\x21"),
         (0xA3, bytes([0x01, category & 0xFF])),
         (0xA4, b"\x04" + struct.pack("<I", style_idx & 0xFFFFFFFF)),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def set_clock_custom_text_tlv(text: str) -> list[tuple[int, bytes]]:
+    """0x0207 A3=1 + A8: switch to Custom Display and set 1..8 ASCII [A-Za-z ] text."""
+    if not 1 <= len(text) <= 8:
+        raise ValueError(f"custom display text length {len(text)} out of range 1..8")
+    if any(not (("A" <= ch <= "Z") or ("a" <= ch <= "z") or ch == " ") for ch in text):
+        raise ValueError("custom display text accepts ASCII letters and spaces only")
+    raw = text.encode("ascii")
+    return [
+        (0xA1, b"\x21"),
+        (0xA3, b"\x01\x01"),
+        (0xA8, b"\x04" + raw),
         (0xFE, ff09.epoch_bytes()),
     ]
 
@@ -453,6 +504,7 @@ def parse_snapshot(payload: bytes, state: PowerBankState) -> PowerBankState:
                 flags = decoded.payload[0]
                 state.clock_enabled = bool(flags & 0x80)
                 state.clock_always = bool(flags & 0x40)
+                state.clock_custom = bool(flags & 0x10)
                 state.clock_format_12h = bool(flags & 0x08)
                 state.clock_style = decoded.payload[1]
             continue
@@ -461,12 +513,23 @@ def parse_snapshot(payload: bytes, state: PowerBankState) -> PowerBankState:
             if decoded.u is not None:
                 state.charging_mode = decoded.u
             continue
+        elif tlv_type == SNAPSHOT_CUSTOM_MODE_SLOT:
+            decoded = ff09.read_typed_value(value)
+            if decoded.u is not None:
+                state.custom_mode_slot = None if decoded.u == 0 else decoded.u
+            continue
+        elif tlv_type == SNAPSHOT_CUSTOM_TEXT:
+            decoded = ff09.read_typed_value(value)
+            if decoded.tag == 0x04:
+                state.clock_custom_text = decoded.payload.decode("ascii", errors="replace")
+            continue
         elif tlv_type == SNAPSHOT_CLOCK_MIRROR:
             decoded = ff09.read_typed_value(value)
             if decoded.tag == 0x04 and len(decoded.payload) >= 3:
                 flags = decoded.payload[0]
                 state.clock_enabled = bool(flags & 0x80)
                 state.clock_always = bool(flags & 0x40)
+                state.clock_custom = bool(flags & 0x10) or decoded.payload[1] == 1
                 state.clock_format_12h = bool(flags & 0x08)
                 state.clock_style = decoded.payload[2]
             continue

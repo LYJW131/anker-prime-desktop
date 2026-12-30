@@ -126,8 +126,8 @@ const (
 	ChargerFixedDualLaptop uint8 = 1
 
 	PowerBankModeSmart     uint8 = 0
-	PowerBankModeCustom    uint8 = 1
 	PowerBankModeLongevity uint8 = 2
+	PowerBankModeCustom    uint8 = 3
 )
 
 // Cover transfer parameters.

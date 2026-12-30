@@ -213,12 +213,17 @@ func (b *Backend) SetAlwaysOnActive(deviceID string, enabled bool) {
 	d.Notify()
 }
 
-func (b *Backend) SetPowerBankMode(deviceID string, mode uint8) {
+func (b *Backend) SetPowerBankMode(deviceID string, mode uint8, custom *device.PowerBankCustomModeParams) {
 	d, ok := b.demoConnected(deviceID)
 	if !ok || d.PowerBank == nil {
 		return
 	}
 	d.PowerBank.ChargingMode = ip(int(mode))
+	if mode == 3 && custom != nil {
+		d.PowerBank.CustomModeSlot = ip(int(custom.ProfileID))
+	} else {
+		d.PowerBank.CustomModeSlot = nil
+	}
 	d.Notify()
 }
 
@@ -254,7 +259,18 @@ func (b *Backend) SetClockStyle(deviceID string, style uint32) {
 	if !ok || d.PowerBank == nil {
 		return
 	}
+	d.PowerBank.ClockCustom = bp(false)
 	d.PowerBank.ClockStyle = ip(int(style))
+	d.Notify()
+}
+
+func (b *Backend) SetClockCustomText(deviceID string, text string) {
+	d, ok := b.demoConnected(deviceID)
+	if !ok || d.PowerBank == nil {
+		return
+	}
+	d.PowerBank.ClockCustom = bp(true)
+	d.PowerBank.ClockCustomText = sp(text)
 	d.Notify()
 }
 

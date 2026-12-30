@@ -143,4 +143,16 @@ func TestCommandValidation(t *testing.T) {
 	if _, err := PowerBankPomodoroDurationStep(30, 1); err == nil {
 		t.Error("too-short pomodoro accepted")
 	}
+	if _, err := PowerBankModeStep(PowerBankModeCustom, nil, 1); err == nil {
+		t.Error("nil powerbank custom profile accepted")
+	}
+	if _, err := PowerBankModeStep(PowerBankModeCustom, &PowerBankCustomProfile{ProfileID: 1, C1Out: 140, C1In: 60, C2Out: 100, C2In: 40, AOut: 20}, 1); err == nil {
+		t.Error(">220W powerbank custom output accepted")
+	}
+	if _, err := PowerBankClockCustomTextStep("ANKER20K", 1); err == nil {
+		t.Error("digits in powerbank custom display text accepted")
+	}
+	if _, err := PowerBankClockCustomTextStep("TOO LONG!!", 1); err == nil {
+		t.Error(">8 char powerbank custom display text accepted")
+	}
 }

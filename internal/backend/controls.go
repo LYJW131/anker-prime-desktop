@@ -162,9 +162,14 @@ func (b *Backend) SetAlwaysOnActive(deviceID string, enabled bool) {
 	}, nil)
 }
 
-func (b *Backend) SetPowerBankMode(deviceID string, mode uint8) {
+func (b *Backend) SetPowerBankMode(deviceID string, mode uint8, custom *device.PowerBankCustomModeParams) {
+	var cp *device.PowerBankCustomModeParams
+	if custom != nil {
+		v := *custom
+		cp = &v
+	}
 	b.runControl(deviceID, func(ctx context.Context, d *link.Device) error {
-		return d.SetPowerBankMode(ctx, mode)
+		return d.SetPowerBankMode(ctx, mode, cp)
 	}, nil)
 }
 
@@ -189,6 +194,12 @@ func (b *Backend) SetClockEnabled(deviceID string, enabled bool) {
 func (b *Backend) SetClockStyle(deviceID string, style uint32) {
 	b.runControl(deviceID, func(ctx context.Context, d *link.Device) error {
 		return d.SetClockStyle(ctx, style)
+	}, nil)
+}
+
+func (b *Backend) SetClockCustomText(deviceID string, text string) {
+	b.runControl(deviceID, func(ctx context.Context, d *link.Device) error {
+		return d.SetClockCustomText(ctx, text)
 	}, nil)
 }
 

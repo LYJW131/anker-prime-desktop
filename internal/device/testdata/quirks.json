@@ -2026,10 +2026,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -2101,10 +2104,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -2176,10 +2182,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -2251,10 +2260,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -2326,10 +2338,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -2401,10 +2416,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -2476,10 +2494,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -2551,10 +2572,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    }
   ]
@@ -2670,10 +2694,13 @@
      "always_on_active": false,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -2783,10 +2810,13 @@
      "always_on_active": false,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -2896,10 +2926,13 @@
      "always_on_active": false,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -3009,10 +3042,13 @@
      "always_on_active": false,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -3122,10 +3158,13 @@
      "always_on_active": false,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    }
   ]
@@ -3165,10 +3204,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -3202,10 +3244,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    },
    {
@@ -3239,10 +3284,13 @@
      "always_on_active": null,
      "language": null,
      "charging_mode": null,
+     "custom_mode_slot": null,
      "clock_enabled": null,
      "clock_always": null,
      "clock_format_12h": null,
-     "clock_style": null
+     "clock_custom": null,
+     "clock_style": null,
+     "clock_custom_text": null
     }
    }
   ]

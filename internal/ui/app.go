@@ -59,11 +59,12 @@ type Backend interface {
 	FetchPortHistory(deviceID string)
 
 	SetAlwaysOnActive(deviceID string, enabled bool)
-	SetPowerBankMode(deviceID string, mode uint8)
+	SetPowerBankMode(deviceID string, mode uint8, custom *device.PowerBankCustomModeParams)
 	SetPomodoroEnabled(deviceID string, enabled bool)
 	SetPomodoroSeconds(deviceID string, seconds uint16)
 	SetClockEnabled(deviceID string, enabled bool)
 	SetClockStyle(deviceID string, style uint32)
+	SetClockCustomText(deviceID string, text string)
 	SetClockAlways(deviceID string, always bool)
 	SetClockFormat12h(deviceID string, use12h bool)
 }

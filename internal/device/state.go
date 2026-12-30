@@ -74,10 +74,13 @@ func (p PowerBank) Clone() PowerBank {
 	p.AlwaysOnActive = clonePtr(p.AlwaysOnActive)
 	p.Language = clonePtr(p.Language)
 	p.ChargingMode = clonePtr(p.ChargingMode)
+	p.CustomModeSlot = clonePtr(p.CustomModeSlot)
 	p.ClockEnabled = clonePtr(p.ClockEnabled)
 	p.ClockAlways = clonePtr(p.ClockAlways)
 	p.ClockFormat12h = clonePtr(p.ClockFormat12h)
+	p.ClockCustom = clonePtr(p.ClockCustom)
 	p.ClockStyle = clonePtr(p.ClockStyle)
+	p.ClockCustomText = clonePtr(p.ClockCustomText)
 	return p
 }
 
