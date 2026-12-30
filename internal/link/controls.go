@@ -19,6 +19,13 @@ const (
 // snapshot on models whose settings echo only in 0x0200 (the power bank).
 func (s *session) sendWrite(ctx context.Context, st ff09.Step, allowIntermediateBadBody bool) error {
 	st.ExpectReply = true
+	pause := st.Pause
+	if allowIntermediateBadBody {
+		// Defer post-step drain until after any follow-up 0x00 ACK arrives;
+		// otherwise draining PauseSelect (150ms) inside step() swallows the
+		// final 0x00 ACK that A2687 emits ~119ms after its intermediate 0x04.
+		st.Pause = 0
+	}
 	reply, err := s.step(ctx, st)
 	if err != nil {
 		return err
@@ -35,6 +42,9 @@ func (s *session) sendWrite(ctx context.Context, st ff09.Step, allowIntermediate
 				ack = nextAck
 			}
 		}
+	}
+	if allowIntermediateBadBody && pause > 0 {
+		s.drain(ctx, pause)
 	}
 	if !ack.OK() {
 		return &CommandRejectedError{Command: st.Command, Result: ack.Result}

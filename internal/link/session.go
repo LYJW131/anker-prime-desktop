@@ -13,9 +13,10 @@ import (
 // session is one connection: it owns the cipher, the reassembly buffer and
 // the decoder, and only its goroutine touches them.
 type session struct {
-	d   *Device
-	p   *ble.Peripheral
-	uid string
+	d       *Device
+	p       *ble.Peripheral
+	writeFn func(context.Context, []byte) error // test hook; nil uses p.WriteContext
+	uid     string
 
 	crypto *ff09.Crypto
 	asm    ff09.Assembler
@@ -215,7 +216,12 @@ func (s *session) arm(ctx context.Context) error {
 // pauses, decoding whatever else arrives meanwhile. It returns the reply's
 // plaintext.
 func (s *session) step(ctx context.Context, st ff09.Step) ([]byte, error) {
-	if err := s.p.WriteContext(ctx, ff09.WriteCharUUID, st.Frame(s.crypto), false); err != nil {
+	wire := st.Frame(s.crypto)
+	if s.writeFn != nil {
+		if err := s.writeFn(ctx, wire); err != nil {
+			return nil, err
+		}
+	} else if err := s.p.WriteContext(ctx, ff09.WriteCharUUID, wire, false); err != nil {
 		return nil, err
 	}
 	var reply []byte
@@ -235,11 +241,15 @@ func (s *session) step(ctx context.Context, st ff09.Step) ([]byte, error) {
 func (s *session) await(ctx context.Context, cmd uint16, wait time.Duration) ([]byte, error) {
 	t := time.NewTimer(wait)
 	defer t.Stop()
+	var pDone <-chan struct{}
+	if s.p != nil {
+		pDone = s.p.Done()
+	}
 	for {
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-s.p.Done():
+		case <-pDone:
 			return nil, s.p.Err()
 		case <-t.C:
 			return nil, ErrNoResponse
@@ -257,11 +267,15 @@ func (s *session) await(ctx context.Context, cmd uint16, wait time.Duration) ([]
 func (s *session) drain(ctx context.Context, d time.Duration) {
 	t := time.NewTimer(d)
 	defer t.Stop()
+	var pDone <-chan struct{}
+	if s.p != nil {
+		pDone = s.p.Done()
+	}
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-s.p.Done():
+		case <-pDone:
 			return
 		case <-t.C:
 			return
