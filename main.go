@@ -16,6 +16,7 @@ import (
 func main() {
 	demoFlag := flag.Bool("demo", false, "run on a made-up backend instead of Bluetooth")
 	shots := flag.String("shots", "", "capture every screen into this directory as PNGs, then quit")
+	headless := flag.Bool("headless", false, "with -shots, render offscreen via MyGo Tester without opening windows")
 	theme := flag.String("theme", "", "force the theme: light or dark")
 	data := flag.String("data", "", "keep settings and caches under this directory")
 	lang := flag.String("lang", "", "show this language for one run: en, zh-Hans or ja")
@@ -27,7 +28,14 @@ func main() {
 		// kept nowhere.
 		os.Setenv("MYGO_LOCALE", *lang)
 	}
-	opts := app.Options{Shots: *shots, Theme: *theme, DataDir: *data, Lang: *lang, Live: *live}
+	opts := app.Options{
+		Shots:    *shots,
+		Headless: *headless,
+		Theme:    *theme,
+		DataDir:  *data,
+		Lang:     *lang,
+		Live:     *live,
+	}
 	if *demoFlag || (*shots != "" && !*live) {
 		opts.Backend = demo.New()
 	} else {

@@ -4,6 +4,7 @@
 package app
 
 import (
+	"context"
 	"encoding/json"
 	"log/slog"
 	"os"
@@ -12,7 +13,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/updater/native"
+	"github.com/egoist/mygo/plugins/updater"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/LYJW131/anker-prime-desktop/internal/settings"
@@ -25,6 +26,10 @@ import (
 // (package demo) is one; the BLE backend is the other.
 type Backend = appui.Backend
 
+type closer interface {
+	Close()
+}
+
 // Options are the command line's choices.
 type Options struct {
 	// Backend drives the devices. Required.
@@ -36,6 +41,8 @@ type Options struct {
 	// Shots captures every screen into this directory as PNGs, then quits.
 	// It keeps the settings in memory.
 	Shots string
+	// Headless renders -shots offscreen via ui.NewTester without opening OS windows.
+	Headless bool
 	// Lang is the language the run shows, set for one run through
 	// MYGO_LOCALE; the shots of another language than the usual capture
 	// the main pages only.
@@ -62,10 +69,8 @@ type App struct {
 	panelH int
 	tray   *trayItem
 
-	quitting bool
-	// dock is the activation policy last set; menuSet and menuSidebar what
-	// the menu bar was last built for; appearance the theme source last
-	// handed to MyGo.
+	quitting    bool
+	stopTick    context.CancelFunc
 	dock        mygo.ActivationPolicy
 	menuSet     bool
 	menuSidebar bool
@@ -81,7 +86,11 @@ const viewStateFile = "view.json"
 
 // Run runs the app until it quits.
 func Run(opts Options) error {
-	a := &App{opts: opts, be: opts.Backend, log: slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))}
+	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	if opts.Shots != "" && opts.Headless {
+		return runHeadlessShots(opts, log)
+	}
+	a := &App{opts: opts, be: opts.Backend, log: log}
 	mygo.App.SetName("Anker Prime Desktop")
 	if opts.DataDir != "" {
 		mygo.App.SetPath(mygo.PathUserData, filepath.Join(opts.DataDir, "data"))
@@ -104,9 +113,8 @@ func Run(opts Options) error {
 	})
 	mygo.App.OnSecondInstance(func([]string, string) { mygo.RunOnMain(a.ShowWindow) })
 	if opts.Shots == "" {
-		// Sparkle's window in native UI: a background check 10 s after
-		// launch and daily, in the language the app shows.
-		mygo.Use(native.Plugin)
+		// Sparkle-style native update UI: checks 10s after launch and daily.
+		mygo.Use(updater.Plugin)
 	}
 	mygo.App.WhenReady(a.ready)
 	return mygo.App.Run()
@@ -114,7 +122,6 @@ func Run(opts Options) error {
 
 func (a *App) ready() {
 	if err := appui.RegisterFonts(); err != nil {
-		// The system's monospace face stands in; the app still works.
 		a.log.Warn("embedded fonts unreadable", "error", err)
 	}
 	dir, err := mygo.App.Path(mygo.PathUserData)
@@ -129,87 +136,109 @@ func (a *App) ready() {
 		if err != nil {
 			a.log.Warn("settings unreadable; starting from the defaults", "error", err)
 		}
-		a.store.Settings = s
+		a.store.SetSettings(s)
 		a.followLanguage(s.Language)
 		if data, err := os.ReadFile(filepath.Join(a.dir, viewStateFile)); err == nil {
 			_ = json.Unmarshal(data, &vs)
 		}
 	}
-	a.view = &appui.App{Store: a.store, Dev: a.be, Act: a, Theme: a.opts.Theme, SidebarHidden: vs.HideSidebar}
-	a.view.ScrollbarsAlways = scrollbarsAlways()
-	a.view.Opaque = a.opaque()
-	a.appearance = appearanceOf(a.view)
-	mygo.Theme.SetSource(a.appearance)
+	a.view = appui.NewApp(appui.Config{
+		Store:            a.store,
+		Dev:              a.be,
+		Act:              a,
+		Theme:            a.opts.Theme,
+		SidebarHidden:    vs.HideSidebar,
+		ScrollbarsAlways: scrollbarsAlways(),
+		Opaque:           a.opaque(),
+		ShowUpdateAction: a.opts.Shots == "",
+	})
+	a.syncAppearance()
 
 	a.win = mygo.NewWindow(mygo.WindowOptions{
 		Title:           locales.AppName(),
-		Width:           1100,
-		Height:          720,
+		Width:           1120,
+		Height:          740,
 		MinWidth:        820,
 		MinHeight:       560,
 		StateKey:        "main",
 		Hidden:          true,
 		TitleBarStyle:   mygo.TitleBarHidden,
 		Vibrancy:        mygo.VibrancySidebar,
-		BackgroundColor: "light-dark(#f6f7fa, #111219)",
-		Content: ui.View(func(c *ui.Context) {
-			a.view.View(c)
-			a.syncAppearance()
-			a.syncMenu()
-		}),
+		BackgroundColor: "light-dark(#f5f6f8, #0d0e13)",
+		Content:         ui.View(a.view.View),
 	})
 	a.win.OnClose(func(e *mygo.CloseEvent) {
-		// Closing the window keeps the app in the menu bar; the menu's
-		// Quit ends it.
+		// Closing the window keeps the app in the menu bar; Quit ends it.
 		if !a.quitting {
 			e.PreventDefault()
 			a.win.Hide()
 		}
 	})
 	mygo.App.OnLocaleChanged(func(string) {
-		// What was set once says the new language: the window's title, the
-		// menu bar's menus; the menu bar item's menu is made on each click.
 		a.win.SetTitle(locales.AppName())
 		a.menuSet = false
 		a.syncMenu()
 		a.syncTray()
+		a.view.NotifyLocale()
 	})
 	a.win.OnShow(a.syncDock)
 	a.win.OnHide(a.syncDock)
 	mygo.Theme.OnUpdated(func() {
 		opaque := a.opaque()
-		a.post(func() { a.view.Opaque = opaque })
+		a.post(func() { a.view.SetOpaque(opaque) })
 	})
+	tickCtx, cancelTick := context.WithCancel(context.Background())
+	a.stopTick = cancelTick
 	mygo.App.OnWillQuit(func(*mygo.QuitEvent) {
+		if a.stopTick != nil {
+			a.stopTick()
+		}
+		if c, ok := a.be.(closer); ok {
+			c.Close()
+		}
 		if a.tray != nil {
 			a.tray.destroy()
 		}
 	})
+	a.syncMenu()
 	a.tray = newTray(a)
 	a.be.Start(a.store)
 	a.syncTray()
-	// The store's clock moves without a frame: the title follows it.
+
+	// Stoppable 1-second tick for menu bar title & relative staleness/toasts.
 	go func() {
-		for range time.Tick(time.Second) {
-			mygo.RunOnMain(a.syncTray)
+		t := time.NewTicker(time.Second)
+		defer t.Stop()
+		for {
+			select {
+			case <-tickCtx.Done():
+				return
+			case <-t.C:
+				mygo.RunOnMain(func() {
+					if a.quitting {
+						return
+					}
+					a.store.NotifyTick()
+					a.syncTray()
+				})
+			}
 		}
 	}()
+
 	a.showWindow()
 	if a.opts.Shots != "" {
 		go a.captureScreens(a.opts.Shots)
 	}
 }
 
-// post runs fn on the UI thread, then refreshes the menu bar item and
-// redraws the window and the panel.
+// post runs fn on the UI thread, then refreshes the menu bar item.
 func (a *App) post(fn func()) {
 	mygo.RunOnMain(func() {
+		if a.quitting {
+			return
+		}
 		fn()
 		a.syncTray()
-		a.win.Invalidate()
-		if a.panel != nil {
-			a.panel.Invalidate()
-		}
 	})
 }
 
@@ -220,20 +249,22 @@ func (a *App) opaque() bool {
 	return a.opts.Shots != "" || mygo.Theme.Preferences().ReduceTransparency
 }
 
-// syncAppearance has the window's own appearance, which its material and
-// window controls take, follow the theme the view shows, once a frame
-// changed it. The call goes through the main loop, not inside the frame.
+// syncAppearance keeps the native window appearance (material & window chrome)
+// synchronized with the chosen theme synchronously on the UI thread.
 func (a *App) syncAppearance() {
+	if a.view == nil {
+		return
+	}
 	if src := appearanceOf(a.view); src != a.appearance {
 		a.appearance = src
-		go mygo.Theme.SetSource(src)
+		mygo.Theme.SetSource(src)
 	}
 }
 
-// appearanceOf is the appearance v shows: the screenshots' or the
-// settings' choice, else the system's.
+// appearanceOf is the appearance v shows: the override or settings choice,
+// else the system's.
 func appearanceOf(v *appui.App) mygo.ThemeSource {
-	theme := v.Theme
+	theme := v.ThemeOverride()
 	if theme == "" {
 		theme = v.Store.Settings.Theme
 	}
@@ -257,6 +288,7 @@ func (a *App) syncDock() {
 		a.dock = want
 		mygo.App.SetActivationPolicy(want)
 		a.menuSet = false
+		a.syncMenu()
 	}
 }
 
@@ -272,15 +304,13 @@ func (a *App) togglePanel() {
 	}
 	h := a.panelH
 	if h == 0 {
-		h = 520
+		h = 480
 	}
 	a.panel = mygo.NewFlyout(mygo.FlyoutOptions{
 		Tray:      a.tray.t,
 		Placement: mygo.PlacementBottom,
 		Gap:       4,
 		Width:     appui.PanelWidth,
-		// Opened at the height the last one fitted, it does not show at
-		// another for the frames before the view measures its content.
 		Height:    h,
 		Focusable: true,
 		Shadow:    true,
@@ -305,15 +335,14 @@ func (a *App) saveViewState() {
 	if a.opts.Shots != "" {
 		return
 	}
-	data, _ := json.Marshal(viewState{HideSidebar: a.view.SidebarHidden})
+	data, _ := json.Marshal(viewState{HideSidebar: a.view.SidebarHidden()})
 	if err := settings.WriteAtomic(filepath.Join(a.dir, viewStateFile), data); err != nil {
 		a.log.Warn("view state not saved", "error", err)
 	}
 }
 
 // followLanguage shows the language the settings choose, "" following
-// the system's. A run whose language MYGO_LOCALE chooses (-lang, `mygo dev
-// -lang`) keeps it, and a run capturing screens touches nothing kept.
+// the system's.
 func (a *App) followLanguage(tag string) {
 	if a.opts.Shots != "" || os.Getenv("MYGO_LOCALE") != "" {
 		return

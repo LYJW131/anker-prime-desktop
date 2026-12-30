@@ -13,21 +13,24 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Vet
-        run: go vet ./...
-      - name: Test
-        run: go test ./...
+      - name: Vet and MyGo static checks
+        run: |
+          go vet ./...
+          go tool mygo vet
+      - name: Test with MyGo accessibility and scene parity checks
+        run: |
+          MYGO_CHECK_ACCESS=1 MYGO_CHECK_SCENE=1 go test ./...
       - name: Contract is up to date
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install -q cryptography
           "$RUNNER_TEMP/venv/bin/python" tools/contract.py verify
-      - name: Catalogs are generated
+      - name: Catalogs are complete and up to date
         run: |
-          go tool mygo generate
+          go tool mygo i18n check -generated
           git diff --exit-code locales/catalog_gen.go
       - name: Build the app
-        run: go tool mygo build -platform darwin/arm64 -skip-dmg
+        run: go tool mygo build -platform darwin/arm64 -skip-dmg -skip-notarize -sign -
 
   cross:
     runs-on: ubuntu-latest
@@ -40,5 +43,7 @@ jobs:
         run: |
           GOOS=windows GOARCH=amd64 go vet ./...
           GOOS=linux GOARCH=amd64 go vet ./...
+      - name: Test UI parity on Linux
+        run: MYGO_CHECK_ACCESS=1 MYGO_CHECK_SCENE=1 go test ./...
       - name: Build for Windows and Linux
-        run: go tool mygo build -platform "windows/amd64,linux/amd64"
+        run: go tool mygo build -platform "windows/amd64,linux/amd64" -skip-installer

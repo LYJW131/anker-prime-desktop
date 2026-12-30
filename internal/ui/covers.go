@@ -3,314 +3,402 @@ package ui
 import (
 	"fmt"
 	"math"
-	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/LYJW131/anker-prime-desktop/internal/cover"
-	"github.com/LYJW131/anker-prime-desktop/internal/link"
-	"github.com/LYJW131/anker-prime-desktop/internal/store"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/theme"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/uikit"
 	"github.com/LYJW131/anker-prime-desktop/locales"
 )
 
-// coversForm is the cover page's state between frames.
-type coversForm struct {
-	renaming   *cover.Item
-	renameOpen bool
-	name       string
-	removing   *cover.Item
-	removeOpen bool
-	// jobSeen is the picture of the job the store last held, since
-	// jobFrom.
-	jobSeen int
-	jobFrom time.Time
+func isCurrentCover(d dev, it cover.Item) bool {
+	ch := d.charger()
+	if ch.ScreensaverID == nil {
+		return false
+	}
+	return (*ch.ScreensaverID & 0xffff) == (it.ID & 0xffff)
 }
 
-// jobShown is the cover job the views show: a selection the charger
-// answers at once shows only its answer, a push its progress once it ran
-// statusDelay, a failure at once.
-func (a *App) jobShown(c *ui.Context) *link.CoverJob {
-	f := &a.covers
-	job := a.Store.CoverJob
-	if job == nil {
-		f.jobSeen = 0
-		return nil
+func (a *App) coverGridCols(c *ui.Context) int {
+	avail := min(a.devContentWidth(c), theme.ContentMaxW) - 56
+	switch {
+	case avail >= 760:
+		return 4
+	case avail >= 520:
+		return 3
+	default:
+		return 2
 	}
-	if job.ID != f.jobSeen {
-		f.jobSeen, f.jobFrom = job.ID, c.Now()
-	}
-	if job.Err != nil || waited(c, true, f.jobFrom) {
-		return job
-	}
-	return nil
 }
 
-// thumbKey names a decoded picture: the same id with other pixels is
-// another picture.
-type thumbKey struct {
-	id   int
-	hash uint32
-}
+// renderCoversTab renders the charger's 240x240 screen cover gallery and transfer progress.
+func (a *App) renderCoversTab(c *ui.Context, d dev) {
+	dropOver := ui.NewSignal(false)
 
-// thumb is a library picture, decoded once.
-func (a *App) thumb(it cover.Item) *ui.Bitmap {
-	key := thumbKey{it.ID, it.Hash}
-	if a.thumbs == nil {
-		a.thumbs = map[thumbKey]*ui.Bitmap{}
-	}
-	if b, ok := a.thumbs[key]; ok {
-		return b
-	}
-	var b *ui.Bitmap
-	if data := a.Dev.CoverData(it); len(data) > 0 {
-		b, _ = ui.DecodeBitmap(data)
-	}
-	a.thumbs[key] = b
-	return b
-}
-
-// currentCover is the library's picture a charger shows. The charger
-// reports only the low 16 bits of its id.
-func (a *App) currentCover(d dev) (cover.Item, bool) {
-	id := d.charger().ScreensaverID
-	if id == nil {
-		return cover.Item{}, false
-	}
-	for _, it := range a.Store.Covers {
-		if it.ID&0xffff == *id&0xffff {
-			return it, true
-		}
-	}
-	return cover.Item{}, false
-}
-
-// coverImage is a picture of the library at size, rounded by radius, or
-// its placeholder.
-func (a *App) coverImage(c *ui.Context, k *Tokens, it cover.Item, size, radius float32) ui.Element {
-	if b := a.thumb(it); b != nil {
-		img := ui.Image(c, b).Fit(ui.Cover).Radius(radius)
-		if size > 0 {
-			img.Size(size, size)
-		}
-		return img
-	}
-	box := ui.Box(c).Radius(radius).Background(k.Track).Center().Children(func() {
-		ui.Icon(c, icCover).FontSize(18).TextColor(k.Faint)
-	})
-	if size > 0 {
-		box.Size(size, size)
-	}
-	return box
-}
-
-// coverChip is a charger's current cover as a small picture and its name.
-func (a *App) coverChip(c *ui.Context, k *Tokens, d dev, size float32) {
-	ui.Row(c.Key("cover-chip")).Gap(10).AlignItems(ui.Center).MinWidth(0).Shrink(1).Children(func() {
-		it, ok := a.currentCover(d)
-		if !ok {
-			ui.Box(c).Size(size, size).Radius(radiusInner).Background(k.Track).Center().Children(func() {
-				ui.Icon(c, icCover).FontSize(15).TextColor(k.Faint)
-			})
-			ui.Text(c, a.currentCoverName(d)).FontSize(13).FontWeight(600).TextColor(k.Faint).SingleLine()
+	container := ui.Box().Style(
+		s.Position(s.Relative),
+		s.Width(s.Fill),
+		s.MinHeight(240),
+	)
+	container.OnFileDragHover(func(over bool) {
+		dropOver.Set(over)
+	}).OnFileDrop(func(files []string) {
+		dropOver.Set(false)
+		if a.Dev == nil {
 			return
 		}
-		a.coverImage(c, k, it, size, radiusInner)
-		ui.Text(c, it.Name).FontSize(13).FontWeight(600).SingleLine().Shrink(1).Ellipsis("…")
+		for _, path := range files {
+			if path != "" {
+				a.Dev.AddCover(path)
+			}
+		}
+	})
+
+	container.Children(func() {
+		// Gallery / empty state rebuilds only when the library or locale changes
+		// (never on per-second telemetry ticks so open menus and hover states stay intact).
+		ui.Dynamic(func() {
+			a.Store.CoversVer.Get()
+			a.LocaleVer.Get()
+			items := a.Store.Covers
+			if len(items) == 0 {
+				ui.Column().Style(
+					s.Width(s.Fill),
+					s.Padding(56, 24),
+					s.Gap(12),
+					s.Align(s.Center),
+					s.Justify(s.Center),
+				).Children(func() {
+					ui.Box().Style(
+						s.Size(44, 44),
+						s.Radius(14),
+						s.Background(theme.Ink.Surface),
+						s.BorderColor(theme.Ink.Border),
+						s.BorderWidth(1),
+						s.Align(s.Center),
+						s.Justify(s.Center),
+						s.MarginBottom(2),
+					).Children(func() {
+						ui.Icon(theme.IcCover).Style(s.Size(20, 20), s.TextColor(theme.Ink.TextSecondary))
+					})
+					ui.Text(locales.CoversEmpty()).Style(
+						theme.DisplayStyleFor(locales.CoversEmpty(), 16),
+						s.TextColor(theme.Ink.Text),
+						s.TextAlign(s.Center),
+					)
+					ui.Box().Style(s.MarginTop(4)).Children(func() {
+						uikit.Button(locales.CoversAdd(), uikit.BtnPrimary, theme.IcPlus, func() {
+							if a.Act != nil && a.Dev != nil {
+								a.Act.ChooseImage(a.Dev.AddCover)
+							}
+						})
+					})
+				})
+				return
+			}
+
+			ui.Box().Style(
+				s.Width(s.Fill),
+				s.Gap(16),
+				s.Columns(func() s.TrackList {
+					return s.Repeat(a.coverGridCols(c), s.Fr(1))
+				}),
+			).Children(func() {
+				for _, it := range items {
+					a.renderCoverTile(c, d, it)
+				}
+			})
+		})
+
+		// Drag-and-drop hint overlay while dragging image files over the covers tab.
+		ui.Show(dropOver.Get, func() {
+			ui.Column().Style(
+				s.Position(s.Absolute),
+				s.Top(0),
+				s.Right(0),
+				s.Bottom(0),
+				s.Left(0),
+				s.ZIndex(20),
+				s.Radius(theme.RadiusCard),
+				s.Background(theme.Ink.AccentSoft),
+				s.BorderColor(theme.Ink.Accent),
+				s.BorderWidth(2),
+				s.BorderStyle(s.Dashed),
+				s.Align(s.Center),
+				s.Justify(s.Center),
+				s.Gap(8),
+			).Children(func() {
+				ui.Icon(theme.IcCover).Style(s.Size(24, 24), s.TextColor(theme.Ink.Accent))
+				ui.Text(locales.CoverDropHint()).Style(
+					s.FontSize(14),
+					s.FontWeight(theme.WeightMedium),
+					s.TextColor(theme.Ink.Accent),
+					s.SingleLine(true),
+				)
+			})
+		})
 	})
 }
 
-// coverTile is the smallest a library tile gets before the grid drops a
-// column.
-const coverTile = 200
+func (a *App) renderCoverTile(c *ui.Context, d dev, it cover.Item) {
+	deviceID := d.ID()
+	menuOpen := ui.NewSignal(false)
+	hovered := ui.NewSignal(false)
 
-// coversTab is a charger's covers: the library, a click on a picture
-// shows it on this charger.
-func (a *App) coversTab(c *ui.Context, k *Tokens, d dev, s devState) {
-	st := a.Store
-	if len(st.Covers) == 0 {
-		a.coversEmpty(c, k)
-		return
+	isActive := func() bool {
+		d.st.Ver.Get()
+		return isCurrentCover(d, it)
 	}
-	w := a.winW
-	if a.SidebarShown() {
-		w -= sidebarWidth
-	}
-	inner := w - 2*pagePad
-	cols := max(1, int(math.Floor(float64(inner+14)/float64(coverTile+14))))
-	ui.Grid(c.Key("library")).Columns(cols).Gap(14).Children(func() {
-		for _, it := range st.Covers {
-			a.coverTileView(c, k, d, it, s.live)
-		}
-	})
-}
 
-// addCoverButton adds a picture to the library.
-func (a *App) addCoverButton(c *ui.Context, k *Tokens) ui.Element {
-	b := button(c, k, buttonPrimary, locales.CoversAdd(), icPlus)
-	if b.Clicked() {
-		a.Act.ChooseImage(func(path string) { a.Dev.AddCover(path) })
-	}
-	return b
-}
-
-// coversEmpty is the library before its first picture.
-func (a *App) coversEmpty(c *ui.Context, k *Tokens) {
-	ui.Column(c.Key("empty")).Padding(56, padCard).Gap(10).Radius(radiusCard).Background(k.Raise).AlignItems(ui.Center).Children(func() {
-		tile(c, icCover, k.TileCover, 44).Margin(0, 0, 6, 0)
-		ui.Text(c, locales.CoversEmpty()).FontSize(17).FontWeight(700)
-		a.addCoverButton(c, k).Margin(6, 0, 0, 0)
-	})
-}
-
-// coverTileView is one picture of the library: a click shows it on the
-// charger; its context menu renames or removes it.
-func (a *App) coverTileView(c *ui.Context, k *Tokens, d dev, it cover.Item, connected bool) {
-	s := a.Store
-	cur, ok := a.currentCover(d)
-	current := ok && cur.ID == it.ID
-	job := a.jobShown(c)
-	pushing := job != nil && job.ID == it.ID && job.Err == nil
-	failed := job != nil && job.ID == it.ID && job.Err != nil
-	busy := s.CoverJob != nil && s.CoverJob.Err == nil
-	t := ui.ButtonBase(c.Key(it.ID)).Padding(padControl * 2).Gap(10).Radius(radiusCard).Column().
-		AlignItems(ui.Stretch).Justify(ui.Start).MinWidth(0).Label(it.Name)
-	switch {
-	case t.Pressed():
-		t.Background(k.Track)
-	case t.Hovered():
-		t.Background(k.Wash)
-	}
-	if t.Clicked() && !current && !busy {
-		if connected {
-			a.Dev.SelectCover(d.ID(), it)
-		} else {
-			s.Note(store.NoticeCoverFailed, it.Name, link.ErrNotConnected)
-		}
-	}
-	t.ContextMenu(func(m *ui.Menu) {
-		if m.Item(locales.CoverSet()).Disabled(current || busy || !connected).Chosen() {
-			a.Dev.SelectCover(d.ID(), it)
-		}
-		if m.Item(locales.CoverRename()).Chosen() {
-			cp := it
-			a.covers.renaming, a.covers.renameOpen, a.covers.name = &cp, true, it.Name
-		}
+	buildMenu := func(m *ui.Menu) {
+		m.Item(locales.CoverSet()).OnClick(func() {
+			if a.Dev != nil {
+				a.Dev.SelectCover(deviceID, it)
+			}
+		})
+		m.Item(locales.CoverRename()).OnClick(func() {
+			a.openRenameCover(it)
+		})
 		m.Separator()
-		if m.Item(locales.CoverRemove()).Disabled(pushing).Chosen() {
-			cp := it
-			a.covers.removing, a.covers.removeOpen = &cp, true
-		}
-	})
-	t.Cursor(ui.CursorPointer).Children(func() {
-		// The picture is a control inside the tile: its radius is the
-		// tile's less the room between them.
-		r := float32(radiusCard - padControl*2)
-		ui.Box(c.Key("pic")).AspectRatio(1).FillWidth().Children(func() {
-			a.coverImage(c, k, it, 0, r).Absolute().Top(0).Left(0).Right(0).Bottom(0)
-			if current {
-				// A ring around the picture, concentric with it.
-				ui.Box(c).Absolute().Top(-padControl).Left(-padControl).Right(-padControl).Bottom(-padControl).
-					Radius(r+padControl).Border(2, k.Accent).PassThrough()
-				pill(c, k, pillOK, icCheck, locales.CoverCurrent()).Background(k.Raise).Absolute().Top(10).Left(10)
-			}
-			if pushing || failed {
-				a.pushOverlay(c, k, r, failed)
-			}
+		m.Item(locales.CoverRemove()).Danger().OnClick(func() {
+			a.openRemoveCover(it)
 		})
-		ui.Column(c).Gap(3).PaddingX(4).Children(func() {
-			ui.Text(c, it.Name).FontSize(13).FontWeight(600).SingleLine().Ellipsis("…")
-			mono(c, fmt.Sprintf("#%d · %s", it.ID, sizeText(it.Size)), 11).TextColor(k.Faint)
-		})
-	})
-}
-
-// pushOverlay covers a picture on its way to the charger: a scrim, the
-// chunks sent of all, and a bar along its foot.
-func (a *App) pushOverlay(c *ui.Context, k *Tokens, r float32, failed bool) {
-	job := a.jobShown(c)
-	ui.Column(c.Key("push")).Absolute().Top(0).Left(0).Right(0).Bottom(0).Radius(r).Background(ui.RGBA(8, 9, 14, 0.55)).
-		Padding(14).Gap(8).Justify(ui.End).Children(func() {
-		white := ui.RGB(255, 255, 255)
-		switch {
-		case failed:
-			ui.Text(c, locales.CoverSendFailed()).FontSize(13).FontWeight(650).TextColor(white)
-			ui.Text(c, ErrText(job.Err)).FontSize(11).TextColor(white.Alpha(0.8)).MaxLines(2).Ellipsis("…")
-		case job.Total == 0:
-			ui.Text(c, locales.CoverSwitching()).FontSize(13).FontWeight(650).TextColor(white)
-		default:
-			ui.Row(c).AlignItems(ui.Baseline).Children(func() {
-				ui.Text(c, locales.CoverSending()).FontSize(12.5).FontWeight(650).TextColor(white)
-				ui.Spacer(c)
-				widest := fmt.Sprintf("%d/%d", job.Total, job.Total)
-				slotText(c, func(s string) ui.Element { return mono(c, s, 11).TextColor(white.Alpha(0.85)) },
-					fmt.Sprintf("%d/%d", job.Done, job.Total), widest, ui.End)
-			})
-			frac := float64(job.Done) / float64(max(job.Total, 1))
-			bar := ui.Row(c.Key("bar")).Height(4).Radius(radiusFull).Background(white.Alpha(0.22)).AlignItems(ui.Stretch).Clip()
-			v := bar.AnimateTo("v", float32(frac), ui.Snappy)
-			bar.Children(func() {
-				if v > 0.001 {
-					ui.Box(c).Grow(v).Background(white)
-				}
-				if v < 0.999 {
-					ui.Box(c).Grow(1 - v)
-				}
-			})
-		}
-	})
-}
-
-func sizeText(n int) string {
-	if n < 1024 {
-		return fmt.Sprintf("%d B", n)
 	}
-	return fmt.Sprintf("%.0f KB", float64(n)/1024)
-}
 
-// coverDialogs are the rename and remove dialogs of the library.
-func (a *App) coverDialogs(c *ui.Context, k *Tokens) {
-	f := &a.covers
-	if f.renaming != nil {
-		it := *f.renaming
-		save := func() {
-			if f.name != "" && f.name != it.Name {
-				a.Dev.RenameCover(it.ID, f.name)
+	tile := ui.Column().Group().ContextMenu(buildMenu).OnHover(func(in bool) {
+		hovered.Set(in)
+	}).Style(
+		s.Width(s.Fill),
+		s.Radius(theme.RadiusTile),
+		// Equal visual net inset (border + padding = 7) across active (2+5) and
+		// inactive (1+6) tiles so image & caption baselines stay 0px aligned (U-02).
+		s.Padding(func() float32 {
+			if isActive() {
+				return theme.PadTile - 1
 			}
-			f.renameOpen = false
-		}
-		dialog(c, k, "rename", &f.renameOpen, locales.RenameTitle(), "", func() {
-			ui.Row(c).Children(func() {
-				_, in := fieldBox(c, k, "rename-field", &f.name, locales.RenamePlaceholder(), false)
-				in.AutoFocus()
-				if in.Submitted() {
-					save()
+			return theme.PadTile
+		}),
+		s.Background(func() s.Color {
+			if isActive() {
+				return theme.Ink.AccentSoft
+			}
+			return theme.Ink.Card
+		}),
+		s.BorderColor(func() s.Color {
+			if isActive() {
+				return theme.Ink.Accent
+			}
+			if hovered.Get() {
+				return theme.Ink.BorderStrong
+			}
+			return theme.Ink.Border
+		}),
+		s.BorderWidth(func() float32 {
+			if isActive() {
+				return 2
+			}
+			return 1
+		}),
+	)
+
+	tile.Children(func() {
+		// Square 1:1 image frame (concentric RadiusCover = RadiusTile - PadTile = 12).
+		ui.Box().Style(
+			s.Position(s.Relative),
+			s.Width(s.Fill),
+			s.AspectRatio(1),
+			s.Radius(theme.RadiusCover),
+			s.Overflow(s.Clip),
+			s.Background(theme.Ink.Surface),
+		).Children(func() {
+			// Sibling 1: clickable cover image layer.
+			ui.ButtonBase().Label(it.Name).OnClick(func() {
+				if a.Dev != nil {
+					a.Dev.SelectCover(deviceID, it)
 				}
+			}).Style(
+				uikit.StPointer,
+				s.Position(s.Absolute),
+				s.Top(0),
+				s.Right(0),
+				s.Bottom(0),
+				s.Left(0),
+				s.Width(s.Fill),
+				s.Height(s.Fill),
+			).Children(func() {
+				ui.Image(func() ui.ImageSource {
+					if bmp := a.coverBitmap(it); bmp != nil {
+						return bmp
+					}
+					return nil
+				}).Fit(ui.Cover).Style(
+					s.Width(s.Fill),
+					s.Height(s.Fill),
+				).ContentTransition(ui.ContentTransition{})
 			})
-		}, func() {
-			if button(c, k, buttonPlain, locales.Cancel(), nil).Clicked() {
-				f.renameOpen = false
-			}
-			if buttonOff(c, k, buttonPrimary, locales.Save(), nil, f.name == "").Clicked() {
-				save()
-			}
+
+			// Sibling 2: top-left current indicator pill when active on charger.
+			ui.Show(isActive, func() {
+				ui.Row().Style(
+					s.Position(s.Absolute),
+					s.Top(8),
+					s.Left(8),
+					s.Height(22),
+					s.PaddingX(8),
+					s.Gap(4),
+					s.Radius(theme.RadiusFull),
+					s.Background(theme.Ink.CoverBadgeBg),
+					s.Align(s.Center),
+				).Children(func() {
+					ui.Icon(theme.IcCheck).Style(s.Size(11, 11), s.TextColor(theme.Ink.Accent), s.NoShrink(true))
+					ui.Text(locales.CoverCurrent()).Style(
+						s.FontSize(11),
+						s.FontWeight(theme.WeightSemiBold),
+						s.TextColor(theme.Ink.Text),
+						s.SingleLine(true),
+					)
+				})
+			})
+
+			// Sibling 3 & 4: hover menu button when idle, or per-device live transfer overlay.
+			ui.Dynamic(func() {
+				job := a.visibleCoverJob(c, deviceID)
+				if job == nil || job.ID != it.ID {
+					ui.ButtonBase().
+						Label(locales.CoverMoreActions()).
+						PopoverMenuButton(buildMenu, ui.PopoverMenuButtonOptions{
+							Placement: ui.Placement{Align: s.End, Offset: 4},
+							Open:      menuOpen,
+						}).
+						Style(
+							uikit.StPointer,
+							s.Position(s.Absolute),
+							s.Top(8),
+							s.Right(8),
+							s.Size(26, 26),
+							s.Radius(theme.RadiusFull),
+							s.Background(theme.Ink.CoverBadgeBg),
+							s.BorderColor(theme.Ink.Border),
+							s.BorderWidth(1),
+							s.Align(s.Center),
+							s.Justify(s.Center),
+							s.TextColor(theme.Ink.Text),
+							s.Opacity(func() float32 {
+								if menuOpen.Get() {
+									return 1
+								}
+								return 0
+							}),
+							s.GroupHover(s.Opacity(1)),
+							s.GroupFocusWithin(s.Opacity(1)),
+							s.Hover(s.Background(theme.Ink.Card), s.BorderColor(theme.Ink.BorderStrong)),
+						).Children(func() {
+						ui.Icon(theme.IcMore).Style(s.Size(14, 14))
+					})
+					return
+				}
+
+				statusText := locales.CoverSwitching()
+				if job.Total > 0 {
+					statusText = locales.CoverSending()
+				}
+				ui.Column().Style(
+					s.Position(s.Absolute),
+					s.Top(0),
+					s.Right(0),
+					s.Bottom(0),
+					s.Left(0),
+					s.Background(theme.Ink.CoverScrim),
+					s.Padding(12),
+					s.Align(s.Center),
+					s.Justify(s.Center),
+					s.Gap(8),
+				).Children(func() {
+					ui.Text(statusText).Style(
+						s.FontSize(12),
+						s.FontWeight(theme.WeightMedium),
+						s.TextColor(theme.Dark.Text),
+						s.TextAlign(s.Center),
+						s.SingleLine(true),
+						s.Ellipsis("…"),
+					)
+
+					if job.Total > 0 {
+						pctFloat := min(max(float64(job.Done)/float64(job.Total)*100, 0), 100)
+						pctInt := int(math.Round(pctFloat))
+						ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(6)).Children(func() {
+							ui.Text(fmt.Sprintf("%d%%", pctInt)).Style(
+								theme.StMono,
+								s.FontSize(15),
+								s.FontWeight(theme.WeightSemiBold),
+								s.TextColor(theme.Dark.Text),
+							)
+
+							ui.Row().Style(
+								s.Width(s.Fill),
+								s.Height(4),
+								s.Radius(2),
+								s.Background(theme.Dark.BorderStrong),
+								s.Overflow(s.Clip),
+							).Children(func() {
+								ui.Box().Style(
+									s.Height(s.Fill),
+									s.Radius(2),
+									s.Background(theme.Dark.Accent),
+									s.Width(s.Percent(float32(pctFloat))),
+								)
+							})
+						})
+					}
+
+					ui.ButtonBase().OnClick(func() {
+						if a.Dev != nil {
+							a.Dev.CancelCover(deviceID)
+						}
+					}).Style(
+						uikit.StPointer,
+						s.Height(26),
+						s.PaddingX(12),
+						s.Radius(theme.RadiusFull),
+						s.Background(theme.Dark.SidePressed),
+						s.BorderColor(theme.Dark.BorderStrong),
+						s.BorderWidth(1),
+						s.Align(s.Center),
+						s.Justify(s.Center),
+						s.TextColor(theme.Dark.Text),
+						s.Hover(s.Background(theme.Dark.SurfaceHover)),
+						s.Pressed(s.Background(theme.Dark.SurfacePressed)),
+					).Children(func() {
+						ui.Text(locales.Cancel()).Style(
+							s.FontSize(11.5),
+							s.FontWeight(theme.WeightMedium),
+							s.SingleLine(true),
+						)
+					})
+				})
+			})
 		})
-		if !f.renameOpen {
-			f.renaming = nil
-		}
-	}
-	if f.removing != nil {
-		it := *f.removing
-		dialog(c, k, "remove", &f.removeOpen, locales.ConfirmRemove(it.Name), locales.RemoveCoverBody(), nil, func() {
-			if button(c, k, buttonPlain, locales.Cancel(), nil).Clicked() {
-				f.removeOpen = false
-			}
-			if button(c, k, buttonDanger, locales.Remove(), nil).Clicked() {
-				a.Dev.RemoveCover(it.ID)
-				f.removeOpen = false
-			}
+
+		// Footer below image: fixed minimum height so active and inactive tiles
+		// stay 0px flush along the bottom edge of every grid row.
+		ui.Column().Style(s.Width(s.Fill), s.MinHeight(38), s.Padding(6, 4, 2, 4), s.Gap(2)).Children(func() {
+			ui.Text(it.Name).Style(
+				s.FontSize(13),
+				s.FontWeight(theme.WeightMedium),
+				s.TextColor(theme.Ink.Text),
+				s.SingleLine(true),
+				s.Ellipsis("…"),
+			)
+			ui.Show(isActive, func() {
+				ui.Text(locales.CoverOnCharger()).Style(
+					s.FontSize(11.5),
+					s.FontWeight(theme.WeightRegular),
+					s.TextColor(theme.Ink.TextMuted),
+					s.SingleLine(true),
+				)
+			})
 		})
-		if !f.removeOpen {
-			f.removing = nil
-		}
-	}
+	})
 }

@@ -7,10 +7,18 @@
   "out": "build",
   "macos": {
     "minimumSystemVersion": "13.0",
+    "notarize": {
+      "keychainProfile": "anker-notary"
+    },
     "infoPlist": {
       "LSUIElement": true,
       "NSBluetoothAlwaysUsageDescription": "Anker Prime Desktop uses Bluetooth to read and control your Anker devices."
     }
+  },
+  "linux": {
+    "comment": "Live telemetry and screen covers for Anker Prime devices",
+    "categories": ["Utility"],
+    "webview": false
   },
   "updates": {
     "publicKey": "BB1zjxZK6tjmVoMSpS/Pw0pQL0d3TNEvMsPUOTOTCsg=",

@@ -70,7 +70,7 @@ func (s *session) run(ctx context.Context, probing bool) error {
 		case chunk := <-s.notes:
 			s.feed(chunk)
 		case j := <-s.d.jobs:
-			j.done <- j.run(ctx, s)
+			j.done <- s.runJob(ctx, j)
 		case now := <-tick.C:
 			silent := now.Sub(s.lastFrame)
 			switch {
@@ -88,6 +88,28 @@ func (s *session) run(ctx context.Context, probing bool) error {
 			}
 		}
 	}
+}
+
+// runJob executes j with a context bound to both the BLE session and the
+// caller's cancellation context so canceling an in-flight transfer halts
+// chunk writes immediately without dropping the session.
+func (s *session) runJob(sessCtx context.Context, j job) error {
+	jobCtx, cancel := context.WithCancel(sessCtx)
+	var stop func() bool
+	if j.ctx != nil {
+		stop = context.AfterFunc(j.ctx, cancel)
+	}
+	err := j.run(jobCtx, s)
+	if stop != nil {
+		stop()
+	}
+	cancel()
+	// If the caller canceled mid-transfer while the session is still healthy,
+	// re-arm telemetry so live streaming resumes cleanly.
+	if err != nil && j.ctx != nil && j.ctx.Err() != nil && sessCtx.Err() == nil {
+		_ = s.arm(sessCtx)
+	}
+	return err
 }
 
 func (d *Device) idleSleep() bool {
@@ -321,6 +343,9 @@ func (s *session) selectCover(ctx context.Context, id, hash uint32, jpeg []byte,
 	total := len(steps) - 1
 	sent := 0
 	for _, st := range steps {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		reply, err := s.step(ctx, st)
 		if err != nil {
 			return err

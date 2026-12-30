@@ -2,221 +2,374 @@ package ui
 
 import (
 	"fmt"
-	"slices"
-	"strings"
-	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/LYJW131/anker-prime-desktop/internal/link"
 	"github.com/LYJW131/anker-prime-desktop/internal/model"
-	"github.com/LYJW131/anker-prime-desktop/internal/settings"
-	"github.com/LYJW131/anker-prime-desktop/internal/store"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/theme"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/uikit"
 	"github.com/LYJW131/anker-prime-desktop/locales"
 )
 
-// addForm is Add Device's state between frames.
-type addForm struct {
-	// order is the found devices in the order they show: a row never
-	// moves once it shows, so the list only grows downward. The finds of
-	// a scan's first moment show together, strongest first; later ones
-	// join at the foot.
-	order []string
-	// from is when the scan started; restart is set until its first
-	// finds show, while the rows of the scan before (last) stay.
-	from    time.Time
-	restart bool
-	last    []link.Found
-}
+// renderAddDevicePage renders the Bluetooth scan header and unified device
+// discovery list card (U-01, U-02, U-08).
+func (a *App) renderAddDevicePage(c *ui.Context) {
+	uikit.ScrollArea(a.scrollState("add"), theme.Ink.Ground, func() {
+		ui.Column().Style(
+			s.Width(s.Fill),
+			s.Align(s.Center),
+		).Children(func() {
+			ui.Column().Style(
+				s.Width(s.Fill),
+				s.MaxWidth(theme.ContentMaxW),
+				s.Padding(16, 28, 36, 28),
+			).Children(func() {
+				ui.Column().Style(
+					s.Width(s.Fill),
+					s.MaxWidth(theme.SettingsMaxW),
+					s.Gap(20),
+				).Children(func() {
+				// Header row: page title + width-locked Stop / Scan Again button.
+				ui.DynamicOn(a.LocaleVer.Get, func(uint64) {
+					ui.Row().Style(
+						s.Width(s.Fill),
+						s.Align(s.Center),
+						s.Justify(s.SpaceBetween),
+						s.Gap(12),
+					).Children(func() {
+						title := locales.NavAddDevice()
+						ui.Text(title).Style(
+							theme.DisplayStyleFor(title, 24),
+							s.TextColor(theme.Ink.Text),
+							s.SingleLine(true),
+						)
+						uikit.ButtonRooms(
+							func() string {
+								a.Store.ScanVer.Get()
+								if a.Store.Scanning {
+									return locales.AddStop()
+								}
+								return locales.AddRescan()
+							},
+							[]string{locales.AddStop(), locales.AddRescan()},
+							uikit.BtnSecondary,
+							nil,
+							func() {
+								if a.Store.Scanning {
+									a.StopScan()
+								} else {
+									a.StartScan()
+								}
+							},
+						)
+					})
+				})
 
-// startScan starts a scan for Add Device. What the last one found stays
-// until this one's first finds show.
-func (a *App) startScan() {
-	a.add.from, a.add.restart = a.Store.Now(), true
-	a.Dev.Scan()
-}
+				// Single unified scan list card.
+				ui.Column().Style(
+					uikit.StCard,
+					s.Width(s.Fill),
+					s.Overflow(s.Clip),
+				).Children(func() {
+					// Top status bar strictly aligned on the same 16px margin as rows.
+					ui.DynamicOn(func() struct {
+						scanning bool
+						locale   uint64
+					} {
+						a.Store.ScanVer.Get()
+						return struct {
+							scanning bool
+							locale   uint64
+						}{a.Store.Scanning, a.LocaleVer.Get()}
+					}, func(st struct {
+						scanning bool
+						locale   uint64
+					}) {
+						ui.Row().Style(
+							s.Width(s.Fill),
+							s.Height(44),
+							s.Padding(12, 16),
+							s.Align(s.Center),
+							s.Gap(8),
+						).Children(func() {
+							if st.scanning {
+								uikit.StatusDot(uikit.ToneAccent, true)
+								ui.Text(locales.AddScanning()).Style(
+									uikit.StHelpText,
+									s.SingleLine(true),
+									s.Ellipsis("…"),
+								)
+							} else {
+								uikit.StatusDot(uikit.ToneMuted, false)
+								ui.Text(locales.AddStopped()).Style(
+									uikit.StHelpText,
+									s.SingleLine(true),
+									s.Ellipsis("…"),
+								)
+							}
+						})
+					})
 
-// rowHeight is a found device's row: fixed, so rows arriving move nothing.
-const rowHeight = 56
+					// Empty scan result when stopped with no discovered devices.
+					ui.Show(func() bool {
+						found := a.visibleScanFound()
+						return len(found) == 0 && !a.Store.Scanning
+					}, func() {
+						uikit.Hairline()
+						ui.DynamicOn(a.LocaleVer.Get, func(uint64) {
+							ui.Box().Style(
+								s.Width(s.Fill),
+								s.Padding(36, 16),
+								s.Align(s.Center),
+								s.Justify(s.Center),
+							).Children(func() {
+								ui.Text(locales.AddNoneFound()).Style(
+									uikit.StHelpText,
+									s.TextAlign(s.Center),
+								)
+							})
+						})
+					})
 
-// addPage is Add Device: what the scan finds, each supported model with
-// the way to add it.
-func (a *App) addPage(c *ui.Context, k *Tokens) {
-	s := a.Store
-	found := a.foundShown(c)
-	a.pageScroll(c, k, "add", func() {
-		pageHead(c, k, locales.NavAddDevice(), nil, func() {
-			if s.Scanning {
-				if button(c, k, buttonGhost, locales.AddStop(), nil).Clicked() {
-					a.Dev.StopScan()
-				}
-			} else if button(c, k, buttonPlain, locales.AddRescan(), icSync).Clicked() {
-				a.startScan()
-			}
+					// Discovered rows keyed stably by device ID so 1 Hz RSSI ticks
+					// never tear down the Add button or drop clicks/focus (U-03).
+					ui.Show(func() bool {
+						return len(a.visibleScanFound()) > 0
+					}, func() {
+						uikit.Hairline()
+						ui.For(func() []string {
+							found := a.visibleScanFound()
+							ids := make([]string, len(found))
+							for i, f := range found {
+								ids[i] = f.ID
+							}
+							return ids
+						}, func(id string) string { return id }, func(id string) {
+							a.renderScanRow(id)
+						})
+					})
+				})
+				})
+			})
 		})
-		ui.Column(c.Key("found")).Padding(padControl).Gap(padControl).Radius(radiusMenu).Background(k.Raise).Children(func() {
-			ui.Row(c.Key("scan-head")).Height(40).Gap(10).AlignItems(ui.Center).PaddingX(12).Children(func() {
-				ui.Box(c).Size(10, 10).Center().Children(func() {
-					if s.Scanning {
-						d := dot(c, k.Accent, 8)
-						d.Opacity(0.35 + 0.65*d.Loop("scan", 1200*time.Millisecond, ui.Bounce(ui.EaseInOut)))
-					} else {
-						dot(c, k.Track.Mix(k.Fg, 0.2), 8)
+	})
+}
+
+func (a *App) scanFoundByID(id string) (link.Found, int, bool) {
+	found := a.visibleScanFound()
+	for i, f := range found {
+		if f.ID == id {
+			return f, i, true
+		}
+	}
+	return link.Found{}, -1, false
+}
+
+func (a *App) renderScanRow(id string) {
+	// Inset divider above every row except the first.
+	ui.Show(func() bool {
+		_, idx, ok := a.scanFoundByID(id)
+		return ok && idx > 0
+	}, func() {
+		uikit.SettingsDivider()
+	})
+
+	type rowMeta struct {
+		found     bool
+		supported bool
+		family    model.Family
+		title     string
+		serial    string
+	}
+	metaMemo := ui.NewMemo(func() rowMeta {
+		a.LocaleVer.Get()
+		f, _, ok := a.scanFoundByID(id)
+		if !ok {
+			return rowMeta{}
+		}
+		m, supported := model.ByID(model.ID(f.Model))
+		title := f.Name
+		if supported {
+			title = ModelName(m.ID)
+		} else if f.ModelByte >= 0 {
+			title = locales.ModelByte(fmt.Sprintf("0x%02X", f.ModelByte))
+		}
+		return rowMeta{
+			found:     true,
+			supported: supported,
+			family:    m.Family,
+			title:     title,
+			serial:    f.Name,
+		}
+	})
+
+	barsMemo := ui.NewMemo(func() int {
+		f, _, ok := a.scanFoundByID(id)
+		if !ok {
+			return 1
+		}
+		return rssiBars(f.RSSI)
+	})
+
+	type actionState struct {
+		added     bool
+		supported bool
+		locale    uint64
+	}
+	actionMemo := ui.NewMemo(func() actionState {
+		a.Store.SettingsVer.Get()
+		loc := a.LocaleVer.Get()
+		f, _, ok := a.scanFoundByID(id)
+		if !ok {
+			return actionState{locale: loc}
+		}
+		_, supported := model.ByID(model.ID(f.Model))
+		_, exists := a.Store.Settings.Device(f.ID)
+		return actionState{
+			added:     f.Added || exists,
+			supported: supported,
+			locale:    loc,
+		}
+	})
+
+	ui.Row().Style(
+		s.Width(s.Fill),
+		s.Height(60),
+		s.Padding(12, 16),
+		s.Align(s.Center),
+		s.Justify(s.SpaceBetween),
+		s.Gap(12),
+	).Children(func() {
+		// Left: subtle 32x32 surface icon tile + 2-line model name & serial.
+		ui.Row().Style(
+			s.Align(s.Center),
+			s.Gap(12),
+			s.Grow(1),
+			s.Shrink(1),
+		).Children(func() {
+			ui.Box().Style(
+				s.Size(32, 32),
+				s.Radius(theme.RadiusControl),
+				s.Background(theme.Ink.Surface),
+				s.Align(s.Center),
+				s.Justify(s.Center),
+				s.NoShrink(true),
+			).Children(func() {
+				ui.Icon(func() *ui.SVG {
+					meta := metaMemo.Get()
+					if meta.supported {
+						return uikit.FamilyIcon(meta.family)
+					}
+					return theme.IcChip
+				}).Style(
+					s.Size(16, 16),
+					s.TextColor(func() s.Color {
+						if metaMemo.Get().supported {
+							return theme.Ink.TextSecondary
+						}
+						return theme.Ink.TextMuted
+					}),
+				)
+			})
+
+			ui.Column().Style(s.Gap(2), s.Grow(1), s.Shrink(1)).Children(func() {
+				ui.Text(func() string {
+					return metaMemo.Get().title
+				}).Style(
+					uikit.StRowTitle,
+					s.SingleLine(true),
+					s.Ellipsis("…"),
+				)
+				ui.Show(func() bool {
+					meta := metaMemo.Get()
+					return meta.serial != "" && meta.serial != meta.title
+				}, func() {
+					ui.Text(func() string {
+						return metaMemo.Get().serial
+					}).Style(
+						uikit.StMonoMuted,
+						s.SingleLine(true),
+						s.Ellipsis("…"),
+					)
+				})
+			})
+		})
+
+		// Right: 4-bar RSSI signal meter + fixed-width action slot.
+		ui.Row().Style(
+			s.Align(s.Center),
+			s.Gap(14),
+			s.NoShrink(true),
+		).Children(func() {
+			ui.DynamicOn(barsMemo.Get, func(bars int) {
+				renderRSSIMeter(bars)
+			})
+
+			ui.Row().Style(
+				s.MinWidth(104),
+				s.Justify(s.End),
+				s.Align(s.Center),
+				s.NoShrink(true),
+			).Children(func() {
+				ui.DynamicOn(actionMemo.Get, func(st actionState) {
+					switch {
+					case st.added:
+						uikit.StatusBadge(locales.AddAdded(), uikit.ToneSuccess, theme.IcCheck)
+					case st.supported:
+						uikit.Button(locales.AddAdd(), uikit.BtnPrimary, nil, func() {
+							for _, f := range a.Store.Found {
+								if f.ID == id {
+									a.AddDeviceFromFound(f)
+									return
+								}
+							}
+						})
+					default:
+						uikit.StatusBadge(locales.Unsupported(), uikit.ToneMuted, nil)
 					}
 				})
-				text := locales.AddScanning()
-				switch {
-				case s.Scanning:
-				case len(found) == 0:
-					text = locales.AddNoneFound()
-				default:
-					text = locales.AddStopped()
-				}
-				ui.Text(c, text).FontSize(12.5).TextColor(k.Muted).SingleLine().Shrink(1).Ellipsis("…")
 			})
-			for _, fd := range found {
-				a.foundRow(c, k, fd)
-			}
 		})
 	})
 }
 
-// foundShown is what the scan found, in the order the rows show
-// (addForm.order).
-func (a *App) foundShown(c *ui.Context) []link.Found {
-	f := &a.add
-	scanning := a.Store.Scanning
-	reveal := !scanning || waited(c, true, f.from)
-	if f.restart {
-		if !reveal {
-			return f.last
-		}
-		f.order, f.restart = nil, false
+// rssiBars maps BLE RSSI (dBm) to 1..4 signal bars.
+func rssiBars(rssi int) int {
+	switch {
+	case rssi >= -55:
+		return 4
+	case rssi >= -65:
+		return 3
+	case rssi >= -75:
+		return 2
+	default:
+		return 1
 	}
-	byID := map[string]link.Found{}
-	for _, fd := range a.Store.Found {
-		byID[fd.ID] = fd
-	}
-	if reveal {
-		var fresh []link.Found
-		for _, fd := range a.Store.Found {
-			if !slices.Contains(f.order, fd.ID) {
-				fresh = append(fresh, fd)
-			}
-		}
-		slices.SortStableFunc(fresh, func(x, y link.Found) int { return y.RSSI - x.RSSI })
-		for _, fd := range fresh {
-			f.order = append(f.order, fd.ID)
-		}
-	}
-	out := make([]link.Found, 0, len(f.order))
-	for _, id := range f.order {
-		if fd, ok := byID[id]; ok {
-			out = append(out, fd)
-		}
-	}
-	f.last = out
-	return out
 }
 
-// foundRow is a device the scan found: a supported model's name with the
-// way to add it, or the model byte of one this app does not know yet.
-func (a *App) foundRow(c *ui.Context, k *Tokens, fd link.Found) {
-	m, ok := model.ByID(model.ID(fd.Model))
-	_, added := a.Store.Settings.Device(fd.ID)
-	added = added || fd.Added
-	ui.Row(c.Key(fd.ID)).Height(rowHeight).Gap(12).AlignItems(ui.Center).Padding(0, 10, 0, 10).Radius(radiusControl).Background(k.Wash).Children(func() {
-		if ok {
-			ic, col := familyLook(k, m.Family)
-			tile(c, ic, col, 32)
-		} else {
-			ui.Box(c).Size(32, 32).Radius(radiusInner).Background(k.Track).Center().Children(func() {
-				ui.Icon(c, icChip).FontSize(18).TextColor(k.Faint)
-			})
-		}
-		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(3).Children(func() {
-			title := ""
-			if ok {
-				title = ModelName(m.ID)
-			} else if fd.ModelByte >= 0 {
-				title = locales.ModelByte(fmt.Sprintf("0x%02X", fd.ModelByte))
-			} else {
-				title = orNone(fd.Name)
+func renderRSSIMeter(bars int) {
+	ui.Box().Style(
+		s.Size(18, 14),
+		s.NoShrink(true),
+	).Draw(func(p *ui.Painter, r ui.Rect) {
+		t := p.Theme()
+		activeCol := t.Resolve(theme.Ink.TextSecondary)
+		inactiveCol := t.Resolve(theme.Ink.Track)
+		heights := [4]float32{5, 8, 11, 14}
+		const (
+			barW float32 = 3
+			gap  float32 = 2
+		)
+		for i, h := range heights {
+			col := inactiveCol
+			if i < bars {
+				col = activeCol
 			}
-			t := ui.Text(c, title).FontSize(13).FontWeight(600).SingleLine().Ellipsis("…")
-			if !ok {
-				t.TextColor(k.Muted)
-			}
-			sub := []string{}
-			if fd.Name != "" {
-				sub = append(sub, fd.Name)
-			}
-			sub = append(sub, fmt.Sprintf("%d dBm", fd.RSSI))
-			mono(c, strings.Join(sub, " · "), 11).TextColor(k.Faint).Ellipsis("…")
-		})
-		rssiBars(c, k, fd.RSSI)
-		// The three ends of a row in one slot as wide as the widest, so the
-		// signal bars line up down the list.
-		ui.Box(c.Key("end")).Children(func() {
-			ui.Column(c).AlignItems(ui.End).Children(func() {
-				pill(c, k, pillWait, nil, locales.Unsupported()).Invisible().Height(0)
-				pill(c, k, pillOK, icCheck, locales.AddAdded()).Invisible().Height(0)
-				ui.Row(c).PaddingX(12).Height(0).Children(func() {
-					ui.Text(c, locales.AddAdd()).FontSize(12.5).FontWeight(650).SingleLine()
-				}).Invisible()
-			})
-			ui.Row(c).Absolute().Top(0).Bottom(0).Left(0).Right(0).Justify(ui.End).AlignItems(ui.Center).Children(func() {
-				switch {
-				case !ok:
-					pill(c, k, pillWait, nil, locales.Unsupported())
-				case added:
-					pill(c, k, pillOK, icCheck, locales.AddAdded())
-				default:
-					if button(c, k, buttonPrimary, locales.AddAdd(), nil).Clicked() {
-						a.addDevice(fd, m)
-					}
-				}
-			})
-		}).Height(30)
-	})
-}
-
-// addDevice adds a found device and opens its page, which ends the scan.
-func (a *App) addDevice(fd link.Found, m model.Model) {
-	d := settings.Device{ID: fd.ID, Model: string(m.ID), Name: fd.Name, Enabled: true, IdleSleep: m.IdleSleep}
-	a.apply(func(n *settings.Settings) {
-		if _, dup := n.Device(fd.ID); !dup {
-			n.Devices = append(n.Devices, d)
-		}
-	})
-	a.Store.Note(store.NoticeDeviceAdded, ModelShort(m.ID), nil)
-	a.GoDevice(fd.ID, TabLive)
-}
-
-// shortID is a CoreBluetooth identifier's first group, enough to tell two
-// apart.
-func shortID(id string) string {
-	if i := strings.IndexByte(id, '-'); i > 0 {
-		return id[:i]
-	}
-	return id
-}
-
-// rssiBars is a signal's strength in four bars.
-func rssiBars(c *ui.Context, k *Tokens, rssi int) {
-	lit := 0
-	for _, t := range []int{-90, -80, -70, -60} {
-		if rssi >= t {
-			lit++
-		}
-	}
-	ui.Row(c.Key("rssi")).Height(14).Gap(2).AlignItems(ui.End).Children(func() {
-		for i := range 4 {
-			col := k.Track
-			if i < lit {
-				col = k.Fg.Alpha(0.75)
-			}
-			ui.Box(c.Key(i)).Size(3, float32(5+3*i)).Radius(1).Background(col)
+			bx := r.X + float32(i)*(barW+gap)
+			by := r.Y + r.H - h
+			p.Fill(ui.Rect{X: bx, Y: by, W: barW, H: h}, col, 1.2)
 		}
 	})
 }

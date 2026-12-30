@@ -40,7 +40,9 @@ func In(locale string) Messages { return Messages{locale} }
 // in the language the app shows.
 //
 // The window's title.
-func AppName() string { return In(i18n.Locale()).AppName() }
+func AppName() string {
+	return Catalog.Say("appName", nil)
+}
 
 // AppName says "Anker Prime Desktop"
 // in the language of msgs.
@@ -54,7 +56,9 @@ func (msgs Messages) AppName() string {
 // in the language the app shows.
 //
 // Sidebar: the page of every device at a glance.
-func NavOverview() string { return In(i18n.Locale()).NavOverview() }
+func NavOverview() string {
+	return Catalog.Say("navOverview", nil)
+}
 
 // NavOverview says "Overview"
 // in the language of msgs.
@@ -68,7 +72,9 @@ func (msgs Messages) NavOverview() string {
 // in the language the app shows.
 //
 // Sidebar: the small caps label over the added devices.
-func NavDevices() string { return In(i18n.Locale()).NavDevices() }
+func NavDevices() string {
+	return Catalog.Say("navDevices", nil)
+}
 
 // NavDevices says "Devices"
 // in the language of msgs.
@@ -82,7 +88,9 @@ func (msgs Messages) NavDevices() string {
 // in the language the app shows.
 //
 // Sidebar row, page title and button that add a device.
-func NavAddDevice() string { return In(i18n.Locale()).NavAddDevice() }
+func NavAddDevice() string {
+	return Catalog.Say("navAddDevice", nil)
+}
 
 // NavAddDevice says "Add Device"
 // in the language of msgs.
@@ -96,7 +104,9 @@ func (msgs Messages) NavAddDevice() string {
 // in the language the app shows.
 //
 // Sidebar: the app's settings page, and its title.
-func NavSettings() string { return In(i18n.Locale()).NavSettings() }
+func NavSettings() string {
+	return Catalog.Say("navSettings", nil)
+}
 
 // NavSettings says "Settings"
 // in the language of msgs.
@@ -110,7 +120,9 @@ func (msgs Messages) NavSettings() string {
 // in the language the app shows.
 //
 // View menu item and the sidebar button's name.
-func SidebarHide() string { return In(i18n.Locale()).SidebarHide() }
+func SidebarHide() string {
+	return Catalog.Say("sidebarHide", nil)
+}
 
 // SidebarHide says "Hide Sidebar"
 // in the language of msgs.
@@ -124,7 +136,9 @@ func (msgs Messages) SidebarHide() string {
 // in the language the app shows.
 //
 // View menu item and the sidebar button's name.
-func SidebarShow() string { return In(i18n.Locale()).SidebarShow() }
+func SidebarShow() string {
+	return Catalog.Say("sidebarShow", nil)
+}
 
 // SidebarShow says "Show Sidebar"
 // in the language of msgs.
@@ -138,7 +152,9 @@ func (msgs Messages) SidebarShow() string {
 // in the language the app shows.
 //
 // The View menu of the menu bar.
-func MenuView() string { return In(i18n.Locale()).MenuView() }
+func MenuView() string {
+	return Catalog.Say("menuView", nil)
+}
 
 // MenuView says "View"
 // in the language of msgs.
@@ -152,7 +168,9 @@ func (msgs Messages) MenuView() string {
 // in the language the app shows.
 //
 // Menu bar item's menu and the panel's button.
-func TrayOpen() string { return In(i18n.Locale()).TrayOpen() }
+func TrayOpen() string {
+	return Catalog.Say("trayOpen", nil)
+}
 
 // TrayOpen says "Open Anker Prime Desktop"
 // in the language of msgs.
@@ -166,7 +184,9 @@ func (msgs Messages) TrayOpen() string {
 // in the language the app shows.
 //
 // Menu bar item's menu.
-func TraySettings() string { return In(i18n.Locale()).TraySettings() }
+func TraySettings() string {
+	return Catalog.Say("traySettings", nil)
+}
 
 // TraySettings says "Settings…"
 // in the language of msgs.
@@ -180,7 +200,9 @@ func (msgs Messages) TraySettings() string {
 // in the language the app shows.
 //
 // Menu bar item's menu.
-func TrayQuit() string { return In(i18n.Locale()).TrayQuit() }
+func TrayQuit() string {
+	return Catalog.Say("trayQuit", nil)
+}
 
 // TrayQuit says "Quit Anker Prime Desktop"
 // in the language of msgs.
@@ -194,7 +216,9 @@ func (msgs Messages) TrayQuit() string {
 // in the language the app shows.
 //
 // Menu bar title: a power bank's input power, as "68W".
-func TrayIn(value string) string { return In(i18n.Locale()).TrayIn(value) }
+func TrayIn(value string) string {
+	return Catalog.Say("trayIn", map[string]any{"value": value})
+}
 
 // TrayIn says "In {value}"
 // in the language of msgs.
@@ -208,7 +232,9 @@ func (msgs Messages) TrayIn(value string) string {
 // in the language the app shows.
 //
 // Menu bar title: a power bank's output power, as "5W".
-func TrayOut(value string) string { return In(i18n.Locale()).TrayOut(value) }
+func TrayOut(value string) string {
+	return Catalog.Say("trayOut", map[string]any{"value": value})
+}
 
 // TrayOut says "Out {value}"
 // in the language of msgs.
@@ -222,7 +248,9 @@ func (msgs Messages) TrayOut(value string) string {
 // in the language the app shows.
 //
 // Title of the file chooser for a cover picture.
-func ChooseCoverTitle() string { return In(i18n.Locale()).ChooseCoverTitle() }
+func ChooseCoverTitle() string {
+	return Catalog.Say("chooseCoverTitle", nil)
+}
 
 // ChooseCoverTitle says "Add Cover"
 // in the language of msgs.
@@ -236,7 +264,9 @@ func (msgs Messages) ChooseCoverTitle() string {
 // in the language the app shows.
 //
 // File type filter of the cover chooser.
-func ChooseCoverFilter() string { return In(i18n.Locale()).ChooseCoverFilter() }
+func ChooseCoverFilter() string {
+	return Catalog.Say("chooseCoverFilter", nil)
+}
 
 // ChooseCoverFilter says "Images"
 // in the language of msgs.
@@ -250,7 +280,9 @@ func (msgs Messages) ChooseCoverFilter() string {
 // in the language the app shows.
 //
 // Model A2687's full name.
-func ModelA2687() string { return In(i18n.Locale()).ModelA2687() }
+func ModelA2687() string {
+	return Catalog.Say("modelA2687", nil)
+}
 
 // ModelA2687 says "Anker Prime Charger (160W)"
 // in the language of msgs.
@@ -264,7 +296,9 @@ func (msgs Messages) ModelA2687() string {
 // in the language the app shows.
 //
 // Model A110G's full name.
-func ModelA110G() string { return In(i18n.Locale()).ModelA110G() }
+func ModelA110G() string {
+	return Catalog.Say("modelA110G", nil)
+}
 
 // ModelA110G says "Anker Prime Power Bank (20K, 220W)"
 // in the language of msgs.
@@ -278,7 +312,9 @@ func (msgs Messages) ModelA110G() string {
 // in the language the app shows.
 //
 // Model A2687's name in the sidebar and the panel, which are narrow.
-func ModelShortA2687() string { return In(i18n.Locale()).ModelShortA2687() }
+func ModelShortA2687() string {
+	return Catalog.Say("modelShortA2687", nil)
+}
 
 // ModelShortA2687 says "Prime Charger 160W"
 // in the language of msgs.
@@ -292,7 +328,9 @@ func (msgs Messages) ModelShortA2687() string {
 // in the language the app shows.
 //
 // Model A110G's name in the sidebar and the panel, which are narrow.
-func ModelShortA110G() string { return In(i18n.Locale()).ModelShortA110G() }
+func ModelShortA110G() string {
+	return Catalog.Say("modelShortA110G", nil)
+}
 
 // ModelShortA110G says "Prime Power Bank 20K"
 // in the language of msgs.
@@ -307,7 +345,9 @@ func (msgs Messages) ModelShortA110G() string {
 //
 // An Anker Prime device of a model the app does not know, by its model
 // byte.
-func ModelByte(code string) string { return In(i18n.Locale()).ModelByte(code) }
+func ModelByte(code string) string {
+	return Catalog.Say("modelByte", map[string]any{"code": code})
+}
 
 // ModelByte says "Model {code}"
 // in the language of msgs.
@@ -322,7 +362,9 @@ func (msgs Messages) ModelByte(code string) string {
 // in the language the app shows.
 //
 // Add Device: a device of a model the app cannot control yet.
-func Unsupported() string { return In(i18n.Locale()).Unsupported() }
+func Unsupported() string {
+	return Catalog.Say("unsupported", nil)
+}
 
 // Unsupported says "Not supported yet"
 // in the language of msgs.
@@ -336,7 +378,9 @@ func (msgs Messages) Unsupported() string {
 // in the language the app shows.
 //
 // A device the user turned off (Keep Connected off).
-func StateOff() string { return In(i18n.Locale()).StateOff() }
+func StateOff() string {
+	return Catalog.Say("stateOff", nil)
+}
 
 // StateOff says "Off"
 // in the language of msgs.
@@ -350,7 +394,9 @@ func (msgs Messages) StateOff() string {
 // in the language the app shows.
 //
 // The Mac's Bluetooth is off.
-func StateBluetoothOff() string { return In(i18n.Locale()).StateBluetoothOff() }
+func StateBluetoothOff() string {
+	return Catalog.Say("stateBluetoothOff", nil)
+}
 
 // StateBluetoothOff says "Bluetooth Off"
 // in the language of msgs.
@@ -364,7 +410,9 @@ func (msgs Messages) StateBluetoothOff() string {
 // in the language the app shows.
 //
 // The app may not use Bluetooth.
-func StateUnauthorized() string { return In(i18n.Locale()).StateUnauthorized() }
+func StateUnauthorized() string {
+	return Catalog.Say("stateUnauthorized", nil)
+}
 
 // StateUnauthorized says "No Bluetooth Access"
 // in the language of msgs.
@@ -378,7 +426,9 @@ func (msgs Messages) StateUnauthorized() string {
 // in the language the app shows.
 //
 // A device without a Bluetooth peripheral.
-func StateUnpaired() string { return In(i18n.Locale()).StateUnpaired() }
+func StateUnpaired() string {
+	return Catalog.Say("stateUnpaired", nil)
+}
 
 // StateUnpaired says "Not Set Up"
 // in the language of msgs.
@@ -392,7 +442,9 @@ func (msgs Messages) StateUnpaired() string {
 // in the language the app shows.
 //
 // A connection is on its way.
-func StateConnecting() string { return In(i18n.Locale()).StateConnecting() }
+func StateConnecting() string {
+	return Catalog.Say("stateConnecting", nil)
+}
 
 // StateConnecting says "Connecting"
 // in the language of msgs.
@@ -406,7 +458,9 @@ func (msgs Messages) StateConnecting() string {
 // in the language the app shows.
 //
 // Connected, setting up the encrypted session.
-func StateHandshaking() string { return In(i18n.Locale()).StateHandshaking() }
+func StateHandshaking() string {
+	return Catalog.Say("stateHandshaking", nil)
+}
 
 // StateHandshaking says "Authenticating"
 // in the language of msgs.
@@ -420,7 +474,9 @@ func (msgs Messages) StateHandshaking() string {
 // in the language the app shows.
 //
 // Streaming live numbers.
-func StateConnected() string { return In(i18n.Locale()).StateConnected() }
+func StateConnected() string {
+	return Catalog.Say("stateConnected", nil)
+}
 
 // StateConnected says "Connected"
 // in the language of msgs.
@@ -434,7 +490,9 @@ func (msgs Messages) StateConnected() string {
 // in the language the app shows.
 //
 // Connected, but no numbers came for a while.
-func StateStale() string { return In(i18n.Locale()).StateStale() }
+func StateStale() string {
+	return Catalog.Say("stateStale", nil)
+}
 
 // StateStale says "Out of Date"
 // in the language of msgs.
@@ -448,7 +506,9 @@ func (msgs Messages) StateStale() string {
 // in the language the app shows.
 //
 // Connected, before the first numbers.
-func StateWaiting() string { return In(i18n.Locale()).StateWaiting() }
+func StateWaiting() string {
+	return Catalog.Say("stateWaiting", nil)
+}
 
 // StateWaiting says "Waiting for Data"
 // in the language of msgs.
@@ -462,7 +522,9 @@ func (msgs Messages) StateWaiting() string {
 // in the language the app shows.
 //
 // Lost or dropped; a retry may follow.
-func StateDisconnected() string { return In(i18n.Locale()).StateDisconnected() }
+func StateDisconnected() string {
+	return Catalog.Say("stateDisconnected", nil)
+}
 
 // StateDisconnected says "Disconnected"
 // in the language of msgs.
@@ -476,7 +538,9 @@ func (msgs Messages) StateDisconnected() string {
 // in the language the app shows.
 //
 // A power bank released while idle so it can sleep.
-func StateSleeping() string { return In(i18n.Locale()).StateSleeping() }
+func StateSleeping() string {
+	return Catalog.Say("stateSleeping", nil)
+}
 
 // StateSleeping says "Sleeping"
 // in the language of msgs.
@@ -490,7 +554,9 @@ func (msgs Messages) StateSleeping() string {
 // in the language the app shows.
 //
 // A turned off device's page.
-func DeadOffTitle(name string) string { return In(i18n.Locale()).DeadOffTitle(name) }
+func DeadOffTitle(name string) string {
+	return Catalog.Say("deadOffTitle", map[string]any{"name": name})
+}
 
 // DeadOffTitle says "{name} is off"
 // in the language of msgs.
@@ -504,7 +570,9 @@ func (msgs Messages) DeadOffTitle(name string) string {
 // in the language the app shows.
 //
 // A device's page while it shows nothing but its state.
-func DeadOffLine() string { return In(i18n.Locale()).DeadOffLine() }
+func DeadOffLine() string {
+	return Catalog.Say("deadOffLine", nil)
+}
 
 // DeadOffLine says "It connects as soon as you turn it on"
 // in the language of msgs.
@@ -518,7 +586,9 @@ func (msgs Messages) DeadOffLine() string {
 // in the language the app shows.
 //
 // Button that turns a device on.
-func DeadTurnOn() string { return In(i18n.Locale()).DeadTurnOn() }
+func DeadTurnOn() string {
+	return Catalog.Say("deadTurnOn", nil)
+}
 
 // DeadTurnOn says "Turn On"
 // in the language of msgs.
@@ -528,13 +598,15 @@ func (msgs Messages) DeadTurnOn() string {
 	return Catalog.Format(msgs.locale, "deadTurnOn", nil)
 }
 
-// DeadBluetoothOffLine says "Turn Bluetooth on in Control Center to reconnect"
+// DeadBluetoothOffLine says "Turn Bluetooth on in system settings to reconnect"
 // in the language the app shows.
 //
 // A device's page while it shows nothing but its state.
-func DeadBluetoothOffLine() string { return In(i18n.Locale()).DeadBluetoothOffLine() }
+func DeadBluetoothOffLine() string {
+	return Catalog.Say("deadBluetoothOffLine", nil)
+}
 
-// DeadBluetoothOffLine says "Turn Bluetooth on in Control Center to reconnect"
+// DeadBluetoothOffLine says "Turn Bluetooth on in system settings to reconnect"
 // in the language of msgs.
 //
 // A device's page while it shows nothing but its state.
@@ -542,13 +614,15 @@ func (msgs Messages) DeadBluetoothOffLine() string {
 	return Catalog.Format(msgs.locale, "deadBluetoothOffLine", nil)
 }
 
-// DeadUnauthorizedLine says "Allow Anker Prime Desktop in System Settings › Privacy & Security › Bluetooth"
+// DeadUnauthorizedLine says "Allow Bluetooth access for Anker Prime Desktop in system privacy settings"
 // in the language the app shows.
 //
 // A device's page while it shows nothing but its state.
-func DeadUnauthorizedLine() string { return In(i18n.Locale()).DeadUnauthorizedLine() }
+func DeadUnauthorizedLine() string {
+	return Catalog.Say("deadUnauthorizedLine", nil)
+}
 
-// DeadUnauthorizedLine says "Allow Anker Prime Desktop in System Settings › Privacy & Security › Bluetooth"
+// DeadUnauthorizedLine says "Allow Bluetooth access for Anker Prime Desktop in system privacy settings"
 // in the language of msgs.
 //
 // A device's page while it shows nothing but its state.
@@ -560,7 +634,9 @@ func (msgs Messages) DeadUnauthorizedLine() string {
 // in the language the app shows.
 //
 // A device's page while it shows nothing but its state.
-func DeadSleepingLine() string { return In(i18n.Locale()).DeadSleepingLine() }
+func DeadSleepingLine() string {
+	return Catalog.Say("deadSleepingLine", nil)
+}
 
 // DeadSleepingLine says "Released while idle so it can sleep"
 // in the language of msgs.
@@ -574,7 +650,9 @@ func (msgs Messages) DeadSleepingLine() string {
 // in the language the app shows.
 //
 // A device's page while it shows nothing but its state.
-func DeadWake() string { return In(i18n.Locale()).DeadWake() }
+func DeadWake() string {
+	return Catalog.Say("deadWake", nil)
+}
 
 // DeadWake says "Wake and Connect"
 // in the language of msgs.
@@ -588,7 +666,9 @@ func (msgs Messages) DeadWake() string {
 // in the language the app shows.
 //
 // A device's page while it shows nothing but its state.
-func DeadDisconnectedLine() string { return In(i18n.Locale()).DeadDisconnectedLine() }
+func DeadDisconnectedLine() string {
+	return Catalog.Say("deadDisconnectedLine", nil)
+}
 
 // DeadDisconnectedLine says "Retrying shortly"
 // in the language of msgs.
@@ -602,7 +682,9 @@ func (msgs Messages) DeadDisconnectedLine() string {
 // in the language the app shows.
 //
 // A device's page while it shows nothing but its state.
-func DeadReconnect() string { return In(i18n.Locale()).DeadReconnect() }
+func DeadReconnect() string {
+	return Catalog.Say("deadReconnect", nil)
+}
 
 // DeadReconnect says "Reconnect Now"
 // in the language of msgs.
@@ -616,7 +698,9 @@ func (msgs Messages) DeadReconnect() string {
 // in the language the app shows.
 //
 // A device's page while it shows nothing but its state.
-func DeadWaitingTitle() string { return In(i18n.Locale()).DeadWaitingTitle() }
+func DeadWaitingTitle() string {
+	return Catalog.Say("deadWaitingTitle", nil)
+}
 
 // DeadWaitingTitle says "Connected, waiting for data"
 // in the language of msgs.
@@ -630,7 +714,9 @@ func (msgs Messages) DeadWaitingTitle() string {
 // in the language the app shows.
 //
 // Device page tab: the live numbers.
-func TabLive() string { return In(i18n.Locale()).TabLive() }
+func TabLive() string {
+	return Catalog.Say("tabLive", nil)
+}
 
 // TabLive says "Status"
 // in the language of msgs.
@@ -644,7 +730,9 @@ func (msgs Messages) TabLive() string {
 // in the language the app shows.
 //
 // Device page tab: the screen covers of a charger.
-func TabCovers() string { return In(i18n.Locale()).TabCovers() }
+func TabCovers() string {
+	return Catalog.Say("tabCovers", nil)
+}
 
 // TabCovers says "Covers"
 // in the language of msgs.
@@ -658,7 +746,9 @@ func (msgs Messages) TabCovers() string {
 // in the language the app shows.
 //
 // Device page tab: this device's settings.
-func TabSettings() string { return In(i18n.Locale()).TabSettings() }
+func TabSettings() string {
+	return Catalog.Say("tabSettings", nil)
+}
 
 // TabSettings says "Settings"
 // in the language of msgs.
@@ -672,7 +762,9 @@ func (msgs Messages) TabSettings() string {
 // in the language the app shows.
 //
 // Device settings: the connection row's button.
-func ConnDisconnect() string { return In(i18n.Locale()).ConnDisconnect() }
+func ConnDisconnect() string {
+	return Catalog.Say("connDisconnect", nil)
+}
 
 // ConnDisconnect says "Disconnect"
 // in the language of msgs.
@@ -686,7 +778,9 @@ func (msgs Messages) ConnDisconnect() string {
 // in the language the app shows.
 //
 // Device settings: the connection row's button.
-func ConnConnect() string { return In(i18n.Locale()).ConnConnect() }
+func ConnConnect() string {
+	return Catalog.Say("connConnect", nil)
+}
 
 // ConnConnect says "Connect"
 // in the language of msgs.
@@ -700,7 +794,9 @@ func (msgs Messages) ConnConnect() string {
 // in the language the app shows.
 //
 // Charger: the label over its total power.
-func ChargerTotal() string { return In(i18n.Locale()).ChargerTotal() }
+func ChargerTotal() string {
+	return Catalog.Say("chargerTotal", nil)
+}
 
 // ChargerTotal says "Total Output"
 // in the language of msgs.
@@ -714,7 +810,9 @@ func (msgs Messages) ChargerTotal() string {
 // in the language the app shows.
 //
 // Small caps label over a device's facts.
-func SectionDevice() string { return In(i18n.Locale()).SectionDevice() }
+func SectionDevice() string {
+	return Catalog.Say("sectionDevice", nil)
+}
 
 // SectionDevice says "Device"
 // in the language of msgs.
@@ -728,7 +826,9 @@ func (msgs Messages) SectionDevice() string {
 // in the language the app shows.
 //
 // A device's model, by name.
-func FactProduct() string { return In(i18n.Locale()).FactProduct() }
+func FactProduct() string {
+	return Catalog.Say("factProduct", nil)
+}
 
 // FactProduct says "Product"
 // in the language of msgs.
@@ -742,7 +842,9 @@ func (msgs Messages) FactProduct() string {
 // in the language the app shows.
 //
 // A device's model number, as A2687.
-func FactModel() string { return In(i18n.Locale()).FactModel() }
+func FactModel() string {
+	return Catalog.Say("factModel", nil)
+}
 
 // FactModel says "Model"
 // in the language of msgs.
@@ -756,7 +858,9 @@ func (msgs Messages) FactModel() string {
 // in the language the app shows.
 //
 // A device's facts list: the name of a fact.
-func FactSerial() string { return In(i18n.Locale()).FactSerial() }
+func FactSerial() string {
+	return Catalog.Say("factSerial", nil)
+}
 
 // FactSerial says "Serial Number"
 // in the language of msgs.
@@ -770,7 +874,9 @@ func (msgs Messages) FactSerial() string {
 // in the language the app shows.
 //
 // A device's facts list: the name of a fact.
-func FactFirmware() string { return In(i18n.Locale()).FactFirmware() }
+func FactFirmware() string {
+	return Catalog.Say("factFirmware", nil)
+}
 
 // FactFirmware says "Firmware"
 // in the language of msgs.
@@ -784,7 +890,9 @@ func (msgs Messages) FactFirmware() string {
 // in the language the app shows.
 //
 // A device's facts list: the name of a fact.
-func FactMAC() string { return In(i18n.Locale()).FactMAC() }
+func FactMAC() string {
+	return Catalog.Say("factMAC", nil)
+}
 
 // FactMAC says "MAC Address"
 // in the language of msgs.
@@ -798,7 +906,9 @@ func (msgs Messages) FactMAC() string {
 // in the language the app shows.
 //
 // A device's facts list: the name of a fact.
-func FactBrightness() string { return In(i18n.Locale()).FactBrightness() }
+func FactBrightness() string {
+	return Catalog.Say("factBrightness", nil)
+}
 
 // FactBrightness says "Screen Brightness"
 // in the language of msgs.
@@ -812,7 +922,9 @@ func (msgs Messages) FactBrightness() string {
 // in the language the app shows.
 //
 // A device's facts list: the name of a fact.
-func FactCover() string { return In(i18n.Locale()).FactCover() }
+func FactCover() string {
+	return Catalog.Say("factCover", nil)
+}
 
 // FactCover says "Current Cover"
 // in the language of msgs.
@@ -826,7 +938,9 @@ func (msgs Messages) FactCover() string {
 // in the language the app shows.
 //
 // A device's facts list: the name of a fact.
-func FactTemperature() string { return In(i18n.Locale()).FactTemperature() }
+func FactTemperature() string {
+	return Catalog.Say("factTemperature", nil)
+}
 
 // FactTemperature says "Temperature"
 // in the language of msgs.
@@ -840,7 +954,9 @@ func (msgs Messages) FactTemperature() string {
 // in the language the app shows.
 //
 // A device's facts list: the name of a fact.
-func FactHealth() string { return In(i18n.Locale()).FactHealth() }
+func FactHealth() string {
+	return Catalog.Say("factHealth", nil)
+}
 
 // FactHealth says "Battery Health"
 // in the language of msgs.
@@ -854,7 +970,9 @@ func (msgs Messages) FactHealth() string {
 // in the language the app shows.
 //
 // A device's facts list: the name of a fact.
-func FactBluetoothID() string { return In(i18n.Locale()).FactBluetoothID() }
+func FactBluetoothID() string {
+	return Catalog.Say("factBluetoothID", nil)
+}
 
 // FactBluetoothID says "Bluetooth ID"
 // in the language of msgs.
@@ -868,7 +986,9 @@ func (msgs Messages) FactBluetoothID() string {
 // in the language the app shows.
 //
 // A port with nothing drawing, or an idle power bank.
-func PortIdle() string { return In(i18n.Locale()).PortIdle() }
+func PortIdle() string {
+	return Catalog.Say("portIdle", nil)
+}
 
 // PortIdle says "Idle"
 // in the language of msgs.
@@ -882,7 +1002,9 @@ func (msgs Messages) PortIdle() string {
 // in the language the app shows.
 //
 // A port giving power; the legend of a power bank's output.
-func PortOutput() string { return In(i18n.Locale()).PortOutput() }
+func PortOutput() string {
+	return Catalog.Say("portOutput", nil)
+}
 
 // PortOutput says "Output"
 // in the language of msgs.
@@ -896,7 +1018,9 @@ func (msgs Messages) PortOutput() string {
 // in the language the app shows.
 //
 // A port taking power; the legend of a power bank's input.
-func PortInput() string { return In(i18n.Locale()).PortInput() }
+func PortInput() string {
+	return Catalog.Say("portInput", nil)
+}
 
 // PortInput says "Input"
 // in the language of msgs.
@@ -910,7 +1034,9 @@ func (msgs Messages) PortInput() string {
 // in the language the app shows.
 //
 // A port with voltage but no load.
-func PortPowered() string { return In(i18n.Locale()).PortPowered() }
+func PortPowered() string {
+	return Catalog.Say("portPowered", nil)
+}
 
 // PortPowered says "Powered"
 // in the language of msgs.
@@ -924,7 +1050,9 @@ func (msgs Messages) PortPowered() string {
 // in the language the app shows.
 //
 // A power bank's dock with the bank on it.
-func PortDocked() string { return In(i18n.Locale()).PortDocked() }
+func PortDocked() string {
+	return Catalog.Say("portDocked", nil)
+}
 
 // PortDocked says "Docked"
 // in the language of msgs.
@@ -938,7 +1066,9 @@ func (msgs Messages) PortDocked() string {
 // in the language the app shows.
 //
 // A power bank's dock, as a port's name.
-func PortDock() string { return In(i18n.Locale()).PortDock() }
+func PortDock() string {
+	return Catalog.Say("portDock", nil)
+}
 
 // PortDock says "Dock"
 // in the language of msgs.
@@ -952,7 +1082,9 @@ func (msgs Messages) PortDock() string {
 // in the language the app shows.
 //
 // A port card: a cell of a measured value.
-func MetricVoltage() string { return In(i18n.Locale()).MetricVoltage() }
+func MetricVoltage() string {
+	return Catalog.Say("metricVoltage", nil)
+}
 
 // MetricVoltage says "Voltage"
 // in the language of msgs.
@@ -966,7 +1098,9 @@ func (msgs Messages) MetricVoltage() string {
 // in the language the app shows.
 //
 // A port card: a cell of a measured value.
-func MetricCurrent() string { return In(i18n.Locale()).MetricCurrent() }
+func MetricCurrent() string {
+	return Catalog.Say("metricCurrent", nil)
+}
 
 // MetricCurrent says "Current"
 // in the language of msgs.
@@ -980,7 +1114,9 @@ func (msgs Messages) MetricCurrent() string {
 // in the language the app shows.
 //
 // A port card.
-func PortNothing() string { return In(i18n.Locale()).PortNothing() }
+func PortNothing() string {
+	return Catalog.Say("portNothing", nil)
+}
 
 // PortNothing says "Nothing plugged in"
 // in the language of msgs.
@@ -994,7 +1130,9 @@ func (msgs Messages) PortNothing() string {
 // in the language the app shows.
 //
 // A port card.
-func PortCable() string { return In(i18n.Locale()).PortCable() }
+func PortCable() string {
+	return Catalog.Say("portCable", nil)
+}
 
 // PortCable says "Cable"
 // in the language of msgs.
@@ -1008,7 +1146,9 @@ func (msgs Messages) PortCable() string {
 // in the language the app shows.
 //
 // A port card.
-func PortProtocol() string { return In(i18n.Locale()).PortProtocol() }
+func PortProtocol() string {
+	return Catalog.Say("portProtocol", nil)
+}
 
 // PortProtocol says "Protocol"
 // in the language of msgs.
@@ -1022,7 +1162,9 @@ func (msgs Messages) PortProtocol() string {
 // in the language the app shows.
 //
 // What is plugged into a port.
-func PortDevice() string { return In(i18n.Locale()).PortDevice() }
+func PortDevice() string {
+	return Catalog.Say("portDevice", nil)
+}
 
 // PortDevice says "Device"
 // in the language of msgs.
@@ -1036,7 +1178,9 @@ func (msgs Messages) PortDevice() string {
 // in the language the app shows.
 //
 // A port card.
-func PortDirection() string { return In(i18n.Locale()).PortDirection() }
+func PortDirection() string {
+	return Catalog.Say("portDirection", nil)
+}
 
 // PortDirection says "Direction"
 // in the language of msgs.
@@ -1050,7 +1194,9 @@ func (msgs Messages) PortDirection() string {
 // in the language the app shows.
 //
 // A port card.
-func PortState() string { return In(i18n.Locale()).PortState() }
+func PortState() string {
+	return Catalog.Say("portState", nil)
+}
 
 // PortState says "State"
 // in the language of msgs.
@@ -1064,7 +1210,9 @@ func (msgs Messages) PortState() string {
 // in the language the app shows.
 //
 // A power bank's port card: which way power may flow.
-func RoleBoth() string { return In(i18n.Locale()).RoleBoth() }
+func RoleBoth() string {
+	return Catalog.Say("roleBoth", nil)
+}
 
 // RoleBoth says "In and out"
 // in the language of msgs.
@@ -1078,7 +1226,9 @@ func (msgs Messages) RoleBoth() string {
 // in the language the app shows.
 //
 // A power bank's port card: which way power may flow.
-func RoleIn() string { return In(i18n.Locale()).RoleIn() }
+func RoleIn() string {
+	return Catalog.Say("roleIn", nil)
+}
 
 // RoleIn says "Input only"
 // in the language of msgs.
@@ -1092,7 +1242,9 @@ func (msgs Messages) RoleIn() string {
 // in the language the app shows.
 //
 // A power bank's port card: which way power may flow.
-func RoleOut() string { return In(i18n.Locale()).RoleOut() }
+func RoleOut() string {
+	return Catalog.Say("roleOut", nil)
+}
 
 // RoleOut says "Output only"
 // in the language of msgs.
@@ -1106,7 +1258,9 @@ func (msgs Messages) RoleOut() string {
 // in the language the app shows.
 //
 // A port card.
-func PortStateNone() string { return In(i18n.Locale()).PortStateNone() }
+func PortStateNone() string {
+	return Catalog.Say("portStateNone", nil)
+}
 
 // PortStateNone says "Not plugged in"
 // in the language of msgs.
@@ -1120,7 +1274,9 @@ func (msgs Messages) PortStateNone() string {
 // in the language the app shows.
 //
 // A port card.
-func PortStateDrawing() string { return In(i18n.Locale()).PortStateDrawing() }
+func PortStateDrawing() string {
+	return Catalog.Say("portStateDrawing", nil)
+}
 
 // PortStateDrawing says "Drawing power"
 // in the language of msgs.
@@ -1134,7 +1290,9 @@ func (msgs Messages) PortStateDrawing() string {
 // in the language the app shows.
 //
 // A port card.
-func PortStateSupplying() string { return In(i18n.Locale()).PortStateSupplying() }
+func PortStateSupplying() string {
+	return Catalog.Say("portStateSupplying", nil)
+}
 
 // PortStateSupplying says "Supplying power"
 // in the language of msgs.
@@ -1148,7 +1306,9 @@ func (msgs Messages) PortStateSupplying() string {
 // in the language the app shows.
 //
 // A port card.
-func PortStateNoLoad() string { return In(i18n.Locale()).PortStateNoLoad() }
+func PortStateNoLoad() string {
+	return Catalog.Say("portStateNoLoad", nil)
+}
 
 // PortStateNoLoad says "Powered, no load"
 // in the language of msgs.
@@ -1162,7 +1322,9 @@ func (msgs Messages) PortStateNoLoad() string {
 // in the language the app shows.
 //
 // A port card.
-func PortStateDocked() string { return In(i18n.Locale()).PortStateDocked() }
+func PortStateDocked() string {
+	return Catalog.Say("portStateDocked", nil)
+}
 
 // PortStateDocked says "On the dock"
 // in the language of msgs.
@@ -1176,7 +1338,9 @@ func (msgs Messages) PortStateDocked() string {
 // in the language the app shows.
 //
 // Power bank: the label over its charge.
-func BankBattery() string { return In(i18n.Locale()).BankBattery() }
+func BankBattery() string {
+	return Catalog.Say("bankBattery", nil)
+}
 
 // BankBattery says "Battery"
 // in the language of msgs.
@@ -1190,7 +1354,9 @@ func (msgs Messages) BankBattery() string {
 // in the language the app shows.
 //
 // Power bank too hot to charge at full power.
-func FlowThermal() string { return In(i18n.Locale()).FlowThermal() }
+func FlowThermal() string {
+	return Catalog.Say("flowThermal", nil)
+}
 
 // FlowThermal says "Thermal Limit"
 // in the language of msgs.
@@ -1204,7 +1370,9 @@ func (msgs Messages) FlowThermal() string {
 // in the language the app shows.
 //
 // Power bank charging and discharging at once.
-func FlowBoth() string { return In(i18n.Locale()).FlowBoth() }
+func FlowBoth() string {
+	return Catalog.Say("flowBoth", nil)
+}
 
 // FlowBoth says "Pass-Through"
 // in the language of msgs.
@@ -1218,7 +1386,9 @@ func (msgs Messages) FlowBoth() string {
 // in the language the app shows.
 //
 // A power bank's state pill.
-func FlowCharging() string { return In(i18n.Locale()).FlowCharging() }
+func FlowCharging() string {
+	return Catalog.Say("flowCharging", nil)
+}
 
 // FlowCharging says "Charging"
 // in the language of msgs.
@@ -1232,7 +1402,9 @@ func (msgs Messages) FlowCharging() string {
 // in the language the app shows.
 //
 // A power bank's state pill.
-func FlowDischarging() string { return In(i18n.Locale()).FlowDischarging() }
+func FlowDischarging() string {
+	return Catalog.Say("flowDischarging", nil)
+}
 
 // FlowDischarging says "Discharging"
 // in the language of msgs.
@@ -1246,7 +1418,9 @@ func (msgs Messages) FlowDischarging() string {
 // in the language the app shows.
 //
 // Power bank: when it will be full, as "1:05".
-func FullIn(time_ string) string { return In(i18n.Locale()).FullIn(time_) }
+func FullIn(time_ string) string {
+	return Catalog.Say("fullIn", map[string]any{"time": time_})
+}
 
 // FullIn says "Full in {time}"
 // in the language of msgs.
@@ -1260,7 +1434,9 @@ func (msgs Messages) FullIn(time_ string) string {
 // in the language the app shows.
 //
 // A charger's card.
-func ChargerNothing() string { return In(i18n.Locale()).ChargerNothing() }
+func ChargerNothing() string {
+	return Catalog.Say("chargerNothing", nil)
+}
 
 // ChargerNothing says "Nothing is charging"
 // in the language of msgs.
@@ -1274,7 +1450,9 @@ func (msgs Messages) ChargerNothing() string {
 // in the language the app shows.
 //
 // Charger: the busiest port, then how many others give power.
-func ChargerMore(line string, count int) string { return In(i18n.Locale()).ChargerMore(line, count) }
+func ChargerMore(line string, count int) string {
+	return Catalog.Say("chargerMore", map[string]any{"line": line, "count": count})
+}
 
 // ChargerMore says "{line}, {count, plural, one {# more port} other {# more ports}} in use"
 // in the language of msgs.
@@ -1288,7 +1466,9 @@ func (msgs Messages) ChargerMore(line string, count int) string {
 // in the language the app shows.
 //
 // A device's ports card.
-func OverviewPorts() string { return In(i18n.Locale()).OverviewPorts() }
+func OverviewPorts() string {
+	return Catalog.Say("overviewPorts", nil)
+}
 
 // OverviewPorts says "Ports"
 // in the language of msgs.
@@ -1302,7 +1482,9 @@ func (msgs Messages) OverviewPorts() string {
 // in the language the app shows.
 //
 // Overview before any device is added.
-func EmptyTitle() string { return In(i18n.Locale()).EmptyTitle() }
+func EmptyTitle() string {
+	return Catalog.Say("emptyTitle", nil)
+}
 
 // EmptyTitle says "No devices yet"
 // in the language of msgs.
@@ -1316,7 +1498,9 @@ func (msgs Messages) EmptyTitle() string {
 // in the language the app shows.
 //
 // A charger's covers tab.
-func CoversAdd() string { return In(i18n.Locale()).CoversAdd() }
+func CoversAdd() string {
+	return Catalog.Say("coversAdd", nil)
+}
 
 // CoversAdd says "Add Image"
 // in the language of msgs.
@@ -1330,7 +1514,9 @@ func (msgs Messages) CoversAdd() string {
 // in the language the app shows.
 //
 // A charger's covers tab.
-func CoversEmpty() string { return In(i18n.Locale()).CoversEmpty() }
+func CoversEmpty() string {
+	return Catalog.Say("coversEmpty", nil)
+}
 
 // CoversEmpty says "No covers yet"
 // in the language of msgs.
@@ -1344,7 +1530,9 @@ func (msgs Messages) CoversEmpty() string {
 // in the language the app shows.
 //
 // The cover the charger shows now.
-func CoverCurrent() string { return In(i18n.Locale()).CoverCurrent() }
+func CoverCurrent() string {
+	return Catalog.Say("coverCurrent", nil)
+}
 
 // CoverCurrent says "Current"
 // in the language of msgs.
@@ -1358,7 +1546,9 @@ func (msgs Messages) CoverCurrent() string {
 // in the language the app shows.
 //
 // A charger's covers tab.
-func CoverSet() string { return In(i18n.Locale()).CoverSet() }
+func CoverSet() string {
+	return Catalog.Say("coverSet", nil)
+}
 
 // CoverSet says "Set as Cover"
 // in the language of msgs.
@@ -1372,7 +1562,9 @@ func (msgs Messages) CoverSet() string {
 // in the language the app shows.
 //
 // A charger's covers tab.
-func CoverRename() string { return In(i18n.Locale()).CoverRename() }
+func CoverRename() string {
+	return Catalog.Say("coverRename", nil)
+}
 
 // CoverRename says "Rename…"
 // in the language of msgs.
@@ -1386,7 +1578,9 @@ func (msgs Messages) CoverRename() string {
 // in the language the app shows.
 //
 // A charger's covers tab.
-func CoverRemove() string { return In(i18n.Locale()).CoverRemove() }
+func CoverRemove() string {
+	return Catalog.Say("coverRemove", nil)
+}
 
 // CoverRemove says "Remove…"
 // in the language of msgs.
@@ -1400,7 +1594,9 @@ func (msgs Messages) CoverRemove() string {
 // in the language the app shows.
 //
 // A charger's covers tab.
-func CoverSendFailed() string { return In(i18n.Locale()).CoverSendFailed() }
+func CoverSendFailed() string {
+	return Catalog.Say("coverSendFailed", nil)
+}
 
 // CoverSendFailed says "Couldn't Send"
 // in the language of msgs.
@@ -1414,7 +1610,9 @@ func (msgs Messages) CoverSendFailed() string {
 // in the language the app shows.
 //
 // A charger's covers tab.
-func CoverSwitching() string { return In(i18n.Locale()).CoverSwitching() }
+func CoverSwitching() string {
+	return Catalog.Say("coverSwitching", nil)
+}
 
 // CoverSwitching says "Switching…"
 // in the language of msgs.
@@ -1428,7 +1626,9 @@ func (msgs Messages) CoverSwitching() string {
 // in the language the app shows.
 //
 // A charger's covers tab.
-func CoverSending() string { return In(i18n.Locale()).CoverSending() }
+func CoverSending() string {
+	return Catalog.Say("coverSending", nil)
+}
 
 // CoverSending says "Sending to Charger"
 // in the language of msgs.
@@ -1442,7 +1642,9 @@ func (msgs Messages) CoverSending() string {
 // in the language the app shows.
 //
 // The dialog that renames a cover.
-func RenameTitle() string { return In(i18n.Locale()).RenameTitle() }
+func RenameTitle() string {
+	return Catalog.Say("renameTitle", nil)
+}
 
 // RenameTitle says "Rename Cover"
 // in the language of msgs.
@@ -1456,7 +1658,9 @@ func (msgs Messages) RenameTitle() string {
 // in the language the app shows.
 //
 // The dialog that renames a cover.
-func RenamePlaceholder() string { return In(i18n.Locale()).RenamePlaceholder() }
+func RenamePlaceholder() string {
+	return Catalog.Say("renamePlaceholder", nil)
+}
 
 // RenamePlaceholder says "Name"
 // in the language of msgs.
@@ -1470,7 +1674,9 @@ func (msgs Messages) RenamePlaceholder() string {
 // in the language the app shows.
 //
 // A dialog's button.
-func Cancel() string { return In(i18n.Locale()).Cancel() }
+func Cancel() string {
+	return Catalog.Say("cancel", nil)
+}
 
 // Cancel says "Cancel"
 // in the language of msgs.
@@ -1484,7 +1690,9 @@ func (msgs Messages) Cancel() string {
 // in the language the app shows.
 //
 // A dialog's or a form's button.
-func Save() string { return In(i18n.Locale()).Save() }
+func Save() string {
+	return Catalog.Say("save", nil)
+}
 
 // Save says "Save"
 // in the language of msgs.
@@ -1498,7 +1706,9 @@ func (msgs Messages) Save() string {
 // in the language the app shows.
 //
 // The dialog that removes a cover or a device.
-func Remove() string { return In(i18n.Locale()).Remove() }
+func Remove() string {
+	return Catalog.Say("remove", nil)
+}
 
 // Remove says "Remove"
 // in the language of msgs.
@@ -1512,7 +1722,9 @@ func (msgs Messages) Remove() string {
 // in the language the app shows.
 //
 // Title of the dialog that removes a cover or a device.
-func ConfirmRemove(name string) string { return In(i18n.Locale()).ConfirmRemove(name) }
+func ConfirmRemove(name string) string {
+	return Catalog.Say("confirmRemove", map[string]any{"name": name})
+}
 
 // ConfirmRemove says "Remove “{name}”?"
 // in the language of msgs.
@@ -1522,13 +1734,15 @@ func (msgs Messages) ConfirmRemove(name string) string {
 	return Catalog.Format(msgs.locale, "confirmRemove", map[string]any{"name": name})
 }
 
-// RemoveCoverBody says "It leaves this Mac's library only; pictures already on the charger stay."
+// RemoveCoverBody says "Removed from this computer’s library only; covers already on the charger stay."
 // in the language the app shows.
 //
 // The dialog that removes a cover or a device.
-func RemoveCoverBody() string { return In(i18n.Locale()).RemoveCoverBody() }
+func RemoveCoverBody() string {
+	return Catalog.Say("removeCoverBody", nil)
+}
 
-// RemoveCoverBody says "It leaves this Mac's library only; pictures already on the charger stay."
+// RemoveCoverBody says "Removed from this computer’s library only; covers already on the charger stay."
 // in the language of msgs.
 //
 // The dialog that removes a cover or a device.
@@ -1540,7 +1754,9 @@ func (msgs Messages) RemoveCoverBody() string {
 // in the language the app shows.
 //
 // The dialog that removes a cover or a device.
-func RemoveDeviceBody() string { return In(i18n.Locale()).RemoveDeviceBody() }
+func RemoveDeviceBody() string {
+	return Catalog.Say("removeDeviceBody", nil)
+}
 
 // RemoveDeviceBody says "It disconnects and leaves the list; you can add it again later."
 // in the language of msgs.
@@ -1554,7 +1770,9 @@ func (msgs Messages) RemoveDeviceBody() string {
 // in the language the app shows.
 //
 // Device settings: the card of its name and connection.
-func DevGeneral() string { return In(i18n.Locale()).DevGeneral() }
+func DevGeneral() string {
+	return Catalog.Say("devGeneral", nil)
+}
 
 // DevGeneral says "General"
 // in the language of msgs.
@@ -1568,7 +1786,9 @@ func (msgs Messages) DevGeneral() string {
 // in the language the app shows.
 //
 // Device settings: the card of its model and serial.
-func DevAbout() string { return In(i18n.Locale()).DevAbout() }
+func DevAbout() string {
+	return Catalog.Say("devAbout", nil)
+}
 
 // DevAbout says "About"
 // in the language of msgs.
@@ -1582,7 +1802,9 @@ func (msgs Messages) DevAbout() string {
 // in the language the app shows.
 //
 // A device's settings tab.
-func DevName() string { return In(i18n.Locale()).DevName() }
+func DevName() string {
+	return Catalog.Say("devName", nil)
+}
 
 // DevName says "Name"
 // in the language of msgs.
@@ -1596,7 +1818,9 @@ func (msgs Messages) DevName() string {
 // in the language the app shows.
 //
 // A device's settings tab.
-func DevKeepConnected() string { return In(i18n.Locale()).DevKeepConnected() }
+func DevKeepConnected() string {
+	return Catalog.Say("devKeepConnected", nil)
+}
 
 // DevKeepConnected says "Keep Connected"
 // in the language of msgs.
@@ -1610,7 +1834,9 @@ func (msgs Messages) DevKeepConnected() string {
 // in the language the app shows.
 //
 // Release the power bank while idle so it can sleep.
-func DevIdleSleep() string { return In(i18n.Locale()).DevIdleSleep() }
+func DevIdleSleep() string {
+	return Catalog.Say("devIdleSleep", nil)
+}
 
 // DevIdleSleep says "Disconnect While Idle"
 // in the language of msgs.
@@ -1624,7 +1850,9 @@ func (msgs Messages) DevIdleSleep() string {
 // in the language the app shows.
 //
 // A device's settings tab.
-func DevConnection() string { return In(i18n.Locale()).DevConnection() }
+func DevConnection() string {
+	return Catalog.Say("devConnection", nil)
+}
 
 // DevConnection says "Connection"
 // in the language of msgs.
@@ -1638,7 +1866,9 @@ func (msgs Messages) DevConnection() string {
 // in the language the app shows.
 //
 // A device's settings tab.
-func DevRemove() string { return In(i18n.Locale()).DevRemove() }
+func DevRemove() string {
+	return Catalog.Say("devRemove", nil)
+}
 
 // DevRemove says "Remove Device"
 // in the language of msgs.
@@ -1652,7 +1882,9 @@ func (msgs Messages) DevRemove() string {
 // in the language the app shows.
 //
 // Add Device page.
-func AddScanning() string { return In(i18n.Locale()).AddScanning() }
+func AddScanning() string {
+	return Catalog.Say("addScanning", nil)
+}
 
 // AddScanning says "Looking for Anker Prime devices nearby"
 // in the language of msgs.
@@ -1666,7 +1898,9 @@ func (msgs Messages) AddScanning() string {
 // in the language the app shows.
 //
 // Add Device page.
-func AddStopped() string { return In(i18n.Locale()).AddStopped() }
+func AddStopped() string {
+	return Catalog.Say("addStopped", nil)
+}
 
 // AddStopped says "Scan stopped"
 // in the language of msgs.
@@ -1680,7 +1914,9 @@ func (msgs Messages) AddStopped() string {
 // in the language the app shows.
 //
 // Add Device page.
-func AddNoneFound() string { return In(i18n.Locale()).AddNoneFound() }
+func AddNoneFound() string {
+	return Catalog.Say("addNoneFound", nil)
+}
 
 // AddNoneFound says "No devices found"
 // in the language of msgs.
@@ -1694,7 +1930,9 @@ func (msgs Messages) AddNoneFound() string {
 // in the language the app shows.
 //
 // Add Device page.
-func AddStop() string { return In(i18n.Locale()).AddStop() }
+func AddStop() string {
+	return Catalog.Say("addStop", nil)
+}
 
 // AddStop says "Stop"
 // in the language of msgs.
@@ -1708,7 +1946,9 @@ func (msgs Messages) AddStop() string {
 // in the language the app shows.
 //
 // Add Device page.
-func AddRescan() string { return In(i18n.Locale()).AddRescan() }
+func AddRescan() string {
+	return Catalog.Say("addRescan", nil)
+}
 
 // AddRescan says "Scan Again"
 // in the language of msgs.
@@ -1723,7 +1963,9 @@ func (msgs Messages) AddRescan() string {
 //
 // Button that adds a found device; small caps label over the menu bar's
 // catalog.
-func AddAdd() string { return In(i18n.Locale()).AddAdd() }
+func AddAdd() string {
+	return Catalog.Say("addAdd", nil)
+}
 
 // AddAdd says "Add"
 // in the language of msgs.
@@ -1738,7 +1980,9 @@ func (msgs Messages) AddAdd() string {
 // in the language the app shows.
 //
 // A found device already in the list.
-func AddAdded() string { return In(i18n.Locale()).AddAdded() }
+func AddAdded() string {
+	return Catalog.Say("addAdded", nil)
+}
 
 // AddAdded says "Added"
 // in the language of msgs.
@@ -1752,7 +1996,9 @@ func (msgs Messages) AddAdded() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetMenuBar() string { return In(i18n.Locale()).SetMenuBar() }
+func SetMenuBar() string {
+	return Catalog.Say("setMenuBar", nil)
+}
 
 // SetMenuBar says "Menu Bar"
 // in the language of msgs.
@@ -1766,7 +2012,9 @@ func (msgs Messages) SetMenuBar() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetShowIcon() string { return In(i18n.Locale()).SetShowIcon() }
+func SetShowIcon() string {
+	return Catalog.Say("setShowIcon", nil)
+}
 
 // SetShowIcon says "Show Icon"
 // in the language of msgs.
@@ -1780,7 +2028,9 @@ func (msgs Messages) SetShowIcon() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetShownValues() string { return In(i18n.Locale()).SetShownValues() }
+func SetShownValues() string {
+	return Catalog.Say("setShownValues", nil)
+}
 
 // SetShownValues says "Shown Values"
 // in the language of msgs.
@@ -1794,7 +2044,9 @@ func (msgs Messages) SetShownValues() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetIconOnly() string { return In(i18n.Locale()).SetIconOnly() }
+func SetIconOnly() string {
+	return Catalog.Say("setIconOnly", nil)
+}
 
 // SetIconOnly says "Icon only"
 // in the language of msgs.
@@ -1808,7 +2060,9 @@ func (msgs Messages) SetIconOnly() string {
 // in the language the app shows.
 //
 // Accessible name of a catalog chip.
-func SetAddItem(name string) string { return In(i18n.Locale()).SetAddItem(name) }
+func SetAddItem(name string) string {
+	return Catalog.Say("setAddItem", map[string]any{"name": name})
+}
 
 // SetAddItem says "Add {name}"
 // in the language of msgs.
@@ -1822,7 +2076,9 @@ func (msgs Messages) SetAddItem(name string) string {
 // in the language the app shows.
 //
 // Settings page.
-func SetPanel() string { return In(i18n.Locale()).SetPanel() }
+func SetPanel() string {
+	return Catalog.Say("setPanel", nil)
+}
 
 // SetPanel says "Menu Bar Panel"
 // in the language of msgs.
@@ -1836,7 +2092,9 @@ func (msgs Messages) SetPanel() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetShownCards() string { return In(i18n.Locale()).SetShownCards() }
+func SetShownCards() string {
+	return Catalog.Say("setShownCards", nil)
+}
 
 // SetShownCards says "Shown Cards"
 // in the language of msgs.
@@ -1850,7 +2108,9 @@ func (msgs Messages) SetShownCards() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetOpenOnly() string { return In(i18n.Locale()).SetOpenOnly() }
+func SetOpenOnly() string {
+	return Catalog.Say("setOpenOnly", nil)
+}
 
 // SetOpenOnly says "Open button only"
 // in the language of msgs.
@@ -1864,7 +2124,9 @@ func (msgs Messages) SetOpenOnly() string {
 // in the language the app shows.
 //
 // Settings: a button of an ordered list's row.
-func MoveUp() string { return In(i18n.Locale()).MoveUp() }
+func MoveUp() string {
+	return Catalog.Say("moveUp", nil)
+}
 
 // MoveUp says "Move Up"
 // in the language of msgs.
@@ -1878,7 +2140,9 @@ func (msgs Messages) MoveUp() string {
 // in the language the app shows.
 //
 // Settings: a button of an ordered list's row.
-func MoveDown() string { return In(i18n.Locale()).MoveDown() }
+func MoveDown() string {
+	return Catalog.Say("moveDown", nil)
+}
 
 // MoveDown says "Move Down"
 // in the language of msgs.
@@ -1892,7 +2156,9 @@ func (msgs Messages) MoveDown() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetAccount() string { return In(i18n.Locale()).SetAccount() }
+func SetAccount() string {
+	return Catalog.Say("setAccount", nil)
+}
 
 // SetAccount says "Anker Account ID"
 // in the language of msgs.
@@ -1906,7 +2172,9 @@ func (msgs Messages) SetAccount() string {
 // in the language the app shows.
 //
 // Settings: the Anker account card.
-func AcctSaved() string { return In(i18n.Locale()).AcctSaved() }
+func AcctSaved() string {
+	return Catalog.Say("acctSaved", nil)
+}
 
 // AcctSaved says "Saved"
 // in the language of msgs.
@@ -1920,7 +2188,9 @@ func (msgs Messages) AcctSaved() string {
 // in the language the app shows.
 //
 // Settings: the Anker account card.
-func AcctNotSet() string { return In(i18n.Locale()).AcctNotSet() }
+func AcctNotSet() string {
+	return Catalog.Say("acctNotSet", nil)
+}
 
 // AcctNotSet says "Not Set"
 // in the language of msgs.
@@ -1934,7 +2204,9 @@ func (msgs Messages) AcctNotSet() string {
 // in the language the app shows.
 //
 // Settings: the Anker account card.
-func AcctWayPaste() string { return In(i18n.Locale()).AcctWayPaste() }
+func AcctWayPaste() string {
+	return Catalog.Say("acctWayPaste", nil)
+}
 
 // AcctWayPaste says "Paste ID"
 // in the language of msgs.
@@ -1948,7 +2220,9 @@ func (msgs Messages) AcctWayPaste() string {
 // in the language the app shows.
 //
 // Settings: the Anker account card.
-func AcctWayGenerate() string { return In(i18n.Locale()).AcctWayGenerate() }
+func AcctWayGenerate() string {
+	return Catalog.Say("acctWayGenerate", nil)
+}
 
 // AcctWayGenerate says "Generate"
 // in the language of msgs.
@@ -1962,7 +2236,9 @@ func (msgs Messages) AcctWayGenerate() string {
 // in the language the app shows.
 //
 // Settings: the Anker account card.
-func AcctIDPlaceholder() string { return In(i18n.Locale()).AcctIDPlaceholder() }
+func AcctIDPlaceholder() string {
+	return Catalog.Say("acctIDPlaceholder", nil)
+}
 
 // AcctIDPlaceholder says "40-character account ID"
 // in the language of msgs.
@@ -1976,7 +2252,9 @@ func (msgs Messages) AcctIDPlaceholder() string {
 // in the language the app shows.
 //
 // Settings: the Anker account card.
-func AcctSaving() string { return In(i18n.Locale()).AcctSaving() }
+func AcctSaving() string {
+	return Catalog.Say("acctSaving", nil)
+}
 
 // AcctSaving says "Saving…"
 // in the language of msgs.
@@ -1990,7 +2268,9 @@ func (msgs Messages) AcctSaving() string {
 // in the language the app shows.
 //
 // Settings: the Anker account card.
-func AcctGenerate() string { return In(i18n.Locale()).AcctGenerate() }
+func AcctGenerate() string {
+	return Catalog.Say("acctGenerate", nil)
+}
 
 // AcctGenerate says "Generate Random ID"
 // in the language of msgs.
@@ -2004,7 +2284,9 @@ func (msgs Messages) AcctGenerate() string {
 // in the language the app shows.
 //
 // Settings: the Anker account card.
-func AcctGenerateNote() string { return In(i18n.Locale()).AcctGenerateNote() }
+func AcctGenerateNote() string {
+	return Catalog.Say("acctGenerateNote", nil)
+}
 
 // AcctGenerateNote says "Replaces the current ID; devices accept any"
 // in the language of msgs.
@@ -2018,7 +2300,9 @@ func (msgs Messages) AcctGenerateNote() string {
 // in the language the app shows.
 //
 // Settings: the Anker account card.
-func AcctGenerated() string { return In(i18n.Locale()).AcctGenerated() }
+func AcctGenerated() string {
+	return Catalog.Say("acctGenerated", nil)
+}
 
 // AcctGenerated says "Generated and saved a new ID"
 // in the language of msgs.
@@ -2032,7 +2316,9 @@ func (msgs Messages) AcctGenerated() string {
 // in the language the app shows.
 //
 // Settings: the card of language, theme and Dock.
-func SetGeneral() string { return In(i18n.Locale()).SetGeneral() }
+func SetGeneral() string {
+	return Catalog.Say("setGeneral", nil)
+}
 
 // SetGeneral says "General"
 // in the language of msgs.
@@ -2046,7 +2332,9 @@ func (msgs Messages) SetGeneral() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetLanguage() string { return In(i18n.Locale()).SetLanguage() }
+func SetLanguage() string {
+	return Catalog.Say("setLanguage", nil)
+}
 
 // SetLanguage says "Language"
 // in the language of msgs.
@@ -2060,7 +2348,9 @@ func (msgs Messages) SetLanguage() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetTheme() string { return In(i18n.Locale()).SetTheme() }
+func SetTheme() string {
+	return Catalog.Say("setTheme", nil)
+}
 
 // SetTheme says "Theme"
 // in the language of msgs.
@@ -2074,7 +2364,9 @@ func (msgs Messages) SetTheme() string {
 // in the language the app shows.
 //
 // Theme or language that follows the system.
-func SetSystem() string { return In(i18n.Locale()).SetSystem() }
+func SetSystem() string {
+	return Catalog.Say("setSystem", nil)
+}
 
 // SetSystem says "System"
 // in the language of msgs.
@@ -2088,7 +2380,9 @@ func (msgs Messages) SetSystem() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetLight() string { return In(i18n.Locale()).SetLight() }
+func SetLight() string {
+	return Catalog.Say("setLight", nil)
+}
 
 // SetLight says "Light"
 // in the language of msgs.
@@ -2102,7 +2396,9 @@ func (msgs Messages) SetLight() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetDark() string { return In(i18n.Locale()).SetDark() }
+func SetDark() string {
+	return Catalog.Say("setDark", nil)
+}
 
 // SetDark says "Dark"
 // in the language of msgs.
@@ -2116,7 +2412,9 @@ func (msgs Messages) SetDark() string {
 // in the language the app shows.
 //
 // Settings page.
-func SetDock() string { return In(i18n.Locale()).SetDock() }
+func SetDock() string {
+	return Catalog.Say("setDock", nil)
+}
 
 // SetDock says "Show in Dock"
 // in the language of msgs.
@@ -2130,7 +2428,9 @@ func (msgs Messages) SetDock() string {
 // in the language the app shows.
 //
 // Settings: a value the menu bar can show.
-func FieldTotal() string { return In(i18n.Locale()).FieldTotal() }
+func FieldTotal() string {
+	return Catalog.Say("fieldTotal", nil)
+}
 
 // FieldTotal says "Total power"
 // in the language of msgs.
@@ -2144,7 +2444,9 @@ func (msgs Messages) FieldTotal() string {
 // in the language the app shows.
 //
 // A charger port's power.
-func FieldPort(port string) string { return In(i18n.Locale()).FieldPort(port) }
+func FieldPort(port string) string {
+	return Catalog.Say("fieldPort", map[string]any{"port": port})
+}
 
 // FieldPort says "{port} power"
 // in the language of msgs.
@@ -2158,7 +2460,9 @@ func (msgs Messages) FieldPort(port string) string {
 // in the language the app shows.
 //
 // Settings: a value the menu bar can show.
-func FieldBattery() string { return In(i18n.Locale()).FieldBattery() }
+func FieldBattery() string {
+	return Catalog.Say("fieldBattery", nil)
+}
 
 // FieldBattery says "Battery"
 // in the language of msgs.
@@ -2172,7 +2476,9 @@ func (msgs Messages) FieldBattery() string {
 // in the language the app shows.
 //
 // Settings: a value the menu bar can show.
-func FieldFlow() string { return In(i18n.Locale()).FieldFlow() }
+func FieldFlow() string {
+	return Catalog.Say("fieldFlow", nil)
+}
 
 // FieldFlow says "Net power (±)"
 // in the language of msgs.
@@ -2186,7 +2492,9 @@ func (msgs Messages) FieldFlow() string {
 // in the language the app shows.
 //
 // Settings: a value the menu bar can show.
-func FieldInput() string { return In(i18n.Locale()).FieldInput() }
+func FieldInput() string {
+	return Catalog.Say("fieldInput", nil)
+}
 
 // FieldInput says "Input power"
 // in the language of msgs.
@@ -2200,7 +2508,9 @@ func (msgs Messages) FieldInput() string {
 // in the language the app shows.
 //
 // Settings: a value the menu bar can show.
-func FieldOutput() string { return In(i18n.Locale()).FieldOutput() }
+func FieldOutput() string {
+	return Catalog.Say("fieldOutput", nil)
+}
 
 // FieldOutput says "Output power"
 // in the language of msgs.
@@ -2214,7 +2524,9 @@ func (msgs Messages) FieldOutput() string {
 // in the language the app shows.
 //
 // Settings: a value the menu bar can show.
-func FieldTimeToFull() string { return In(i18n.Locale()).FieldTimeToFull() }
+func FieldTimeToFull() string {
+	return Catalog.Say("fieldTimeToFull", nil)
+}
 
 // FieldTimeToFull says "Time to full"
 // in the language of msgs.
@@ -2228,7 +2540,9 @@ func (msgs Messages) FieldTimeToFull() string {
 // in the language the app shows.
 //
 // Panel: a power bank's input minus output.
-func PanelFlow() string { return In(i18n.Locale()).PanelFlow() }
+func PanelFlow() string {
+	return Catalog.Say("panelFlow", nil)
+}
 
 // PanelFlow says "Net power"
 // in the language of msgs.
@@ -2242,7 +2556,9 @@ func (msgs Messages) PanelFlow() string {
 // in the language the app shows.
 //
 // A device's main card in the menu bar panel.
-func CardMain() string { return In(i18n.Locale()).CardMain() }
+func CardMain() string {
+	return Catalog.Say("cardMain", nil)
+}
 
 // CardMain says "Summary"
 // in the language of msgs.
@@ -2256,7 +2572,9 @@ func (msgs Messages) CardMain() string {
 // in the language the app shows.
 //
 // A failure, then why it failed.
-func ReasonJoin(what string, why string) string { return In(i18n.Locale()).ReasonJoin(what, why) }
+func ReasonJoin(what string, why string) string {
+	return Catalog.Say("reasonJoin", map[string]any{"what": what, "why": why})
+}
 
 // ReasonJoin says "{what}: {why}"
 // in the language of msgs.
@@ -2270,7 +2588,9 @@ func (msgs Messages) ReasonJoin(what string, why string) string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrManual() string { return In(i18n.Locale()).ErrManual() }
+func ErrManual() string {
+	return Catalog.Say("errManual", nil)
+}
 
 // ErrManual says "Disconnected by you"
 // in the language of msgs.
@@ -2284,7 +2604,9 @@ func (msgs Messages) ErrManual() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrNoUserID() string { return In(i18n.Locale()).ErrNoUserID() }
+func ErrNoUserID() string {
+	return Catalog.Say("errNoUserID", nil)
+}
 
 // ErrNoUserID says "No Anker account ID"
 // in the language of msgs.
@@ -2298,7 +2620,9 @@ func (msgs Messages) ErrNoUserID() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrStalled() string { return In(i18n.Locale()).ErrStalled() }
+func ErrStalled() string {
+	return Catalog.Say("errStalled", nil)
+}
 
 // ErrStalled says "The data stream stalled"
 // in the language of msgs.
@@ -2312,7 +2636,9 @@ func (msgs Messages) ErrStalled() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrNoResponse() string { return In(i18n.Locale()).ErrNoResponse() }
+func ErrNoResponse() string {
+	return Catalog.Say("errNoResponse", nil)
+}
 
 // ErrNoResponse says "The device didn't respond"
 // in the language of msgs.
@@ -2326,7 +2652,9 @@ func (msgs Messages) ErrNoResponse() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrNotConnected() string { return In(i18n.Locale()).ErrNotConnected() }
+func ErrNotConnected() string {
+	return Catalog.Say("errNotConnected", nil)
+}
 
 // ErrNotConnected says "The device isn't connected"
 // in the language of msgs.
@@ -2340,7 +2668,9 @@ func (msgs Messages) ErrNotConnected() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrCoverNoData() string { return In(i18n.Locale()).ErrCoverNoData() }
+func ErrCoverNoData() string {
+	return Catalog.Say("errCoverNoData", nil)
+}
 
 // ErrCoverNoData says "The charger lacks this picture and there is nothing to send"
 // in the language of msgs.
@@ -2354,7 +2684,9 @@ func (msgs Messages) ErrCoverNoData() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrCoverNotSwitched() string { return In(i18n.Locale()).ErrCoverNotSwitched() }
+func ErrCoverNotSwitched() string {
+	return Catalog.Say("errCoverNotSwitched", nil)
+}
 
 // ErrCoverNotSwitched says "The picture arrived but the screen didn't switch"
 // in the language of msgs.
@@ -2368,7 +2700,9 @@ func (msgs Messages) ErrCoverNotSwitched() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrHandshake(reason string) string { return In(i18n.Locale()).ErrHandshake(reason) }
+func ErrHandshake(reason string) string {
+	return Catalog.Say("errHandshake", map[string]any{"reason": reason})
+}
 
 // ErrHandshake says "Authentication failed: {reason}"
 // in the language of msgs.
@@ -2383,7 +2717,7 @@ func (msgs Messages) ErrHandshake(reason string) string {
 //
 // An error, as a status line or a toast's reason.
 func ErrCoverRejected(command string, result string) string {
-	return In(i18n.Locale()).ErrCoverRejected(command, result)
+	return Catalog.Say("errCoverRejected", map[string]any{"command": command, "result": result})
 }
 
 // ErrCoverRejected says "The charger refused command {command} (result {result})"
@@ -2398,7 +2732,9 @@ func (msgs Messages) ErrCoverRejected(command string, result string) string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrDisconnected() string { return In(i18n.Locale()).ErrDisconnected() }
+func ErrDisconnected() string {
+	return Catalog.Say("errDisconnected", nil)
+}
 
 // ErrDisconnected says "The connection dropped"
 // in the language of msgs.
@@ -2412,7 +2748,9 @@ func (msgs Messages) ErrDisconnected() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrBluetoothOff() string { return In(i18n.Locale()).ErrBluetoothOff() }
+func ErrBluetoothOff() string {
+	return Catalog.Say("errBluetoothOff", nil)
+}
 
 // ErrBluetoothOff says "Bluetooth is off"
 // in the language of msgs.
@@ -2426,7 +2764,9 @@ func (msgs Messages) ErrBluetoothOff() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrBluetoothDenied() string { return In(i18n.Locale()).ErrBluetoothDenied() }
+func ErrBluetoothDenied() string {
+	return Catalog.Say("errBluetoothDenied", nil)
+}
 
 // ErrBluetoothDenied says "Bluetooth access isn't allowed"
 // in the language of msgs.
@@ -2440,7 +2780,9 @@ func (msgs Messages) ErrBluetoothDenied() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrTimeout() string { return In(i18n.Locale()).ErrTimeout() }
+func ErrTimeout() string {
+	return Catalog.Say("errTimeout", nil)
+}
 
 // ErrTimeout says "Timed out"
 // in the language of msgs.
@@ -2454,7 +2796,9 @@ func (msgs Messages) ErrTimeout() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrUserIDFormat() string { return In(i18n.Locale()).ErrUserIDFormat() }
+func ErrUserIDFormat() string {
+	return Catalog.Say("errUserIDFormat", nil)
+}
 
 // ErrUserIDFormat says "The account ID must be 40 letters and digits"
 // in the language of msgs.
@@ -2468,7 +2812,9 @@ func (msgs Messages) ErrUserIDFormat() string {
 // in the language the app shows.
 //
 // An error, as a status line or a toast's reason.
-func ErrNoDataDir() string { return In(i18n.Locale()).ErrNoDataDir() }
+func ErrNoDataDir() string {
+	return Catalog.Say("errNoDataDir", nil)
+}
 
 // ErrNoDataDir says "No data folder to keep the account ID in"
 // in the language of msgs.
@@ -2482,7 +2828,9 @@ func (msgs Messages) ErrNoDataDir() string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeCoverShown(name string) string { return In(i18n.Locale()).NoticeCoverShown(name) }
+func NoticeCoverShown(name string) string {
+	return Catalog.Say("noticeCoverShown", map[string]any{"name": name})
+}
 
 // NoticeCoverShown says "Showing “{name}”"
 // in the language of msgs.
@@ -2496,7 +2844,9 @@ func (msgs Messages) NoticeCoverShown(name string) string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeCoverFailed() string { return In(i18n.Locale()).NoticeCoverFailed() }
+func NoticeCoverFailed() string {
+	return Catalog.Say("noticeCoverFailed", nil)
+}
 
 // NoticeCoverFailed says "The cover didn't change"
 // in the language of msgs.
@@ -2510,7 +2860,9 @@ func (msgs Messages) NoticeCoverFailed() string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeCoverAdded(name string) string { return In(i18n.Locale()).NoticeCoverAdded(name) }
+func NoticeCoverAdded(name string) string {
+	return Catalog.Say("noticeCoverAdded", map[string]any{"name": name})
+}
 
 // NoticeCoverAdded says "Added “{name}”"
 // in the language of msgs.
@@ -2524,7 +2876,9 @@ func (msgs Messages) NoticeCoverAdded(name string) string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeCoverAddFailed() string { return In(i18n.Locale()).NoticeCoverAddFailed() }
+func NoticeCoverAddFailed() string {
+	return Catalog.Say("noticeCoverAddFailed", nil)
+}
 
 // NoticeCoverAddFailed says "Couldn't add the picture"
 // in the language of msgs.
@@ -2538,7 +2892,9 @@ func (msgs Messages) NoticeCoverAddFailed() string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeCoverRemoveFailed() string { return In(i18n.Locale()).NoticeCoverRemoveFailed() }
+func NoticeCoverRemoveFailed() string {
+	return Catalog.Say("noticeCoverRemoveFailed", nil)
+}
 
 // NoticeCoverRemoveFailed says "Couldn't remove the picture"
 // in the language of msgs.
@@ -2552,7 +2908,9 @@ func (msgs Messages) NoticeCoverRemoveFailed() string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeCoverRenameFailed() string { return In(i18n.Locale()).NoticeCoverRenameFailed() }
+func NoticeCoverRenameFailed() string {
+	return Catalog.Say("noticeCoverRenameFailed", nil)
+}
 
 // NoticeCoverRenameFailed says "Couldn't rename the picture"
 // in the language of msgs.
@@ -2566,7 +2924,9 @@ func (msgs Messages) NoticeCoverRenameFailed() string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeBluetooth() string { return In(i18n.Locale()).NoticeBluetooth() }
+func NoticeBluetooth() string {
+	return Catalog.Say("noticeBluetooth", nil)
+}
 
 // NoticeBluetooth says "Bluetooth isn't available"
 // in the language of msgs.
@@ -2580,7 +2940,9 @@ func (msgs Messages) NoticeBluetooth() string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeLibrary() string { return In(i18n.Locale()).NoticeLibrary() }
+func NoticeLibrary() string {
+	return Catalog.Say("noticeLibrary", nil)
+}
 
 // NoticeLibrary says "The cover library isn't available"
 // in the language of msgs.
@@ -2594,7 +2956,9 @@ func (msgs Messages) NoticeLibrary() string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeSettings() string { return In(i18n.Locale()).NoticeSettings() }
+func NoticeSettings() string {
+	return Catalog.Say("noticeSettings", nil)
+}
 
 // NoticeSettings says "Settings weren't saved"
 // in the language of msgs.
@@ -2608,7 +2972,9 @@ func (msgs Messages) NoticeSettings() string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeDeviceAdded(name string) string { return In(i18n.Locale()).NoticeDeviceAdded(name) }
+func NoticeDeviceAdded(name string) string {
+	return Catalog.Say("noticeDeviceAdded", map[string]any{"name": name})
+}
 
 // NoticeDeviceAdded says "Added {name}"
 // in the language of msgs.
@@ -2622,7 +2988,9 @@ func (msgs Messages) NoticeDeviceAdded(name string) string {
 // in the language the app shows.
 //
 // A toast.
-func NoticeUserIDSaved() string { return In(i18n.Locale()).NoticeUserIDSaved() }
+func NoticeUserIDSaved() string {
+	return Catalog.Say("noticeUserIDSaved", nil)
+}
 
 // NoticeUserIDSaved says "Account ID saved"
 // in the language of msgs.
@@ -2630,4 +2998,246 @@ func NoticeUserIDSaved() string { return In(i18n.Locale()).NoticeUserIDSaved() }
 // A toast.
 func (msgs Messages) NoticeUserIDSaved() string {
 	return Catalog.Format(msgs.locale, "noticeUserIDSaved", nil)
+}
+
+// NoticeCoverCanceled says "Canceled cover transfer"
+// in the language the app shows.
+//
+// A toast when the user cancels sending a cover.
+func NoticeCoverCanceled() string {
+	return Catalog.Say("noticeCoverCanceled", nil)
+}
+
+// NoticeCoverCanceled says "Canceled cover transfer"
+// in the language of msgs.
+//
+// A toast when the user cancels sending a cover.
+func (msgs Messages) NoticeCoverCanceled() string {
+	return Catalog.Format(msgs.locale, "noticeCoverCanceled", nil)
+}
+
+// EmptyBody says "Scan nearby to add your Anker Prime charger or power bank."
+// in the language the app shows.
+//
+// Overview empty state subtitle.
+func EmptyBody() string {
+	return Catalog.Say("emptyBody", nil)
+}
+
+// EmptyBody says "Scan nearby to add your Anker Prime charger or power bank."
+// in the language of msgs.
+//
+// Overview empty state subtitle.
+func (msgs Messages) EmptyBody() string {
+	return Catalog.Format(msgs.locale, "emptyBody", nil)
+}
+
+// AcctShowID says "Show account ID"
+// in the language the app shows.
+//
+// Accessible name for eye button revealing the account ID.
+func AcctShowID() string {
+	return Catalog.Say("acctShowID", nil)
+}
+
+// AcctShowID says "Show account ID"
+// in the language of msgs.
+//
+// Accessible name for eye button revealing the account ID.
+func (msgs Messages) AcctShowID() string {
+	return Catalog.Format(msgs.locale, "acctShowID", nil)
+}
+
+// AcctHideID says "Hide account ID"
+// in the language the app shows.
+//
+// Accessible name for eye button hiding the account ID.
+func AcctHideID() string {
+	return Catalog.Say("acctHideID", nil)
+}
+
+// AcctHideID says "Hide account ID"
+// in the language of msgs.
+//
+// Accessible name for eye button hiding the account ID.
+func (msgs Messages) AcctHideID() string {
+	return Catalog.Format(msgs.locale, "acctHideID", nil)
+}
+
+// AcctHelp says "Stored locally for Bluetooth sessions only; never sent to Anker."
+// in the language the app shows.
+//
+// One-line explanation under the account ID input.
+func AcctHelp() string {
+	return Catalog.Say("acctHelp", nil)
+}
+
+// AcctHelp says "Stored locally for Bluetooth sessions only; never sent to Anker."
+// in the language of msgs.
+//
+// One-line explanation under the account ID input.
+func (msgs Messages) AcctHelp() string {
+	return Catalog.Format(msgs.locale, "acctHelp", nil)
+}
+
+// AcctGenerateShort says "Generate"
+// in the language the app shows.
+//
+// Inline button to generate a random 40-char session ID.
+func AcctGenerateShort() string {
+	return Catalog.Say("acctGenerateShort", nil)
+}
+
+// AcctGenerateShort says "Generate"
+// in the language of msgs.
+//
+// Inline button to generate a random 40-char session ID.
+func (msgs Messages) AcctGenerateShort() string {
+	return Catalog.Format(msgs.locale, "acctGenerateShort", nil)
+}
+
+// CoverOnCharger says "On charger"
+// in the language the app shows.
+//
+// Subtitle for the active cover currently shown on the charger.
+func CoverOnCharger() string {
+	return Catalog.Say("coverOnCharger", nil)
+}
+
+// CoverOnCharger says "On charger"
+// in the language of msgs.
+//
+// Subtitle for the active cover currently shown on the charger.
+func (msgs Messages) CoverOnCharger() string {
+	return Catalog.Format(msgs.locale, "coverOnCharger", nil)
+}
+
+// CoverMoreActions says "More cover actions"
+// in the language the app shows.
+//
+// Accessible name for the hover menu button on a cover tile.
+func CoverMoreActions() string {
+	return Catalog.Say("coverMoreActions", nil)
+}
+
+// CoverMoreActions says "More cover actions"
+// in the language of msgs.
+//
+// Accessible name for the hover menu button on a cover tile.
+func (msgs Messages) CoverMoreActions() string {
+	return Catalog.Format(msgs.locale, "coverMoreActions", nil)
+}
+
+// CoverDropHint says "Drop images to add to cover library"
+// in the language the app shows.
+//
+// Overlay hint shown while dragging image files onto the covers view.
+func CoverDropHint() string {
+	return Catalog.Say("coverDropHint", nil)
+}
+
+// CoverDropHint says "Drop images to add to cover library"
+// in the language of msgs.
+//
+// Overlay hint shown while dragging image files onto the covers view.
+func (msgs Messages) CoverDropHint() string {
+	return Catalog.Format(msgs.locale, "coverDropHint", nil)
+}
+
+// SetUpdates says "Updates"
+// in the language the app shows.
+//
+// Settings row label for checking application updates.
+func SetUpdates() string {
+	return Catalog.Say("setUpdates", nil)
+}
+
+// SetUpdates says "Updates"
+// in the language of msgs.
+//
+// Settings row label for checking application updates.
+func (msgs Messages) SetUpdates() string {
+	return Catalog.Format(msgs.locale, "setUpdates", nil)
+}
+
+// SetCheckUpdates says "Check for Updates"
+// in the language the app shows.
+//
+// Settings button to manually check for updates.
+func SetCheckUpdates() string {
+	return Catalog.Say("setCheckUpdates", nil)
+}
+
+// SetCheckUpdates says "Check for Updates"
+// in the language of msgs.
+//
+// Settings button to manually check for updates.
+func (msgs Messages) SetCheckUpdates() string {
+	return Catalog.Format(msgs.locale, "setCheckUpdates", nil)
+}
+
+// SparkPeak says "Peak {value}"
+// in the language the app shows.
+//
+// Peak power readout beside a live sparkline.
+func SparkPeak(value string) string {
+	return Catalog.Say("sparkPeak", map[string]any{"value": value})
+}
+
+// SparkPeak says "Peak {value}"
+// in the language of msgs.
+//
+// Peak power readout beside a live sparkline.
+func (msgs Messages) SparkPeak(value string) string {
+	return Catalog.Format(msgs.locale, "sparkPeak", map[string]any{"value": value})
+}
+
+// SparkWindow says "2 min"
+// in the language the app shows.
+//
+// Time window label for the 120-second sparkline.
+func SparkWindow() string {
+	return Catalog.Say("sparkWindow", nil)
+}
+
+// SparkWindow says "2 min"
+// in the language of msgs.
+//
+// Time window label for the 120-second sparkline.
+func (msgs Messages) SparkWindow() string {
+	return Catalog.Format(msgs.locale, "sparkWindow", nil)
+}
+
+// PanelWake says "Wake"
+// in the language the app shows.
+//
+// Compact action button on a sleeping device card in the menu bar panel.
+func PanelWake() string {
+	return Catalog.Say("panelWake", nil)
+}
+
+// PanelWake says "Wake"
+// in the language of msgs.
+//
+// Compact action button on a sleeping device card in the menu bar panel.
+func (msgs Messages) PanelWake() string {
+	return Catalog.Format(msgs.locale, "panelWake", nil)
+}
+
+// PanelReconnect says "Reconnect"
+// in the language the app shows.
+//
+// Compact action button on a disconnected device card in the menu bar
+// panel.
+func PanelReconnect() string {
+	return Catalog.Say("panelReconnect", nil)
+}
+
+// PanelReconnect says "Reconnect"
+// in the language of msgs.
+//
+// Compact action button on a disconnected device card in the menu bar
+// panel.
+func (msgs Messages) PanelReconnect() string {
+	return Catalog.Format(msgs.locale, "panelReconnect", nil)
 }

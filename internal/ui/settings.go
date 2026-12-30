@@ -7,88 +7,88 @@ import (
 	"strings"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/LYJW131/anker-prime-desktop/internal/settings"
+	"github.com/LYJW131/anker-prime-desktop/internal/store"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/theme"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/uikit"
 	"github.com/LYJW131/anker-prime-desktop/locales"
 )
 
-// settingsForm is the Settings page's state between frames.
-type settingsForm struct {
-	// acct is the account card's way in: paste or generate.
-	acct    int
-	pasteID string
-	// busy is the account request on its way since busyFrom.
-	busy     bool
-	busyFrom time.Time
-	// done and failed are the last account request's outcome, kept until
-	// the next one's, and worded as it shows, in the language of the
-	// moment.
-	done   acctResult
-	failed error
-}
-
-// acctResult is an account request that went through.
-type acctResult int
-
-const (
-	acctNone acctResult = iota
-	acctSaved
-	acctGenerated
+var (
+	settingsLanguageTags = []string{"", "en", "zh-Hans", "ja"}
+	settingsThemeModes   = []string{"system", "light", "dark"}
 )
 
-var themeNames = []string{"system", "light", "dark"}
+var (
+	stSettingsSubLabel = s.Of(
+		s.FontSize(12),
+		s.FontWeight(theme.WeightMedium),
+		s.TextColor(theme.Ink.TextSecondary),
+		s.LineHeight(1.3),
+	)
 
-// languages are the languages Settings offers, "" following the system.
-// Each is named in itself.
-var languages = []struct{ tag, name string }{
-	{"", ""},
-	{"en", "English"},
-	{"zh-Hans", "简体中文"},
-	{"ja", "日本語"},
-}
+	stSettingsDeviceLabel = s.Of(
+		s.FontSize(12),
+		s.FontWeight(theme.WeightMedium),
+		s.TextColor(theme.Ink.TextSecondary),
+		s.SingleLine(true),
+		s.Ellipsis("…"),
+	)
 
-func (a *App) settingsPage(c *ui.Context, k *Tokens) {
-	cols := 2
-	if a.compact {
-		cols = 1
+	stCatalogChip = s.Of(
+		uikit.StPointer,
+		s.Height(28),
+		s.PaddingX(10),
+		s.Gap(5),
+		s.Radius(theme.RadiusFull),
+		s.Background(theme.Ink.Surface),
+		s.BorderColor(theme.Ink.Border),
+		s.BorderWidth(1),
+		s.Align(s.Center),
+		s.TextColor(theme.Ink.TextSecondary),
+		s.Hover(
+			s.Background(theme.Ink.SurfaceHover),
+			s.BorderColor(theme.Ink.BorderStrong),
+			s.TextColor(theme.Ink.Text),
+		),
+		s.Pressed(s.Background(theme.Ink.SurfacePressed)),
+	)
+
+	stMenuBarStrip = s.Of(
+		s.Width(s.Fill),
+		s.Height(32),
+		s.PaddingX(10),
+		s.Radius(theme.RadiusControl),
+		s.Background(theme.Ink.MenuBarPreview),
+		s.Align(s.Center),
+		s.Justify(s.End),
+		s.Overflow(s.Clip),
+	)
+
+	stMenuBarPill = s.Of(
+		s.Height(22),
+		s.PaddingX(8),
+		s.Gap(6),
+		s.Radius(theme.RadiusInner),
+		s.Background(theme.Ink.SideActive),
+		s.Align(s.Center),
+		s.Shrink(1),
+		s.MinWidth(0),
+	)
+)
+
+func (a *App) nowOf(c *ui.Context) time.Time {
+	if c != nil {
+		return c.Now()
 	}
-	a.pageScroll(c, k, "settings", func() {
-		pageHead(c, k, locales.NavSettings(), nil, nil)
-		ui.Grid(c.Key("more")).Columns(cols).Gap(14).Children(func() {
-			a.accountCard(c, k)
-			a.generalCard(c, k)
-		})
-		ui.Grid(c.Key("custom")).Columns(cols).Gap(14).Children(func() {
-			a.menuBarCard(c, k)
-			a.panelSettingsCard(c, k)
-		})
-	})
+	return a.Store.Now()
 }
 
-// sectionHead is a settings card's first line.
-func sectionHead(c *ui.Context, k *Tokens, ic *ui.SVG, col ui.Color, title string, right func()) {
-	ui.Row(c.Key("section-head")).Height(26).Gap(10).AlignItems(ui.Center).Children(func() {
-		tile(c, ic, col, 22)
-		ui.Text(c, title).FontSize(13.5).FontWeight(650).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
-		ui.Spacer(c)
-		if right != nil {
-			right()
-		}
-	})
-}
-
-// optionRow is a setting's name with its control at the right.
-func optionRow(c *ui.Context, k *Tokens, key, name string, control func()) {
-	ui.Row(c.Key(key)).Height(40).Gap(12).AlignItems(ui.Center).BorderWidth(1, 0, 0, 0).BorderColor(k.Line).Children(func() {
-		ui.Text(c, name).FontSize(13).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
-		ui.Spacer(c)
-		control()
-	})
-}
-
-// fieldsList is the menu bar's list in n, the defaults written out when
-// it was nil, so an edit starts from what shows.
+// fieldsList returns the mutable menu bar field list in n, materializing the
+// effective defaults first when nil so edits start from what is shown.
 func fieldsList(n *settings.Settings) *[]string {
 	if n.MenuBar.Fields == nil {
 		n.MenuBar.Fields = append([]string{}, EffectiveFields(n)...)
@@ -96,8 +96,8 @@ func fieldsList(n *settings.Settings) *[]string {
 	return &n.MenuBar.Fields
 }
 
-// cardsList is the panel's list in n, the defaults written out when it was
-// nil.
+// cardsList returns the mutable panel card list in n, materializing the
+// effective defaults first when nil so edits start from what is shown.
 func cardsList(n *settings.Settings) *[]string {
 	if n.Panel.Cards == nil {
 		n.Panel.Cards = append([]string{}, EffectiveCards(n)...)
@@ -105,341 +105,701 @@ func cardsList(n *settings.Settings) *[]string {
 	return &n.Panel.Cards
 }
 
-// menuBarCard chooses and orders the values the menu bar shows, from any
-// added device, with the title as it shows now.
-func (a *App) menuBarCard(c *ui.Context, k *Tokens) {
-	st := &a.Store.Settings
-	mb := st.MenuBar
-	shown := EffectiveFields(st)
-	devs := a.devices()
-	card(c.Key("menubar"), k).Gap(10).Children(func() {
-		sectionHead(c, k, icMenuBar, k.TileCharger, locales.SetMenuBar(), nil)
-		a.menuBarPreview(c, k)
-		optionRow(c, k, "icon", locales.SetShowIcon(), func() {
-			on := mb.ShowIcon
-			if toggle(c, k, "show-icon", &on, locales.SetShowIcon()).Changed() {
-				a.apply(func(n *settings.Settings) { n.MenuBar.ShowIcon = on })
-			}
-		})
-		label(c, k, locales.SetShownValues()).Margin(6, 0, 0, 0)
-		ui.Column(c.Key("chosen")).Gap(2).Children(func() {
-			n := 0
-			for i, r := range shown {
-				id, fid := splitRef(r)
-				d, ok := a.device(id)
-				if !ok {
-					continue
-				}
-				f, ok := fieldOf(d.m, fid)
-				if !ok {
-					continue
-				}
-				n++
-				a.orderRow(c, k, r, d.shortName(), f.Label, sampleText(a.Store, r, c.Now()), i, len(shown), fieldsList)
-			}
-			if n == 0 {
-				emptyRow(c, k, locales.SetIconOnly())
-			}
-		})
-		a.catalog(c, k, "field-catalog", devs, func(d dev) []Field {
-			var rest []Field
-			for _, f := range FieldsOf(d.m) {
-				if !slices.Contains(shown, ref(d.ID(), f.ID)) {
-					rest = append(rest, f)
-				}
-			}
-			return rest
-		}, fieldsList)
-	})
-}
+// renderSettingsPage renders the single-column grouped application Settings page.
+func (a *App) renderSettingsPage(c *ui.Context) {
+	langIdx := func() int {
+		if i := slices.Index(settingsLanguageTags, a.Store.Settings.Language); i >= 0 {
+			return i
+		}
+		return 0
+	}
+	themeIdx := func() int {
+		if i := slices.Index(settingsThemeModes, a.Store.Settings.Theme); i >= 0 {
+			return i
+		}
+		return 0
+	}
 
-// emptyRow stands in an ordered list with nothing in it.
-func emptyRow(c *ui.Context, k *Tokens, text string) {
-	ui.Row(c).Height(34).PaddingX(10).AlignItems(ui.Center).Radius(radiusControl).Background(k.Wash).Children(func() {
-		ui.Text(c, text).FontSize(12.5).TextColor(k.Faint).SingleLine()
-	})
-}
+	langSig := ui.NewSignal(langIdx())
+	langTagSig := ui.NewSignal(a.Store.Settings.Language)
+	themeSig := ui.NewSignal(themeIdx())
+	dockSig := ui.NewSignal(a.Store.Settings.ShowDock)
+	showIconSig := ui.NewSignal(a.Store.Settings.MenuBar.ShowIcon)
 
-// catalog offers what is not chosen yet, grouped by device: a chip each,
-// which a click appends to the list.
-func (a *App) catalog(c *ui.Context, k *Tokens, key string, devs []dev, rest func(dev) []Field, list func(*settings.Settings) *[]string) {
-	any := false
-	for _, d := range devs {
-		if len(rest(d)) > 0 {
-			any = true
+	ui.Watch(func() uint64 { return a.Store.SettingsVer.Get() }, func(_, _ uint64) {
+		if idx := langIdx(); langSig.Peek() != idx {
+			langSig.Set(idx)
+		}
+		if tag := a.Store.Settings.Language; langTagSig.Peek() != tag {
+			langTagSig.Set(tag)
+		}
+		if idx := themeIdx(); themeSig.Peek() != idx {
+			themeSig.Set(idx)
+		}
+		if d := a.Store.Settings.ShowDock; dockSig.Peek() != d {
+			dockSig.Set(d)
+		}
+		if si := a.Store.Settings.MenuBar.ShowIcon; showIconSig.Peek() != si {
+			showIconSig.Set(si)
+		}
+	})
+
+	// Account ID editor state (persists across locale switches).
+	draftSig := ui.NewSignal(a.Store.UserID)
+	showIDSig := ui.NewSignal(false)
+	busySig := ui.NewSignal(false)
+	showBusySig := ui.NewSignal(false)
+	feedbackErrSig := ui.NewSignalFunc[error](nil, nil)
+	feedbackGenSig := ui.NewSignal(false)
+
+	var busyCancel func()
+	stopBusy := func() {
+		if busyCancel != nil {
+			busyCancel()
+			busyCancel = nil
+		}
+		busySig.Set(false)
+		showBusySig.Set(false)
+	}
+	startBusy := func() {
+		if busyCancel != nil {
+			busyCancel()
+			busyCancel = nil
+		}
+		busySig.Set(true)
+		showBusySig.Set(false)
+		feedbackErrSig.Set(nil)
+		feedbackGenSig.Set(false)
+		if c != nil {
+			busyCancel = c.After(uikit.StatusDelay, func() {
+				if busySig.Peek() {
+					showBusySig.Set(true)
+				}
+			})
 		}
 	}
-	if !any {
-		return
-	}
-	label(c, k, locales.AddAdd()).Margin(6, 0, 0, 0)
-	ui.Column(c.Key(key)).Gap(10).Children(func() {
-		for _, d := range devs {
-			fs := rest(d)
-			if len(fs) == 0 {
-				continue
+	ui.OnCleanup(func() {
+		if busyCancel != nil {
+			busyCancel()
+			busyCancel = nil
+		}
+	})
+
+	ui.Watch(func() uint64 { return a.Store.UserIDVer.Get() }, func(_, _ uint64) {
+		if cur := a.Store.UserID; draftSig.Peek() != cur {
+			draftSig.Set(cur)
+		}
+	})
+
+	ui.Watch(func() string { return draftSig.Get() }, func(cur, prev string) {
+		if cur != prev && cur != a.Store.UserID {
+			if feedbackErrSig.Peek() != nil {
+				feedbackErrSig.Set(nil)
 			}
-			ui.Column(c.Key(d.ID())).Gap(6).Children(func() {
-				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-					ic, col := familyLook(k, d.m.Family)
-					tile(c, ic, col, 16)
-					ui.Text(c, d.shortName()).FontSize(12).FontWeight(600).TextColor(k.Muted).SingleLine().Shrink(1).Ellipsis("…")
-				})
-				ui.Row(c).Gap(6).Wrap().Children(func() {
-					for _, f := range fs {
-						r := ref(d.ID(), f.ID)
-						b := ui.ButtonBase(c.Key(r)).Height(26).PaddingX(9).Gap(5).Radius(radiusFull).AlignItems(ui.Center).
-							Border(1, k.Line2).Label(locales.SetAddItem(d.shortName() + " · " + f.Label))
-						if b.Hovered() {
-							b.Background(k.Wash)
-						}
-						if b.Clicked() {
-							a.apply(func(n *settings.Settings) {
-								l := list(n)
-								*l = append(*l, r)
+			if feedbackGenSig.Peek() {
+				feedbackGenSig.Set(false)
+			}
+		}
+	})
+
+	saveFn := func() {
+		if busySig.Peek() || a.Dev == nil {
+			return
+		}
+		trimmed := strings.TrimSpace(draftSig.Peek())
+		if trimmed == "" || trimmed == a.Store.UserID {
+			return
+		}
+		startBusy()
+		a.Dev.SetUserID(trimmed, func(err error) {
+			stopBusy()
+			if err != nil {
+				feedbackErrSig.Set(err)
+				return
+			}
+			feedbackErrSig.Set(nil)
+			feedbackGenSig.Set(false)
+			a.Store.Note(store.NoticeUserIDSaved, "", nil)
+		})
+	}
+
+	generateFn := func() {
+		if busySig.Peek() || a.Dev == nil {
+			return
+		}
+		startBusy()
+		a.Dev.GenerateUserID(func(err error) {
+			stopBusy()
+			if err != nil {
+				feedbackErrSig.Set(err)
+				return
+			}
+			feedbackErrSig.Set(nil)
+			feedbackGenSig.Set(true)
+		})
+	}
+
+	saveDisabled := func() bool {
+		if showBusySig.Get() {
+			return true
+		}
+		a.Store.UserIDVer.Get()
+		trimmed := strings.TrimSpace(draftSig.Get())
+		return trimmed == "" || trimmed == a.Store.UserID
+	}
+
+	stacked := func() bool {
+		if c == nil {
+			return false
+		}
+		return c.Size().Get().Width < 540
+	}
+
+	uikit.ScrollArea(a.scrollState("settings"), theme.Ink.Ground, func() {
+		ui.Column().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
+			ui.Column().Style(
+				s.Width(s.Fill),
+				s.MaxWidth(theme.ContentMaxW),
+				s.Padding(16, 28, 40, 28),
+			).Children(func() {
+				ui.Column().Style(
+					s.Width(s.Fill),
+					s.MaxWidth(theme.SettingsMaxW),
+					s.Gap(22),
+				).Children(func() {
+				ui.DynamicOn(a.LocaleVer.Get, func(_ uint64) {
+					title := locales.NavSettings()
+					ui.Text(title).Style(
+						theme.DisplayStyleFor(title, 24),
+						s.TextColor(theme.Ink.Text),
+					)
+
+					// Section 1: General
+					uikit.SettingsSection(locales.SetGeneral(), func() {
+						uikit.SettingsRow(locales.SetLanguage(), "", stacked, func() {
+							ui.Show(stacked, func() {
+								ui.SelectNamed(langTagSig, settingsLanguageTags, func(tag string) string {
+									switch tag {
+									case "en":
+										return "English"
+									case "zh-Hans":
+										return "简体中文"
+									case "ja":
+										return "日本語"
+									default:
+										return locales.SetSystem()
+									}
+								}).Label(locales.SetLanguage()).OnChange(func() {
+									tag := langTagSig.Peek()
+									a.apply(func(n *settings.Settings) { n.Language = tag })
+								})
+							}, func() {
+								uikit.Segmented(
+									langSig,
+									[]string{locales.SetSystem(), "English", "简体中文", "日本語"},
+									locales.SetLanguage(),
+									func(idx int) {
+										if idx >= 0 && idx < len(settingsLanguageTags) {
+											tag := settingsLanguageTags[idx]
+											a.apply(func(n *settings.Settings) { n.Language = tag })
+										}
+									},
+								)
+							})
+						})
+
+						uikit.SettingsDivider()
+
+						uikit.SettingsRow(locales.SetTheme(), "", stacked, func() {
+							uikit.Segmented(
+								themeSig,
+								[]string{locales.SetSystem(), locales.SetLight(), locales.SetDark()},
+								locales.SetTheme(),
+								func(idx int) {
+									if idx >= 0 && idx < len(settingsThemeModes) {
+										mode := settingsThemeModes[idx]
+										a.apply(func(n *settings.Settings) { n.Theme = mode })
+									}
+								},
+							)
+						})
+
+						if runtime.GOOS == "darwin" {
+							uikit.SettingsDivider()
+							uikit.SettingsRow(locales.SetDock(), "", stacked, func() {
+								uikit.Toggle(dockSig, "", func(on bool) {
+									a.apply(func(n *settings.Settings) { n.ShowDock = on })
+								}).Label(locales.SetDock())
 							})
 						}
-						b.Cursor(ui.CursorPointer).Children(func() {
-							ui.Icon(c, icPlus).FontSize(11).TextColor(k.Muted)
-							ui.Text(c, f.Label).FontSize(12).TextColor(k.Muted).SingleLine()
+
+						if a.ShowUpdateAction {
+							uikit.SettingsDivider()
+							uikit.SettingsRow(locales.SetUpdates(), "", stacked, func() {
+								uikit.Button(locales.SetCheckUpdates(), uikit.BtnSecondary, theme.IcRefresh, func() {
+									if a.Act != nil {
+										a.Act.CheckUpdates()
+									}
+								})
+							})
+						}
+					})
+
+					// Section 2: Session Account ID (U-04 + U-05 + U-08)
+					uikit.SettingsSection(locales.SetAccount(), func() {
+						ui.Column().Style(s.Width(s.Fill), s.Padding(14, theme.PadCard), s.Gap(10)).Children(func() {
+							// Top row: concise 1-line helper + quiet status badge.
+							ui.Row().Style(
+								s.Width(s.Fill),
+								s.Align(s.Center),
+								s.Justify(s.SpaceBetween),
+								s.Gap(12),
+							).Children(func() {
+								ui.Text(locales.AcctHelp()).Style(
+									uikit.StHelpText,
+									s.SingleLine(true),
+									s.Ellipsis("…"),
+									s.Grow(1),
+									s.Shrink(1),
+									s.MinWidth(0),
+								)
+								ui.Show(func() bool {
+									a.Store.UserIDVer.Get()
+									return a.Store.HasUserID
+								}, func() {
+									uikit.StatusBadge(locales.AcctSaved(), uikit.ToneSuccess, theme.IcCheck)
+								}, func() {
+									uikit.StatusBadge(locales.AcctNotSet(), uikit.ToneWarning, nil)
+								})
+							})
+
+							// Main input row: WYSIWYG SecretField + Save + Generate.
+							renderActions := func() {
+								uikit.ButtonRooms(
+									func() string {
+										if showBusySig.Get() {
+											return locales.AcctSaving()
+										}
+										return locales.Save()
+									},
+									[]string{locales.Save(), locales.AcctSaving()},
+									uikit.BtnPrimary,
+									nil,
+									saveFn,
+								).Disabled(saveDisabled).Style(s.Height(34))
+
+								uikit.Button(locales.AcctGenerateShort(), uikit.BtnSecondary, nil, generateFn).
+									Disabled(showBusySig).
+									Style(s.Height(34))
+							}
+
+							ui.Show(stacked, func() {
+								ui.Column().Style(s.Width(s.Fill), s.Gap(8)).Children(func() {
+									uikit.SecretField(
+										draftSig,
+										locales.AcctIDPlaceholder(),
+										showIDSig,
+										locales.AcctShowID(),
+										locales.AcctHideID(),
+										saveFn,
+									).Style(s.Width(s.Fill))
+									ui.Row().Style(s.Align(s.Center), s.Gap(8)).Children(renderActions)
+								})
+							}, func() {
+								ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(8)).Children(func() {
+									uikit.SecretField(
+										draftSig,
+										locales.AcctIDPlaceholder(),
+										showIDSig,
+										locales.AcctShowID(),
+										locales.AcctHideID(),
+										saveFn,
+									)
+									renderActions()
+								})
+							})
+
+							// Inline error or generated confirmation line.
+							ui.Show(func() bool {
+								return feedbackErrSig.Get() != nil || feedbackGenSig.Get()
+							}, func() {
+								ui.Box().Style(
+									s.Width(s.Fill),
+									uikit.RevealPhases,
+									ui.Animate(&uikit.RevealTransition),
+								).Children(func() {
+									ui.Text(func() string {
+										if err := feedbackErrSig.Get(); err != nil {
+											return ErrText(err)
+										}
+										if feedbackGenSig.Get() {
+											return locales.AcctGenerated()
+										}
+										return ""
+									}).Style(
+										s.FontSize(12),
+										s.FontWeight(theme.WeightMedium),
+										s.TextColor(func() s.Color {
+											if feedbackErrSig.Get() != nil {
+												return theme.Ink.Danger
+											}
+											return theme.Ink.Success
+										}),
+										s.SingleLine(true),
+										s.Ellipsis("…"),
+									)
+								})
+							})
 						})
-					}
+					})
+
+					// Section 3: Menu Bar
+					uikit.SettingsSection(locales.SetMenuBar(), func() {
+						// Live Menu Bar Preview.
+						ui.Box().Style(s.Width(s.Fill), s.Padding(12, theme.PadCard)).Children(func() {
+							a.renderMenuBarPreview(c)
+						})
+
+						uikit.SettingsDivider()
+
+						// Show Icon toggle.
+						uikit.SettingsRow(locales.SetShowIcon(), "", stacked, func() {
+							uikit.Toggle(showIconSig, "", func(on bool) {
+								a.apply(func(n *settings.Settings) { n.MenuBar.ShowIcon = on })
+							}).Label(locales.SetShowIcon())
+						})
+
+						uikit.SettingsDivider()
+
+						// Shown Values ordered hairline list.
+						ui.Column().Style(s.Width(s.Fill), s.Padding(12, theme.PadCard), s.Gap(8)).Children(func() {
+							ui.Text(locales.SetShownValues()).Style(stSettingsSubLabel)
+							ui.Dynamic(func() {
+								a.Store.SettingsVer.Get()
+								shown := EffectiveFields(&a.Store.Settings)
+								type rowEntry struct {
+									ref     string
+									origIdx int
+									d       dev
+									label   string
+								}
+								rows := make([]rowEntry, 0, len(shown))
+								for i, r := range shown {
+									id, fid := splitRef(r)
+									d, ok := a.device(id)
+									if !ok {
+										continue
+									}
+									f, ok := fieldOf(d.m, fid)
+									if !ok {
+										continue
+									}
+									rows = append(rows, rowEntry{ref: r, origIdx: i, d: d, label: f.Label})
+								}
+								if len(rows) == 0 {
+									ui.Text(locales.SetIconOnly()).Style(uikit.StMetaText, s.PaddingY(4))
+									return
+								}
+								ui.Column().Style(s.Width(s.Fill)).Children(func() {
+									for pos, entry := range rows {
+										if pos > 0 {
+											uikit.Hairline()
+										}
+										r := entry.ref
+										d := entry.d
+										a.renderOrderRow(
+											pos,
+											entry.origIdx,
+											len(shown),
+											entry.label,
+											d.shortName(),
+											func() string {
+												d.st.Ver.Get()
+												a.Store.TickVer.Get()
+												return sampleText(a.Store, r, a.nowOf(c))
+											},
+											fieldsList,
+										)
+									}
+								})
+							})
+						})
+
+						// Add field catalog grouped by device.
+						ui.Dynamic(func() {
+							a.Store.SettingsVer.Get()
+							shown := EffectiveFields(&a.Store.Settings)
+							devs := a.devices()
+							a.renderSettingsCatalog(devs, func(d dev) []Field {
+								var rest []Field
+								for _, f := range FieldsOf(d.m) {
+									if !slices.Contains(shown, ref(d.ID(), f.ID)) {
+										rest = append(rest, f)
+									}
+								}
+								return rest
+							}, fieldsList)
+						})
+					})
+
+					// Section 4: Menu Bar Panel
+					uikit.SettingsSection(locales.SetPanel(), func() {
+						ui.Column().Style(s.Width(s.Fill), s.Padding(12, theme.PadCard), s.Gap(8)).Children(func() {
+							ui.Text(locales.SetShownCards()).Style(stSettingsSubLabel)
+							ui.Dynamic(func() {
+								a.Store.SettingsVer.Get()
+								cards := EffectiveCards(&a.Store.Settings)
+								type cardEntry struct {
+									origIdx int
+									d       dev
+									label   string
+								}
+								rows := make([]cardEntry, 0, len(cards))
+								for i, r := range cards {
+									id, cid := splitRef(r)
+									d, ok := a.device(id)
+									if !ok {
+										continue
+									}
+									cd, ok := cardOf(d.m, cid)
+									if !ok {
+										continue
+									}
+									rows = append(rows, cardEntry{origIdx: i, d: d, label: cd.Label})
+								}
+								if len(rows) == 0 {
+									ui.Text(locales.SetOpenOnly()).Style(uikit.StMetaText, s.PaddingY(4))
+									return
+								}
+								ui.Column().Style(s.Width(s.Fill)).Children(func() {
+									for pos, entry := range rows {
+										if pos > 0 {
+											uikit.Hairline()
+										}
+										a.renderOrderRow(
+											pos,
+											entry.origIdx,
+											len(cards),
+											entry.label,
+											entry.d.shortName(),
+											nil,
+											cardsList,
+										)
+									}
+								})
+							})
+						})
+
+						// Add panel card catalog grouped by device.
+						ui.Dynamic(func() {
+							a.Store.SettingsVer.Get()
+							cards := EffectiveCards(&a.Store.Settings)
+							devs := a.devices()
+							a.renderSettingsCatalog(devs, func(d dev) []Field {
+								var rest []Field
+								for _, cd := range CardsOf(d.m) {
+									if !slices.Contains(cards, ref(d.ID(), cd.ID)) {
+										rest = append(rest, Field(cd))
+									}
+								}
+								return rest
+							}, cardsList)
+						})
+					})
+				})
 				})
 			})
+		})
+	})
+}
+
+// renderMenuBarPreview renders a live compact menu bar strip showing the icon
+// glyph and formatted tabular telemetry title as it appears in the system bar.
+func (a *App) renderMenuBarPreview(c *ui.Context) {
+	ui.Row().Style(stMenuBarStrip).Children(func() {
+		ui.Dynamic(func() {
+			a.Store.SettingsVer.Get()
+			a.Store.TickVer.Get()
+			for _, d := range a.devices() {
+				if d.st != nil {
+					d.st.Ver.Get()
+				}
+			}
+			now := a.nowOf(c)
+			mb := a.Store.Settings.MenuBar
+			fields := EffectiveFields(&a.Store.Settings)
+			title := TrayTitle(a.Store, fields, now)
+			level := TrayLevel(a.Store, now)
+
+			ui.Row().Style(stMenuBarPill).Children(func() {
+				if mb.ShowIcon || title == "" {
+					renderTrayGlyph(level)
+				}
+				if title != "" {
+					ui.Text(title).Style(
+						theme.StMono,
+						s.FontSize(12),
+						s.FontWeight(theme.WeightMedium),
+						s.TextColor(theme.Ink.Text),
+						s.SingleLine(true),
+						s.Ellipsis("…"),
+						s.Shrink(1),
+						s.MinWidth(0),
+					)
+				}
+			})
+		})
+	})
+}
+
+func renderTrayGlyph(level float64) {
+	ui.Box().Style(s.Size(20, 11), s.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
+		fg := p.Theme().Resolve(theme.Ink.Text)
+		body := ui.Rect{X: r.X, Y: r.Y + 0.5, W: 17, H: 10}
+		p.Border(body, fg.Alpha(0.85), 1.2, 2.5)
+		nub := ui.Rect{X: r.X + 18, Y: r.Y + 3.5, W: 1.8, H: 4}
+		p.Fill(nub, fg.Alpha(0.85), 0.9)
+		if level > 0 {
+			fillW := float32(min(max(level, 0), 1)) * 12.6
+			if fillW > 0.5 {
+				p.Fill(ui.Rect{X: r.X + 2.2, Y: r.Y + 2.7, W: fillW, H: 5.6}, fg.Alpha(0.88), 1.2)
+			}
 		}
 	})
 }
 
-// menuBarPreview draws the menu bar item as the menu bar shows it now.
-func (a *App) menuBarPreview(c *ui.Context, k *Tokens) {
-	mb := a.Store.Settings.MenuBar
-	fields := EffectiveFields(&a.Store.Settings)
-	bg, fg := ui.Hex("#2a2b33"), ui.Hex("#f2f3f7")
-	if !k.Dark {
-		bg, fg = ui.Hex("#e7e8ee"), ui.Hex("#1b1c22")
-	}
-	title := TrayTitle(a.Store, fields, c.Now())
-	ui.Row(c.Key("preview")).Height(40).PaddingX(14).Gap(14).Radius(radiusControl).Background(bg).AlignItems(ui.Center).Justify(ui.End).Clip().Children(func() {
-		ui.Row(c.Key("item")).Height(24).PaddingX(8).Gap(6).Radius(radiusInner).Background(fg.Alpha(0.12)).AlignItems(ui.Center).Shrink(1).MinWidth(0).Children(func() {
-			if mb.ShowIcon || title == "" {
-				a.trayGlyph(c, fg)
-			}
-			if title != "" {
-				ui.Text(c, title).FontSize(13).FontWeight(500).FontFeatures("tnum").TextColor(fg).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
-			}
-		})
-	})
-}
-
-// trayGlyph is the tray icon as a view: a power bank's battery, filled to
-// its level, as TrayIcon draws it.
-func (a *App) trayGlyph(c *ui.Context, fg ui.Color) {
-	level := TrayLevel(a.Store, c.Now())
-	ui.Row(c.Key("glyph")).Gap(1).AlignItems(ui.Center).Children(func() {
-		ui.Box(c).Size(19, 10).Radius(3).Border(1.2, fg.Alpha(0.9)).Padding(1.6).Children(func() {
-			if level > 0 {
-				ui.Box(c).Height(4.4).Width(15.4 * float32(level)).Radius(1.2).Background(fg.Alpha(0.9))
-			}
-		})
-		ui.Box(c).Size(1.6, 4).Radius(1).Background(fg.Alpha(0.9))
-	})
-}
-
-// orderRow is an item of an ordered list of refs: its device and name, a
-// sample, and buttons moving it up, down or out.
-func (a *App) orderRow(c *ui.Context, k *Tokens, r, device, name, sample string, i, n int, list func(*settings.Settings) *[]string) {
+// renderOrderRow renders one item in a hairline-separated ordered list with
+// index, label, device short name, optional live sample, and reorder controls.
+func (a *App) renderOrderRow(
+	pos, origIdx, total int,
+	label, deviceName string,
+	sampleFn func() string,
+	listFn func(*settings.Settings) *[]string,
+) {
 	move := func(to int) {
-		a.apply(func(s *settings.Settings) {
-			l := *list(s)
-			if to >= 0 && to < len(l) && i < len(l) {
-				l[i], l[to] = l[to], l[i]
+		a.apply(func(n *settings.Settings) {
+			l := *listFn(n)
+			if origIdx >= 0 && origIdx < len(l) && to >= 0 && to < len(l) {
+				l[origIdx], l[to] = l[to], l[origIdx]
 			}
 		})
 	}
-	ui.Row(c.Key(r)).Height(34).Gap(4).Padding(0, 2, 0, 10).AlignItems(ui.Center).Radius(radiusControl).Background(k.Wash).Children(func() {
-		mono(c, fmt.Sprint(i+1), 11).TextColor(k.Faint).Width(16)
-		ui.Row(c).Gap(6).Shrink(1).MinWidth(0).AlignItems(ui.Baseline).Children(func() {
-			ui.Text(c, name).FontSize(12.5).SingleLine()
-			ui.Text(c, device).FontSize(11.5).TextColor(k.Faint).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
+	remove := func() {
+		a.apply(func(n *settings.Settings) {
+			l := listFn(n)
+			if origIdx >= 0 && origIdx < len(*l) {
+				*l = slices.Delete(*l, origIdx, origIdx+1)
+			}
 		})
-		ui.Spacer(c)
-		if sample != "" {
-			mono(c, sample, 11.5).TextColor(k.Muted).Margin(0, 6, 0, 0)
+	}
+
+	ui.Row().Style(
+		s.Width(s.Fill),
+		s.Height(38),
+		s.Align(s.Center),
+		s.Gap(8),
+	).Children(func() {
+		ui.Text(fmt.Sprint(pos+1)).Style(
+			theme.StMono,
+			s.FontSize(11.5),
+			s.TextColor(theme.Ink.TextMuted),
+			s.Width(18),
+			s.NoShrink(true),
+		)
+		ui.Row().Style(s.Align(s.Baseline), s.Gap(8), s.Grow(1), s.Shrink(1), s.MinWidth(0), s.Overflow(s.Clip)).Children(func() {
+			ui.Text(label).Style(
+				s.FontSize(13),
+				s.FontWeight(theme.WeightMedium),
+				s.TextColor(theme.Ink.Text),
+				s.SingleLine(true),
+				s.Ellipsis("…"),
+				s.Shrink(1),
+				s.MinWidth(0),
+			)
+			ui.Text(deviceName).Style(
+				s.FontSize(12),
+				s.TextColor(theme.Ink.TextMuted),
+				s.SingleLine(true),
+				s.Ellipsis("…"),
+				s.Shrink(1),
+				s.MinWidth(0),
+			)
+		})
+		if sampleFn != nil {
+			ui.Text(sampleFn).Style(
+				uikit.StMonoMuted,
+				s.SingleLine(true),
+				s.NoShrink(true),
+				s.MarginRight(4),
+			)
 		}
-		if iconButton(c, k, icUp, locales.MoveUp(), i == 0).Clicked() {
-			move(i - 1)
-		}
-		if iconButton(c, k, icDown, locales.MoveDown(), i == n-1).Clicked() {
-			move(i + 1)
-		}
-		if iconButton(c, k, icCross, locales.Remove(), false).Clicked() {
-			a.apply(func(s *settings.Settings) {
-				l := list(s)
-				if i < len(*l) {
-					*l = slices.Delete(*l, i, i+1)
-				}
-			})
-		}
+		ui.Row().Style(s.Align(s.Center), s.Gap(2), s.NoShrink(true)).Children(func() {
+			uikit.IconButton(theme.IcUp, locales.MoveUp(), func() { move(origIdx - 1) }).Disabled(origIdx == 0)
+			uikit.IconButton(theme.IcDown, locales.MoveDown(), func() { move(origIdx + 1) }).Disabled(origIdx >= total-1)
+			uikit.IconButton(theme.IcCross, locales.Remove(), remove)
+		})
 	})
 }
 
-// panelSettingsCard chooses the menu bar panel's cards and their order,
-// from any added device.
-func (a *App) panelSettingsCard(c *ui.Context, k *Tokens) {
-	st := &a.Store.Settings
-	cards := EffectiveCards(st)
-	card(c.Key("panel"), k).Gap(10).Children(func() {
-		sectionHead(c, k, icPanel, k.TileOverview, locales.SetPanel(), nil)
-		label(c, k, locales.SetShownCards())
-		ui.Column(c.Key("cards")).Gap(2).Children(func() {
-			n := 0
-			for i, r := range cards {
-				id, cid := splitRef(r)
-				d, ok := a.device(id)
-				if !ok {
-					continue
-				}
-				cd, ok := cardOf(d.m, cid)
-				if !ok {
-					continue
-				}
-				n++
-				a.orderRow(c, k, r, d.shortName(), cd.Label, "", i, len(cards), cardsList)
-			}
-			if n == 0 {
-				emptyRow(c, k, locales.SetOpenOnly())
-			}
-		})
-		a.catalog(c, k, "card-catalog", a.devices(), func(d dev) []Field {
-			var rest []Field
-			for _, cd := range CardsOf(d.m) {
-				if !slices.Contains(cards, ref(d.ID(), cd.ID)) {
-					rest = append(rest, Field(cd))
-				}
-			}
-			return rest
-		}, cardsList)
-	})
-}
+// renderSettingsCatalog renders grouped addable pill chips per added device,
+// omitting the divider and block completely once every option is active.
+func (a *App) renderSettingsCatalog(
+	devs []dev,
+	restFn func(dev) []Field,
+	listFn func(*settings.Settings) *[]string,
+) {
+	type devGroup struct {
+		d      dev
+		fields []Field
+	}
+	var groups []devGroup
+	for _, d := range devs {
+		if fs := restFn(d); len(fs) > 0 {
+			groups = append(groups, devGroup{d: d, fields: fs})
+		}
+	}
+	if len(groups) == 0 {
+		return
+	}
 
-// accountCard holds the Anker account ID the devices' sessions need: its
-// state, and two ways to set it.
-func (a *App) accountCard(c *ui.Context, k *Tokens) {
-	f := &a.set
-	card(c.Key("account"), k).Gap(10).Children(func() {
-		sectionHead(c, k, icKey, k.TileCover, locales.SetAccount(), func() {
-			if a.Store.HasUserID {
-				pill(c, k, pillOK, icCheck, locales.AcctSaved())
-			} else {
-				pill(c, k, pillWarn, nil, locales.AcctNotSet())
-			}
-		})
-		segmented(c, k, "acct-way", &f.acct, []string{locales.AcctWayPaste(), locales.AcctWayGenerate()}).AlignSelf(ui.Start)
-		slow := waited(c, f.busy, f.busyFrom)
-		done := func(ok acctResult) func(error) {
-			return func(err error) {
-				f.busy = false
-				if err != nil {
-					f.done, f.failed = acctNone, err
-					return
-				}
-				f.done, f.failed = ok, nil
-				f.pasteID = ""
-			}
-		}
-		start := func() {
-			f.busy, f.busyFrom = true, c.Now()
-		}
-		// Each way in takes the same room, so switching moves nothing below.
-		ui.Column(c.Key("acct-body")).Height(40).Gap(8).Justify(ui.Start).Children(func() {
-			switch f.acct {
-			case 0:
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					_, in := fieldBox(c, k, "paste-id", &f.pasteID, locales.AcctIDPlaceholder(), true)
-					in.Password()
-					text := locales.Save()
-					if slow {
-						text = locales.AcctSaving()
-					}
-					id := strings.TrimSpace(f.pasteID)
-					if (buttonOff(c, k, buttonPrimary, text, nil, slow || id == "").Clicked() || in.Submitted()) && id != "" && !f.busy {
-						start()
-						a.Dev.SetUserID(id, done(acctSaved))
+	uikit.SettingsDivider()
+	ui.Column().Style(s.Width(s.Fill), s.Padding(12, theme.PadCard), s.Gap(10)).Children(func() {
+		ui.Text(locales.AddAdd()).Style(stSettingsSubLabel)
+		for _, g := range groups {
+			d := g.d
+			ui.Column().Style(s.Width(s.Fill), s.Gap(6)).Children(func() {
+				ui.Row().Style(s.Align(s.Center), s.Gap(6)).Children(func() {
+					ui.Icon(uikit.FamilyIcon(d.m.Family)).Style(
+						s.Size(13, 13),
+						s.TextColor(theme.Ink.TextMuted),
+						s.NoShrink(true),
+					)
+					ui.Text(d.shortName()).Style(stSettingsDeviceLabel)
+				})
+				ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(6)).Children(func() {
+					for _, f := range g.fields {
+						r := ref(d.ID(), f.ID)
+						lbl := f.Label
+						a11y := locales.SetAddItem(d.shortName() + " · " + lbl)
+						ui.ButtonBase().
+							Label(a11y).
+							OnClick(func() {
+								a.apply(func(n *settings.Settings) {
+									l := listFn(n)
+									*l = append(*l, r)
+								})
+							}).
+							Style(stCatalogChip).
+							Children(func() {
+								ui.Icon(theme.IcPlus).Style(s.Size(11, 11), s.NoShrink(true))
+								ui.Text(lbl).Style(
+									s.FontSize(12),
+									s.FontWeight(theme.WeightMedium),
+									s.SingleLine(true),
+								)
+							})
 					}
 				})
-			case 1:
-				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-					text := locales.AcctGenerate()
-					if slow {
-						text = locales.AcctSaving()
-					}
-					if buttonOff(c, k, buttonPrimary, text, nil, slow).Clicked() && !f.busy {
-						start()
-						a.Dev.GenerateUserID(done(acctGenerated))
-					}
-					ui.Text(c, locales.AcctGenerateNote()).FontSize(11.5).TextColor(k.Faint).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
-				})
-			}
-		})
-		ui.Row(c.Key("acct-result")).Height(18).AlignItems(ui.Center).Children(func() {
-			text, col := "", k.OK
-			switch {
-			case f.failed != nil:
-				text, col = ErrText(f.failed), k.Bad
-			case f.done == acctSaved:
-				text = locales.AcctSaved()
-			case f.done == acctGenerated:
-				text = locales.AcctGenerated()
-			}
-			if text != "" {
-				ui.Text(c, text).FontSize(12).TextColor(col).SingleLine().Ellipsis("…")
-			}
-		})
-	})
-}
-
-// generalCard is the language, the theme and the Dock icon.
-func (a *App) generalCard(c *ui.Context, k *Tokens) {
-	st := a.Store.Settings
-	card(c.Key("general"), k).Gap(10).Children(func() {
-		sectionHead(c, k, icPalette, k.TilePowerBank, locales.SetGeneral(), nil)
-		optionRow(c, k, "language", locales.SetLanguage(), func() {
-			sel := 0
-			names := make([]string, len(languages))
-			tags := make([]string, len(languages))
-			for i, l := range languages {
-				names[i], tags[i] = l.name, l.tag
-				if l.tag == "" {
-					names[i] = locales.SetSystem()
-				}
-				if l.tag == st.Language {
-					sel = i
-				}
-			}
-			prev := sel
-			segmentedLang(c, k, "language-seg", &sel, names, tags)
-			if sel != prev {
-				tag := languages[sel].tag
-				a.apply(func(n *settings.Settings) { n.Language = tag })
-			}
-		})
-		optionRow(c, k, "theme", locales.SetTheme(), func() {
-			sel := slices.Index(themeNames, st.Theme)
-			if sel < 0 {
-				sel = 0
-			}
-			prev := sel
-			segmented(c, k, "theme-seg", &sel, []string{locales.SetSystem(), locales.SetLight(), locales.SetDark()})
-			if sel != prev {
-				a.apply(func(n *settings.Settings) { n.Theme = themeNames[sel] })
-			}
-		})
-		if runtime.GOOS == "darwin" {
-			optionRow(c, k, "dock", locales.SetDock(), func() {
-				on := st.ShowDock
-				if toggle(c, k, "show-dock", &on, locales.SetDock()).Changed() {
-					a.apply(func(n *settings.Settings) { n.ShowDock = on })
-				}
 			})
 		}
 	})

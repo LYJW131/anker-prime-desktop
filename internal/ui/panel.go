@@ -2,219 +2,582 @@ package ui
 
 import (
 	"fmt"
+	"math"
 	"runtime"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/LYJW131/anker-prime-desktop/internal/device"
 	"github.com/LYJW131/anker-prime-desktop/internal/model"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/theme"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/uikit"
 	"github.com/LYJW131/anker-prime-desktop/locales"
 )
 
-// PanelWidth is the tray panel's width in DIPs.
-const PanelWidth = 340
+const (
+	panelMaxHeight float32 = 740
+	panelFooterH   float32 = 34
+	panelGap       float32 = 8
+)
 
-// Panel builds the tray icon's panel: the cards the settings list, in
-// their order, and the way into the app.
-func (a *App) Panel(c *ui.Context) {
-	k := a.tokens(c)
-	applyTheme(c, k)
-	c.Root().Background(ui.Transparent)
-	box := ui.Column(c.Key("panel")).Padding(padCard - 4).Gap(8)
-	switch {
-	case c.Vibrancy() && !a.Opaque: // the popover's material on macOS
-	case c.Vibrancy(), runtime.GOOS == "windows":
-		// The popover or the flyout rounds and outlines itself; a capture,
-		// which draws no material, and Reduce Transparency get a ground.
-		c.Root().Background(k.Raise)
-		box.Background(k.Raise)
-	default:
-		box.Background(k.Ground).Radius(radiusCard).Border(1, k.Line2)
+var (
+	stPanelCard = s.Of(
+		uikit.StPointer,
+		s.Direction(s.Vertical),
+		s.Align(s.Stretch),
+		s.Justify(s.Start),
+		s.Width(s.Fill),
+		s.Padding(12),
+		s.Gap(8),
+		s.Radius(theme.RadiusPanelIn),
+		s.Background(theme.Ink.PanelCard),
+		s.BorderColor(theme.Ink.Border),
+		s.BorderWidth(1),
+		s.Hover(
+			s.Background(theme.Ink.PanelCardHover),
+			s.BorderColor(theme.Ink.BorderStrong),
+		),
+		s.Pressed(s.Background(theme.Ink.PanelCardPressed)),
+	)
+
+	stPanelFooterIconBtn = s.Of(
+		uikit.StPointer,
+		s.Size(s.Px(panelFooterH), s.Px(panelFooterH)),
+		s.Radius(theme.RadiusPanelIn),
+		s.Background(theme.Ink.PanelCard),
+		s.BorderColor(theme.Ink.Border),
+		s.BorderWidth(1),
+		s.Align(s.Center),
+		s.Justify(s.Center),
+		s.TextColor(theme.Ink.TextSecondary),
+		s.NoShrink(true),
+		s.Hover(
+			s.Background(theme.Ink.PanelCardHover),
+			s.BorderColor(theme.Ink.BorderStrong),
+			s.TextColor(theme.Ink.Text),
+		),
+		s.Pressed(s.Background(theme.Ink.PanelCardPressed)),
+	)
+
+	stPanelFooterOpenBtn = s.Of(
+		uikit.StPointer,
+		s.Grow(1),
+		s.Height(panelFooterH),
+		s.PaddingX(12),
+		s.Radius(theme.RadiusPanelIn),
+		s.Background(theme.Ink.Surface),
+		s.BorderColor(theme.Ink.Border),
+		s.BorderWidth(1),
+		s.Align(s.Center),
+		s.Justify(s.Center),
+		s.TextColor(theme.Ink.Text),
+		s.FontSize(12.5),
+		s.FontWeight(theme.WeightMedium),
+		s.Hover(
+			s.Background(theme.Ink.SurfaceHover),
+			s.BorderColor(theme.Ink.BorderStrong),
+		),
+		s.Pressed(s.Background(theme.Ink.SurfacePressed)),
+	)
+
+	stPanelCardTitle = s.Of(
+		s.FontSize(13),
+		s.FontWeight(theme.WeightSemiBold),
+		s.TextColor(theme.Ink.Text),
+		s.SingleLine(true),
+		s.Ellipsis("…"),
+		s.Shrink(1),
+		s.MinWidth(0),
+	)
+
+	stPanelCardSub = s.Of(
+		s.FontSize(11.5),
+		s.FontWeight(theme.WeightMedium),
+		s.TextColor(theme.Ink.TextMuted),
+		s.SingleLine(true),
+		s.NoShrink(true),
+	)
+
+	stPanelMetricLabel = s.Of(
+		s.FontSize(11),
+		s.FontWeight(theme.WeightRegular),
+		s.TextColor(theme.Ink.TextMuted),
+		s.SingleLine(true),
+		s.Ellipsis("…"),
+	)
+)
+
+// mountPanelView mounts the 340px menu bar dropdown flyout panel.
+func (a *App) mountPanelView(c *ui.Context) {
+	shellAttrs := []s.Attr{
+		s.Width(PanelWidth),
+		s.Height(s.Fill),
+		s.Padding(theme.PadPanel),
+		s.Gap(panelGap),
+		s.Background(theme.Ink.PanelGround),
 	}
-	box.Children(func() {
-		for _, r := range EffectiveCards(&a.Store.Settings) {
-			id, cid := splitRef(r)
-			d, ok := a.device(id)
-			if !ok {
-				continue
-			}
-			s := a.state(c, d)
-			switch cid {
-			case "main":
-				if d.m.Family == model.FamilyPowerBank {
-					a.panelBank(c, k, d, s)
-				} else {
-					a.panelCharger(c, k, d, s)
-				}
-			case "ports":
-				a.panelPorts(c, k, d, s)
-			case "cover":
-				if d.m.Covers {
-					a.panelCover(c, k, d)
-				}
-			}
-		}
-		ui.Row(c.Key("actions")).Gap(8).Margin(2, 0, 0, 0).Children(func() {
-			if iconButton(c, k, icSettings, locales.NavSettings(), false).Size(32, 32).Radius(radiusControl).Clicked() {
-				a.GoSettings()
-				a.Act.ShowWindow()
-			}
-			b := ui.ButtonBase(c.Key("open")).Grow(1).Height(32).Radius(radiusControl).AlignItems(ui.Center).Justify(ui.Center).
-				Background(k.Pill).Label(locales.TrayOpen())
-			if b.Hovered() {
-				b.Opacity(0.92)
-			}
-			if b.Clicked() {
-				a.Act.ShowWindow()
-			}
-			b.Cursor(ui.CursorPointer).Children(func() {
-				ui.Text(c, locales.TrayOpen()).FontSize(12.5).FontWeight(700).TextColor(k.PillInk)
-			})
-		})
-	})
-	// The flyout does not size itself to native content: fit it to what
-	// the last frame laid out. Bounds are a frame late, so the frame that
-	// lays out another height asks for the next one as it paints.
-	if h := box.Bounds().H; h > 0 && h != a.panelH {
-		a.panelH = h
-		a.Act.FitPanel(h)
+	var borderV float32
+	if runtime.GOOS != "darwin" {
+		shellAttrs = append(shellAttrs,
+			s.Radius(theme.RadiusPanel),
+			s.BorderColor(theme.Ink.Border),
+			s.BorderWidth(1),
+			s.Overflow(s.Clip),
+		)
+		borderV = 2
 	}
-	box.Draw(func(_ *ui.Painter, r ui.Rect) {
-		if r.H != a.panelH {
-			c.Invalidate()
-		}
-	})
-}
 
-// panelCard is one of the panel's cards: a translucent box that reads on
-// the popover's material. A click opens its device's page at tab.
-func (a *App) panelCard(c *ui.Context, k *Tokens, key string, id string, tab Tab, body func()) {
-	b := ui.ButtonBase(c.Key(key)).Padding(padTile).Gap(8).Radius(radiusMenu).Column().
-		AlignItems(ui.Stretch).Justify(ui.Start).Background(k.Fg.Alpha(0.05)).Label(key)
-	if b.Hovered() {
-		b.Background(k.Fg.Alpha(0.08))
-	}
-	if b.Clicked() {
-		a.GoDevice(id, tab)
-		a.Act.ShowWindow()
-	}
-	b.Children(body)
-}
+	var rootEl ui.Element
+	var lastH float32
 
-// padTile is the room inside a panel card.
-const padTile = 12
-
-func (a *App) panelHead(c *ui.Context, k *Tokens, d dev, s devState) {
-	ui.Row(c.Key("head")).Height(20).Gap(8).AlignItems(ui.Center).Children(func() {
-		ic, col := familyLook(k, d.m.Family)
-		tile(c, ic, col, 18)
-		ui.Text(c, d.shortName()).FontSize(12.5).FontWeight(650).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
-		ui.Spacer(c)
-		a.statePill(c, k, s).Shrink(0)
-	})
-}
-
-func (a *App) panelCharger(c *ui.Context, k *Tokens, d dev, s devState) {
-	a.panelCard(c, k, "p-main-"+d.ID(), d.ID(), TabLive, func() {
-		a.panelHead(c, k, d, s)
-		if s.dead {
-			a.panelDead(c, k, d)
-			return
-		}
-		ch := d.charger()
-		ports := d.ports()
-		rated := ratedW(d.m)
-		bigValueTail(c, k, fixed(ch.TotalOutputPowerW, 1), "W", "000.0", 32, dimIf(k, !s.live), fmt.Sprintf("/ %.0f W", rated))
-		shareBar(c, k, "share", ports, rated, 5)
-		sparkline(c, k, "spark", d.st.Watts, 30, k.Accent, k.Accent, false, 20)
-		ui.Text(c, chargerNote(ports, !s.live)).FontSize(11.5).TextColor(k.Muted).SingleLine().Ellipsis("…")
-	})
-}
-
-func (a *App) panelBank(c *ui.Context, k *Tokens, d dev, s devState) {
-	a.panelCard(c, k, "p-main-"+d.ID(), d.ID(), TabLive, func() {
-		a.panelHead(c, k, d, s)
-		if s.dead {
-			a.panelDead(c, k, d)
-			return
-		}
-		pb := d.bank()
-		ui.Row(c).AlignItems(ui.Center).Gap(8).Children(func() {
-			bigValue(c, k, fixed(pb.BatteryPercent, 1), "%", "100.0", 32, dimIf(k, !s.live))
-			ui.Spacer(c)
-			word, tone, ic := flowWord(pb)
-			_, fg := tone.colors(k)
-			ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-				if ic != nil {
-					ui.Icon(c, ic).FontSize(11).TextColor(fg)
-				}
-				ui.Text(c, word).FontSize(11.5).FontWeight(600).TextColor(fg).SingleLine()
-			})
-		})
-		frac := 0.0
-		if pb.BatteryPercent != nil {
-			frac = *pb.BatteryPercent / 100
-		}
-		meter(c, k, "level", frac, 5, batteryColor(k, pb))
-		ui.Grid(c.Key("mini")).Columns(3).Gap(6).Children(func() {
-			mini := func(key, name, value string) {
-				ui.Column(c.Key(key)).Gap(2).Padding(6, 8).Radius(radiusInner).Background(k.Fg.Alpha(0.04)).MinWidth(0).Children(func() {
-					ui.Text(c, name).FontSize(10.5).TextColor(k.Muted).SingleLine().Ellipsis("…")
-					mono(c, value, 12.5).FontWeight(600)
+	ui.Column().Style(shellAttrs...).Children(func() {
+		uikit.ScrollArea(a.scrollState("panel"), theme.Ink.PanelGround, func() {
+			rootEl = ui.Column().Ref(&rootEl).Style(s.Width(s.Fill), s.Gap(panelGap)).Children(func() {
+				ui.Dynamic(func() {
+					a.Store.SettingsVer.Get()
+					a.LocaleVer.Get()
+					cards := EffectiveCards(&a.Store.Settings)
+					for _, r := range cards {
+						id, cid := splitRef(r)
+						d, ok := a.device(id)
+						if !ok {
+							continue
+						}
+						if _, ok := cardOf(d.m, cid); !ok {
+							continue
+						}
+						switch cid {
+						case "main":
+							a.renderPanelMainCard(c, d)
+						case "ports":
+							a.renderPanelPortsCard(c, d)
+						case "cover":
+							a.renderPanelCoverCard(c, d)
+						}
+					}
 				})
-			}
-			nw := signedWatts(flow(pb)) + " W"
-			full := orNone(timeToFull(pb))
-			temp := none
-			if t := hottest(pb); t != nil {
-				temp = fmt.Sprintf("%d°C", *t)
-			}
-			if !s.live {
-				nw, full, temp = none, none, none
-			}
-			mini("flow", locales.PanelFlow(), nw)
-			mini("full", locales.FieldTimeToFull(), full)
-			mini("temp", locales.FactTemperature(), temp)
+			})
+		})
+
+		// Restrained concentric footer bar (Settings icon + Open window button).
+		ui.Row().Style(
+			s.Width(s.Fill),
+			s.Height(panelFooterH),
+			s.Gap(panelGap),
+			s.Align(s.Center),
+			s.NoShrink(true),
+		).Children(func() {
+			ui.ButtonBase().
+				Label(func() string {
+					a.LocaleVer.Get()
+					return locales.NavSettings()
+				}).
+				OnClick(func() {
+					a.GoSettings()
+					if a.Act != nil {
+						a.Act.ShowWindow()
+					}
+				}).
+				Style(stPanelFooterIconBtn).
+				Children(func() {
+					ui.Icon(theme.IcSettings).Style(s.Size(15, 15))
+				})
+
+			ui.ButtonBase().
+				OnClick(func() {
+					if a.Act != nil {
+						a.Act.ShowWindow()
+					}
+				}).
+				Style(stPanelFooterOpenBtn).
+				Children(func() {
+					ui.Text(func() string {
+						a.LocaleVer.Get()
+						return locales.TrayOpen()
+					}).Style(s.SingleLine(true), s.Ellipsis("…"))
+				})
 		})
 	})
-}
 
-// panelDead is a panel card's body while its device shows only a state.
-func (a *App) panelDead(c *ui.Context, k *Tokens, d dev) {
-	st := d.st.Status
-	ui.Row(c.Key("dead")).Height(28).AlignItems(ui.Center).Children(func() {
-		line := d.set.Name
-		if st.Err != nil && d.set.Enabled {
-			line = ErrText(st.Err)
+	// Automatically fit flyout height to laid-out content without feedback loops.
+	ui.Effect(func() {
+		sz := rootEl.Size().Get()
+		if sz.Width <= 0 {
+			return
 		}
-		if line == "" {
-			line = string(d.m.ID)
+		h := theme.PadPanel*2 + panelFooterH + borderV
+		if sz.Height > 0.5 {
+			h += sz.Height + panelGap
 		}
-		ui.Text(c, line).FontSize(11.5).TextColor(k.Faint).SingleLine().Ellipsis("…")
+		if h > panelMaxHeight {
+			h = panelMaxHeight
+		}
+		if math.Abs(float64(h-lastH)) > 0.5 {
+			lastH = h
+			if a.Act != nil {
+				a.Act.FitPanel(h)
+			}
+		}
 	})
 }
 
-// panelPorts lists a device's ports in one row of cells.
-func (a *App) panelPorts(c *ui.Context, k *Tokens, d dev, s devState) {
-	a.panelCard(c, k, "p-ports-"+d.ID(), d.ID(), TabLive, func() {
-		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, locales.OverviewPorts()).FontSize(11.5).FontWeight(600).TextColor(k.Muted).SingleLine()
-			ui.Text(c, d.shortName()).FontSize(11.5).TextColor(k.Faint).SingleLine().Shrink(1).MinWidth(0).Ellipsis("…")
-		})
-		portCells(c, k, d.ports(), s.live, 12.5)
-	})
+func (a *App) panelCard(d dev, tab Tab, label string, body func()) {
+	ui.ButtonBase().
+		Label(label).
+		OnClick(func() {
+			a.GoDevice(d.ID(), tab)
+			if a.Act != nil {
+				a.Act.ShowWindow()
+			}
+		}).
+		Style(stPanelCard).
+		Children(body)
 }
 
-// panelCover is a charger's current cover.
-func (a *App) panelCover(c *ui.Context, k *Tokens, d dev) {
-	a.panelCard(c, k, "p-cover-"+d.ID(), d.ID(), TabCovers, func() {
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			a.coverChip(c, k, d, 40)
-			ui.Spacer(c)
-			if job := a.jobShown(c); job != nil && job.Err == nil && job.Total > 0 {
-				mono(c, fmt.Sprintf("%d/%d", job.Done, job.Total), 11).TextColor(k.Muted)
+func (a *App) renderPanelMainCard(c *ui.Context, d dev) {
+	a.panelCard(d, TabLive, d.shortName(), func() {
+		ui.Dynamic(func() {
+			a.LocaleVer.Get()
+			v := a.phaseView(c, d)
+
+			// Card header: monochrome family icon + short name + status badge when non-live.
+			ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(7)).Children(func() {
+				ui.Icon(uikit.FamilyIcon(d.m.Family)).Style(
+					s.Size(14, 14),
+					s.TextColor(theme.Ink.TextSecondary),
+					s.NoShrink(true),
+				)
+				ui.Text(d.shortName()).Style(stPanelCardTitle)
+				ui.Spacer()
+				if !v.Live {
+					uikit.StatusBadge(v.Word, v.Tone, v.Icon)
+				}
+			})
+
+			if v.Dead {
+				uikit.DeviceCompactState(v, a.deviceAction(d, v))
+				return
+			}
+
+			if d.m.Family == model.FamilyPowerBank {
+				a.renderPanelBankBody(d, v)
 			} else {
-				ui.Text(c, locales.FactCover()).FontSize(11).TextColor(k.Faint).SingleLine()
+				a.renderPanelChargerBody(d, v)
 			}
 		})
+	})
+}
+
+func (a *App) renderPanelChargerBody(d dev, v uikit.DevicePhaseView) {
+	ch := d.charger()
+	ports := d.ports()
+	valCol := theme.Ink.Text
+	if !v.Live {
+		valCol = theme.Ink.TextMuted
+	}
+
+	ui.Row().Style(s.Width(s.Fill), s.Align(s.Baseline), s.Gap(4)).Children(func() {
+		ui.Text(fmtFixed(ch.TotalOutputPowerW, 1)).Style(
+			theme.HeroNumberStyle(28),
+			s.TextColor(valCol),
+		)
+		ui.Text("W").Style(
+			theme.StMono,
+			s.FontSize(13.5),
+			s.FontWeight(theme.WeightMedium),
+			s.TextColor(theme.Ink.TextSecondary),
+		)
+		if d.m.RatedW > 0 {
+			ui.Text(fmt.Sprintf("/ %.0f W", d.m.RatedW)).Style(
+				theme.StMono,
+				s.FontSize(12),
+				s.TextColor(theme.Ink.TextMuted),
+				s.MarginLeft(2),
+			)
+		}
+	})
+
+	segments := make([]uikit.BarSegment, 0, len(ports))
+	for _, p := range ports {
+		if p.Active && p.PowerW > 0 {
+			segments = append(segments, uikit.BarSegment{
+				Label: p.Name,
+				Value: p.PowerW,
+				Color: theme.PortColor(p.Name),
+			})
+		}
+	}
+	uikit.ProportionalBar(segments, d.m.RatedW, 5)
+
+	uikit.Sparkline(uikit.SparklineOpts{
+		Samples:  d.st.Watts,
+		Height:   42,
+		Color:    theme.Ink.Accent,
+		MaxFloor: 20,
+	})
+
+	summary := a.chargerSummary(d)
+	if !v.Live {
+		summary = v.Word
+	}
+	ui.Text(summary).Style(
+		uikit.StMetaText,
+		s.SingleLine(true),
+		s.Ellipsis("…"),
+	)
+}
+
+func (a *App) renderPanelBankBody(d dev, v uikit.DevicePhaseView) {
+	pb := d.bank()
+	valCol := theme.Ink.Text
+	if !v.Live {
+		valCol = theme.Ink.TextMuted
+	}
+
+	ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(8)).Children(func() {
+		ui.Row().Style(s.Align(s.Baseline), s.Gap(3)).Children(func() {
+			ui.Text(fmtFixed(pb.BatteryPercent, 1)).Style(
+				theme.HeroNumberStyle(28),
+				s.TextColor(valCol),
+			)
+			ui.Text("%").Style(
+				theme.StMono,
+				s.FontSize(13.5),
+				s.FontWeight(theme.WeightMedium),
+				s.TextColor(theme.Ink.TextSecondary),
+			)
+		})
+		if v.Live {
+			word, tone, ic := a.bankFlow(pb)
+			uikit.StatusBadge(word, tone, ic)
+		}
+	})
+
+	uikit.BatteryBar(deref(pb.BatteryPercent), pb.Charging, 5)
+
+	nw, full, temp := dashNone, dashNone, dashNone
+	if v.Live {
+		nw = fmtSignedWatts(flow(pb))
+		full = panelTimeToFull(pb)
+		temp = fmtInt(hottest(pb), "°C")
+	}
+	metricCol := theme.Ink.Text
+	if !v.Live {
+		metricCol = theme.Ink.TextMuted
+	}
+
+	// 3-column hairline-separated metric strip directly on the card surface.
+	ui.Row().Style(s.Width(s.Fill), s.PaddingTop(4), s.Align(s.Stretch)).Children(func() {
+		panelMetricCell(locales.PanelFlow(), nw, metricCol)
+		ui.Box().Style(s.Width(1), s.MarginX(10), s.Background(theme.Ink.Divider))
+		panelMetricCell(locales.FieldTimeToFull(), full, metricCol)
+		ui.Box().Style(s.Width(1), s.MarginX(10), s.Background(theme.Ink.Divider))
+		panelMetricCell(locales.FactTemperature(), temp, metricCol)
+	})
+}
+
+func panelMetricCell(label, value string, valColor s.Color) {
+	ui.Column().Style(s.Grow(1), s.Shrink(1), s.MinWidth(0), s.Gap(2)).Children(func() {
+		ui.Text(label).Style(stPanelMetricLabel)
+		ui.Text(value).Style(
+			theme.StMono,
+			s.FontSize(12.5),
+			s.FontWeight(theme.WeightMedium),
+			s.TextColor(valColor),
+			s.SingleLine(true),
+		)
+	})
+}
+
+func panelTimeToFull(pb *device.PowerBank) string {
+	if !pb.Charging || pb.TimeLeftHours == nil || pb.TimeLeftMinutes == nil {
+		return dashNone
+	}
+	if *pb.TimeLeftHours+*pb.TimeLeftMinutes == 0 {
+		return dashNone
+	}
+	return fmtHM(pb.TimeLeftHours, pb.TimeLeftMinutes)
+}
+
+func (a *App) renderPanelPortsCard(c *ui.Context, d dev) {
+	a.panelCard(d, TabLive, d.shortName()+" · "+locales.OverviewPorts(), func() {
+		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(8)).Children(func() {
+			ui.Text(d.shortName()).Style(stPanelCardTitle)
+			ui.Text(locales.OverviewPorts()).Style(stPanelCardSub)
+		})
+
+		ui.Dynamic(func() {
+			a.LocaleVer.Get()
+			v := a.phaseView(c, d)
+			ports := d.ports()
+			ui.Row().Style(s.Width(s.Fill), s.Align(s.Stretch)).Children(func() {
+				for i, p := range ports {
+					if i > 0 {
+						ui.Box().Style(s.Width(1), s.MarginX(8), s.Background(theme.Ink.Divider))
+					}
+					on := v.Live && p.Active
+					dotCol := theme.Ink.BorderStrong
+					if on {
+						dotCol = theme.PortColor(p.Name)
+					}
+					val := dashNone
+					valCol := theme.Ink.TextMuted
+					if on {
+						if p.PowerW >= 10 {
+							val = fmt.Sprintf("%.0f W", math.Round(p.PowerW))
+						} else {
+							val = fmt.Sprintf("%.1f W", p.PowerW)
+						}
+						valCol = theme.Ink.Text
+						if p.Direction != nil && *p.Direction == "in" {
+							valCol = theme.Ink.Success
+						}
+					}
+					ui.Column().Style(s.Grow(1), s.Shrink(1), s.MinWidth(0), s.Gap(3)).Children(func() {
+						ui.Row().Style(s.Align(s.Center), s.Gap(5)).Children(func() {
+							ui.Box().Style(
+								s.Size(6, 6),
+								s.Radius(theme.RadiusFull),
+								s.Background(dotCol),
+								s.NoShrink(true),
+							)
+							ui.Text(portShortLabel(p.Name)).Style(
+								s.FontSize(11),
+								s.FontWeight(theme.WeightMedium),
+								s.TextColor(theme.Ink.TextSecondary),
+								s.SingleLine(true),
+							)
+						})
+						ui.Text(val).Style(
+							theme.StMono,
+							s.FontSize(12.5),
+							s.FontWeight(theme.WeightMedium),
+							s.TextColor(valCol),
+							s.SingleLine(true),
+						)
+					})
+				}
+			})
+		})
+	})
+}
+
+func (a *App) renderPanelCoverCard(c *ui.Context, d dev) {
+	a.panelCard(d, TabCovers, d.shortName()+" · "+locales.FactCover(), func() {
+		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(8)).Children(func() {
+			ui.Text(d.shortName()).Style(stPanelCardTitle)
+			ui.Text(locales.FactCover()).Style(stPanelCardSub)
+		})
+
+		ui.Dynamic(func() {
+			a.LocaleVer.Get()
+			d.st.Ver.Get()
+			a.Store.CoversVer.Get()
+			a.Store.CoverImgVer.Get()
+			job := a.visibleCoverJob(c, d.ID())
+
+			shown, hasShown := a.currentCover(d)
+			if job != nil && job.Err == nil {
+				for _, it := range a.Store.Covers {
+					if it.ID == job.ID {
+						shown, hasShown = it, true
+						break
+					}
+				}
+			}
+
+			var bmp *ui.Bitmap
+			if hasShown {
+				bmp = a.coverBitmap(shown)
+			}
+
+			ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(10)).Children(func() {
+				renderPanelCoverThumb(bmp)
+				ui.Column().Style(s.Grow(1), s.Shrink(1), s.MinWidth(0), s.Gap(4)).Children(func() {
+					name := dashNone
+					if hasShown && shown.Name != "" {
+						name = shown.Name
+					}
+					ui.Text(name).Style(
+						s.FontSize(13),
+						s.FontWeight(theme.WeightMedium),
+						s.TextColor(theme.Ink.Text),
+						s.SingleLine(true),
+						s.Ellipsis("…"),
+					)
+					if job != nil && job.Err == nil {
+						if job.Total > 0 {
+							pct := min(100, max(0, int(math.Round(float64(job.Done)/float64(job.Total)*100))))
+							ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween), s.Gap(6)).Children(func() {
+								ui.Text(locales.CoverSending()).Style(
+									s.FontSize(11.5),
+									s.TextColor(theme.Ink.TextSecondary),
+									s.SingleLine(true),
+									s.Ellipsis("…"),
+									s.Shrink(1),
+									s.MinWidth(0),
+								)
+								ui.Text(fmt.Sprintf("%d%%", pct)).Style(
+									theme.StMono,
+									s.FontSize(11.5),
+									s.FontWeight(theme.WeightMedium),
+									s.TextColor(theme.Ink.Accent),
+									s.NoShrink(true),
+								)
+							})
+							ui.Box().Style(
+								s.Width(s.Fill),
+								s.Height(3),
+								s.Radius(1.5),
+								s.Background(theme.Ink.Track),
+								s.Overflow(s.Clip),
+							).Children(func() {
+								if pct > 0 {
+									ui.Box().Style(
+										s.Width(s.Percent(float32(pct))),
+										s.Height(s.Fill),
+										s.Radius(1.5),
+										s.Background(theme.Ink.Accent),
+										ui.Animate(&uikit.BarWidthTransition),
+									)
+								}
+							})
+						} else {
+							ui.Text(locales.CoverSwitching()).Style(
+								s.FontSize(11.5),
+								s.TextColor(theme.Ink.TextSecondary),
+								s.SingleLine(true),
+							)
+						}
+					} else if hasShown {
+						ui.Text(locales.CoverOnCharger()).Style(
+							uikit.StMetaText,
+							s.SingleLine(true),
+						)
+					}
+				})
+			})
+		})
+	})
+}
+
+func renderPanelCoverThumb(bmp *ui.Bitmap) {
+	ui.Box().Style(
+		s.Size(48, 48),
+		s.Radius(8),
+		s.Overflow(s.Clip),
+		s.Background(theme.Ink.Surface),
+		s.BorderColor(theme.Ink.Border),
+		s.BorderWidth(1),
+		s.Align(s.Center),
+		s.Justify(s.Center),
+		s.NoShrink(true),
+	).Children(func() {
+		if bmp != nil {
+			ui.Image(bmp).Fit(ui.Cover).Style(s.Size(48, 48))
+		} else {
+			ui.Icon(theme.IcCover).Style(s.Size(18, 18), s.TextColor(theme.Ink.TextMuted))
+		}
 	})
 }

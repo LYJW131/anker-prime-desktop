@@ -284,13 +284,14 @@ func (d *Device) find(ctx context.Context, id string) error {
 
 // job is work that must run inside the session, between frames.
 type job struct {
+	ctx  context.Context
 	run  func(ctx context.Context, s *session) error
 	done chan error
 }
 
 // do runs fn inside the connected session, or fails when there is none.
 func (d *Device) do(ctx context.Context, fn func(ctx context.Context, s *session) error) error {
-	j := job{run: fn, done: make(chan error, 1)}
+	j := job{ctx: ctx, run: fn, done: make(chan error, 1)}
 	select {
 	case d.jobs <- j:
 	case <-ctx.Done():

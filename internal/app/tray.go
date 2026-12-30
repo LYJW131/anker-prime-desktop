@@ -44,13 +44,15 @@ func newTray(a *App) *trayItem {
 	menu := func() *mygo.Menu {
 		return mygo.NewMenu(slices.Concat([]*mygo.MenuItem{
 			{Label: locales.TrayOpen(), Click: func(*mygo.MenuItem, *mygo.Window) { a.ShowWindow() }},
-			{Label: locales.TraySettings(), Accelerator: "Cmd+,", Click: func(*mygo.MenuItem, *mygo.Window) {
-				a.view.GoSettings()
-				a.ShowWindow()
+			{Label: locales.TraySettings(), Accelerator: "CmdOrCtrl+,", Click: func(*mygo.MenuItem, *mygo.Window) {
+				a.post(func() {
+					a.view.GoSettings()
+					a.ShowWindow()
+				})
 			}},
 		}, a.updates(), []*mygo.MenuItem{
 			mygo.Separator(),
-			{Label: locales.TrayQuit(), Accelerator: "Cmd+Q", Click: func(*mygo.MenuItem, *mygo.Window) { a.Quit() }},
+			{Label: locales.TrayQuit(), Accelerator: "CmdOrCtrl+Q", Click: func(*mygo.MenuItem, *mygo.Window) { a.Quit() }},
 		}))
 	}
 	// A tray with a menu sends clicks to the menu, so the menu is set only

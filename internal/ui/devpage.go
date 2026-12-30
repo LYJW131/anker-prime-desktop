@@ -1,224 +1,214 @@
 package ui
 
 import (
-	"fmt"
-	"strings"
-
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/LYJW131/anker-prime-desktop/internal/link"
 	"github.com/LYJW131/anker-prime-desktop/internal/model"
-	"github.com/LYJW131/anker-prime-desktop/internal/settings"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/theme"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/uikit"
 	"github.com/LYJW131/anker-prime-desktop/locales"
 )
 
-// devForm is the device pages' state between frames.
-type devForm struct {
-	// name is the nickname being edited for nameFor; nameFocus whether its
-	// field had the focus last frame.
-	name      string
-	nameFor   string
-	nameFocus bool
-	// removing is the device the remove dialog asks about.
-	removing   string
-	removeOpen bool
-}
-
-// tabsOf are the tabs of a device's page, by its model.
-func tabsOf(m model.Model) []Tab {
-	if m.Covers {
-		return []Tab{TabLive, TabCovers, TabSettings}
+// devContentWidth returns the reactive available width for the main page area
+// in DIPs, subtracting the visible desktop sidebar when present.
+func (a *App) devContentWidth(c *ui.Context) float32 {
+	if c == nil {
+		return theme.ContentMaxW
 	}
-	return []Tab{TabLive, TabSettings}
-}
-
-func tabName(t Tab) string {
-	switch t {
-	case TabCovers:
-		return locales.TabCovers()
-	case TabSettings:
-		return locales.TabSettings()
+	w := c.Size().Get().Width
+	narrow := a.WinNarrowSig.Get()
+	hidden := a.SidebarHiddenSig.Get()
+	if !narrow && !hidden {
+		w -= theme.SidebarWidth
 	}
-	return locales.TabLive()
+	return w
 }
 
-// tab is the tab a device's page shows: the one last chosen, if the model
-// has it.
-func (a *App) tab(d dev) Tab {
-	t := a.tabs[d.ID()]
-	for _, x := range tabsOf(d.m) {
-		if x == t {
-			return t
+func devTabToIndex(t Tab, hasCovers bool) int {
+	if hasCovers {
+		switch t {
+		case TabCovers:
+			return 1
+		case TabSettings:
+			return 2
+		default:
+			return 0
 		}
+	}
+	if t == TabSettings {
+		return 1
+	}
+	return 0
+}
+
+func devIndexToTab(idx int, hasCovers bool) Tab {
+	if hasCovers {
+		switch idx {
+		case 1:
+			return TabCovers
+		case 2:
+			return TabSettings
+		default:
+			return TabLive
+		}
+	}
+	if idx == 1 {
+		return TabSettings
 	}
 	return TabLive
 }
 
-// devicePage is an added device's page: its name and state, and the tab
-// chosen.
-func (a *App) devicePage(c *ui.Context, k *Tokens) {
-	d, ok := a.device(a.Page.Device)
-	if !ok {
-		// Removed from under the page.
-		a.Page = Page{}
-		a.overviewPage(c, k)
-		return
-	}
-	s := a.state(c, d)
-	t := a.tab(d)
-	a.pageScroll(c, k, fmt.Sprintf("device-%s-%d", d.ID(), t), func() {
-		pageHead(c, k, d.name(), func() { a.statePill(c, k, s) }, func() {
-			if t == TabCovers {
-				a.addCoverButton(c, k)
+// renderDevicePage renders a device's header, sliding tab switcher, and active tab.
+func (a *App) renderDevicePage(c *ui.Context, deviceID string) {
+	ui.Show(func() bool {
+		a.Store.SettingsVer.Get()
+		_, ok := a.device(deviceID)
+		return ok
+	}, func() {
+		d0, ok := a.device(deviceID)
+		if !ok {
+			return
+		}
+		hasCovers := d0.m.Covers
+		tabSig := a.tabSignal(deviceID)
+		segIdx := ui.NewSignal(devTabToIndex(tabSig.Peek(), hasCovers))
+		lastIdx := segIdx.Peek()
+		slideDir := float32(1)
+
+		ui.Watch(func() int {
+			return devTabToIndex(tabSig.Get(), hasCovers)
+		}, func(want, _ int) {
+			if want > lastIdx {
+				slideDir = 1
+			} else if want < lastIdx {
+				slideDir = -1
 			}
-			tabs := tabsOf(d.m)
-			names := make([]string, len(tabs))
-			sel := 0
-			for i, x := range tabs {
-				names[i] = tabName(x)
-				if x == t {
-					sel = i
-				}
-			}
-			prev := sel
-			segmented(c, k, "tabs", &sel, names)
-			if sel != prev {
-				a.GoDevice(d.ID(), tabs[sel])
+			lastIdx = want
+			if segIdx.Peek() != want {
+				segIdx.Set(want)
 			}
 		})
-		switch t {
-		case TabCovers:
-			a.coversTab(c, k, d, s)
-		case TabSettings:
-			a.deviceSettings(c, k, d, s)
-		default:
-			switch {
-			case s.dead:
-				a.deadCard(c, k, d, s)
-			case d.m.Family == model.FamilyPowerBank:
-				a.bankLive(c, k, d, s)
-			default:
-				a.chargerLive(c, k, d, s)
-			}
-		}
-	})
-}
 
-// deviceSettings is a device's own settings: its name, whether it stays
-// connected, idle sleep where the model allows, its connection, what it
-// is, and the way to remove it.
-func (a *App) deviceSettings(c *ui.Context, k *Tokens, d dev, s devState) {
-	id := d.ID()
-	cols := 2
-	if a.compact {
-		cols = 1
-	}
-	ui.Grid(c.Key("dev-settings")).Columns(cols).Gap(14).Children(func() {
-		card(c.Key("general"), k).Gap(10).Children(func() {
-			ic, col := familyLook(k, d.m.Family)
-			sectionHead(c, k, ic, col, locales.DevGeneral(), nil)
-			optionRow(c, k, "name", locales.DevName(), func() { a.nicknameField(c, k, d) })
-			optionRow(c, k, "keep", locales.DevKeepConnected(), func() {
-				on := d.set.Enabled
-				if toggle(c, k, "enabled", &on, locales.DevKeepConnected()).Changed() {
-					a.setEnabled(id, on)
-				}
-			})
-			if d.m.IdleSleep {
-				optionRow(c, k, "idle", locales.DevIdleSleep(), func() {
-					on := d.set.IdleSleep
-					if toggle(c, k, "idle-sleep", &on, locales.DevIdleSleep()).Changed() {
-						a.apply(func(n *settings.Settings) {
-							if sd, ok := n.Device(id); ok {
-								sd.IdleSleep = on
+		uikit.ScrollArea(a.scrollState("dev-"+deviceID), theme.Ink.Ground, func() {
+			ui.Column().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
+				ui.Column().Style(
+					s.Width(s.Fill),
+					s.MaxWidth(theme.ContentMaxW),
+					s.Padding(16, 28, 36, 28),
+					s.Gap(20),
+				).Children(func() {
+					// Device header row: title + status badge on left, action + sliding tab switcher on right.
+					ui.Row().Style(
+						s.Width(s.Fill),
+						s.Wrap(true),
+						s.Align(s.Center),
+						s.Justify(s.SpaceBetween),
+						s.Gap(12),
+					).Children(func() {
+						// Left: device name + compact status pill.
+						ui.Row().Style(s.Align(s.Center), s.Gap(10), s.Shrink(1)).Children(func() {
+							ui.Dynamic(func() {
+								a.Store.SettingsVer.Get()
+								a.LocaleVer.Get()
+								cur, ok := a.device(deviceID)
+								if !ok {
+									return
+								}
+								name := cur.name()
+								ui.Text(name).Style(
+									theme.DisplayStyleFor(name, 24),
+									s.TextColor(theme.Ink.Text),
+									s.SingleLine(true),
+									s.Ellipsis("…"),
+								)
+							})
+							ui.Dynamic(func() {
+								a.Store.SettingsVer.Get()
+								a.LocaleVer.Get()
+								cur, ok := a.device(deviceID)
+								if !ok {
+									return
+								}
+								v := a.phaseView(c, cur)
+								// When Live tab shows the dead-state canvas, avoid duplicating
+								// the exact same phase word in the page header pill (U-08).
+								if tabSig.Get() == TabLive && v.Dead {
+									return
+								}
+								uikit.StatusBadge(v.Word, v.Tone, v.Icon)
+							})
+						})
+
+						// Right: contextual "+ Add Image" button (Covers tab only, smooth reveal) + smooth Segmented tab switcher.
+						ui.Row().Style(s.Align(s.Center), s.Gap(10), s.NoShrink(true)).Children(func() {
+							if hasCovers {
+								ui.Show(func() bool { return tabSig.Get() == TabCovers }, func() {
+									ui.Box().Style(
+										uikit.ActionFadePhases,
+										ui.Animate(&uikit.ActionFadeTransition),
+									).Children(func() {
+										ui.Dynamic(func() {
+											a.LocaleVer.Get()
+											uikit.Button(locales.CoversAdd(), uikit.BtnPrimary, theme.IcPlus, func() {
+												if a.Act != nil && a.Dev != nil {
+													a.Act.ChooseImage(a.Dev.AddCover)
+												}
+											})
+										})
+									})
+								})
+							}
+
+							ui.DynamicOn(a.LocaleVer.Get, func(uint64) {
+								var labels []string
+								if hasCovers {
+									labels = []string{locales.TabLive(), locales.TabCovers(), locales.TabSettings()}
+								} else {
+									labels = []string{locales.TabLive(), locales.TabSettings()}
+								}
+								uikit.Segmented(segIdx, labels, locales.NavDevices(), func(idx int) {
+									if idx > lastIdx {
+										slideDir = 1
+									} else if idx < lastIdx {
+										slideDir = -1
+									}
+									lastIdx = idx
+									tabSig.Set(devIndexToTab(idx, hasCovers))
+								})
+							})
+						})
+					})
+
+					// Active tab content with directional sequential horizontal slide (U-03:
+					// AfterExits guarantees zero double-sharp ghosting across tabs).
+					ui.Dynamic(func() {
+						tab := tabSig.Get()
+						a.LocaleVer.Get()
+						cur, ok := a.device(deviceID)
+						if !ok {
+							return
+						}
+						dir := slideDir
+						ui.Box().Style(
+							s.Width(s.Fill),
+							uikit.TabSlidePhases(dir),
+							ui.Animate(&uikit.TabSlideTransition),
+						).Children(func() {
+							switch {
+							case tab == TabCovers && cur.m.Covers:
+								a.renderCoversTab(c, cur)
+							case tab == TabSettings:
+								a.renderDeviceSettings(c, cur)
+							case cur.m.Family == model.FamilyPowerBank:
+								a.renderPowerBankLive(c, cur)
+							default:
+								a.renderChargerLive(c, cur)
 							}
 						})
-					}
+					})
 				})
-			}
-			optionRow(c, k, "conn", locales.DevConnection(), func() {
-				a.statePill(c, k, s)
-				// One slot for whichever button the phase calls for, so the
-				// row keeps its height and the pill its place.
-				switch {
-				case !d.set.Enabled:
-				case s.phase == link.PhaseConnected:
-					if button(c, k, buttonPlain, locales.ConnDisconnect(), nil).Clicked() {
-						a.Dev.Disconnect(id)
-					}
-				case s.phase == link.PhaseDisconnected || s.phase == link.PhaseSleeping:
-					if button(c, k, buttonPlain, locales.ConnConnect(), icSync).Clicked() {
-						a.Dev.Connect(id)
-					}
-				}
 			})
 		})
-		card(c.Key("about"), k).Gap(10).Children(func() {
-			sectionHead(c, k, icChip, k.TileSettings, locales.DevAbout(), nil)
-			factList(c, k, []fact{
-				{nil, locales.FactProduct(), ModelName(d.m.ID), false},
-				{nil, locales.FactModel(), string(d.m.ID), true},
-				{nil, locales.FactSerial(), orNone(d.set.Name), true},
-				{nil, locales.FactBluetoothID(), shortID(id), true},
-			}).BorderWidth(1, 0, 0, 0).BorderColor(k.Line)
-		})
 	})
-	ui.Row(c.Key("remove-row")).Children(func() {
-		if button(c, k, buttonDestructive, locales.DevRemove(), icTrash).Clicked() {
-			a.dev.removing, a.dev.removeOpen = id, true
-		}
-	})
-}
-
-// nicknameField edits a device's nickname, saved on Return or when the
-// field loses the focus; empty goes back to the model's name.
-func (a *App) nicknameField(c *ui.Context, k *Tokens, d dev) {
-	f := &a.dev
-	id := d.ID()
-	if f.nameFor != id {
-		f.nameFor, f.name, f.nameFocus = id, d.set.Nickname, false
-	}
-	box, in := fieldBox(c, k, "nickname", &f.name, ModelShort(d.m.ID), false)
-	box.Grow(0).Shrink(0).Width(260)
-	focused := in.Focused()
-	commit := in.Submitted() || (f.nameFocus && !focused)
-	f.nameFocus = focused
-	name := strings.TrimSpace(f.name)
-	switch {
-	case commit && name != d.set.Nickname:
-		a.apply(func(n *settings.Settings) {
-			if sd, ok := n.Device(id); ok {
-				sd.Nickname = name
-			}
-		})
-	case !focused:
-		f.name = d.set.Nickname
-	}
-}
-
-// deviceDialogs is the dialog that removes a device.
-func (a *App) deviceDialogs(c *ui.Context, k *Tokens) {
-	f := &a.dev
-	if f.removing == "" {
-		return
-	}
-	d, ok := a.device(f.removing)
-	if !ok {
-		f.removing, f.removeOpen = "", false
-		return
-	}
-	dialog(c, k, "remove-device", &f.removeOpen, locales.ConfirmRemove(d.name()), locales.RemoveDeviceBody(), nil, func() {
-		if button(c, k, buttonPlain, locales.Cancel(), nil).Clicked() {
-			f.removeOpen = false
-		}
-		if button(c, k, buttonDanger, locales.Remove(), nil).Clicked() {
-			id := d.ID()
-			f.removeOpen = false
-			a.Go(Page{})
-			a.apply(func(n *settings.Settings) { removeDevice(n, id) })
-		}
-	})
-	if !f.removeOpen {
-		f.removing = ""
-	}
 }

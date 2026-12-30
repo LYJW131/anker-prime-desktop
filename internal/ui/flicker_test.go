@@ -6,25 +6,21 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
 	"github.com/LYJW131/anker-prime-desktop/internal/demo"
+	"github.com/LYJW131/anker-prime-desktop/internal/ui/uikit"
 	"github.com/LYJW131/anker-prime-desktop/locales"
 )
 
-// The flicker tests. A request that answers within a frame must not show
-// its waiting state, drop what the screen showed, or move anything: the
-// frame the user sees between the click and the answer has to be the one
-// before or the one after. noFlash asserts that for any click; a screen
-// with an async action comes with a test that calls it.
-
-// frameSnap is what one frame shows: its texts, the box of each, and a hash
-// of its pixels, which also catches a control that greys or dims.
 type frameSnap struct {
 	texts  []string
 	rects  map[string]ui.Rect
 	pixels [sha256.Size]byte
+	rgba   []byte
+	w, h   int
 }
 
 func snapFrame(tt *ui.Tester) frameSnap {
@@ -34,11 +30,45 @@ func snapFrame(tt *ui.Tester) frameSnap {
 			s.rects[x] = r
 		}
 	}
-	s.pixels = sha256.Sum256(tt.Image().Pix)
+	img := tt.Image()
+	s.pixels = sha256.Sum256(img.Pix)
+	s.rgba = append([]byte(nil), img.Pix...)
+	s.w, s.h = img.Rect.Dx(), img.Rect.Dy()
 	return s
 }
 
-// differs says how two frames differ, or returns "" when they match.
+func pixelDiffBox(a, b frameSnap) string {
+	if a.w != b.w || a.h != b.h || len(a.rgba) != len(b.rgba) {
+		return "size mismatch"
+	}
+	minX, minY, maxX, maxY := a.w, a.h, -1, -1
+	cnt := 0
+	for y := 0; y < a.h; y++ {
+		for x := 0; x < a.w; x++ {
+			off := (y*a.w + x) * 4
+			if a.rgba[off] != b.rgba[off] || a.rgba[off+1] != b.rgba[off+1] || a.rgba[off+2] != b.rgba[off+2] || a.rgba[off+3] != b.rgba[off+3] {
+				cnt++
+				if x < minX {
+					minX = x
+				}
+				if y < minY {
+					minY = y
+				}
+				if x > maxX {
+					maxX = x
+				}
+				if y > maxY {
+					maxY = y
+				}
+			}
+		}
+	}
+	if cnt == 0 {
+		return "none"
+	}
+	return fmt.Sprintf("%d px in [%d,%d..%d,%d] (w=%d,h=%d)", cnt, minX, minY, maxX, maxY, maxX-minX+1, maxY-minY+1)
+}
+
 func (a frameSnap) differs(b frameSnap) string {
 	if x, y := strings.Join(a.texts, "\x00"), strings.Join(b.texts, "\x00"); x != y {
 		gone, came := textDiff(a.texts, b.texts)
@@ -47,11 +77,11 @@ func (a frameSnap) differs(b frameSnap) string {
 	for text, r := range a.rects {
 		o := b.rects[text]
 		if abs32(r.X-o.X) > 0.5 || abs32(r.Y-o.Y) > 0.5 || abs32(r.W-o.W) > 0.5 || abs32(r.H-o.H) > 0.5 {
-			return fmt.Sprintf("the box of %q: %v vs %v", text, r, o)
+			return fmt.Sprintf("box of %q: %v vs %v", text, r, o)
 		}
 	}
 	if a.pixels != b.pixels {
-		return "pixels (something greyed, dimmed or moved without a text change)"
+		return "pixels: " + pixelDiffBox(a, b)
 	}
 	return ""
 }
@@ -84,15 +114,14 @@ func abs32(v float32) float32 {
 	return v
 }
 
-// noFlash clicks the element showing click and lets answer deliver the
-// answer the click waits for, at once. It fails the test when the frame
-// rendered by the click is neither the frame before the click nor the
-// frame after the answer. The pointer rests on the element first, so a
-// hover fill is in the frame before as well.
+// noFlash clicks click and runs answer immediately. The intermediate frame
+// rendered on click must match either the frame before click or after answer
+// (including bit-for-bit pixel equality so greying, dimming, or layout shift
+// is caught immediately).
 func noFlash(t *testing.T, tt *ui.Tester, click string, answer func()) (before, mid, after frameSnap) {
 	t.Helper()
 	if r, ok := tt.Find(click); ok {
-		tt.Move(r.X+r.W/2, r.Y+r.H/2)
+		tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	}
 	tt.Frame()
 	before = snapFrame(tt)
@@ -105,80 +134,85 @@ func noFlash(t *testing.T, tt *ui.Tester, click string, answer func()) (before, 
 	after = snapFrame(tt)
 	d1, d2 := mid.differs(before), mid.differs(after)
 	if d1 != "" && d2 != "" {
-		t.Errorf("clicking %q flashes: the frame before its answer is neither the one before the click (%s) nor the one after the answer (%s)", click, d1, d2)
+		t.Errorf("clicking %q flashes: mid frame differs from before (%s) and after (%s)", click, d1, d2)
 	}
 	return before, mid, after
 }
 
 func TestRescanDoesNotFlash(t *testing.T) {
+	ui.TakeTurn(t)
 	r := newRig(t, "dark", 1280, 800, false)
 	r.a.Go(Page{Kind: PageAddDevice})
 	r.flush()
-	r.tt.Advance(statusDelay)
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
 	if err := r.tt.Click(locales.AddStop()); err != nil {
 		t.Fatal(err)
 	}
 	r.tt.Frame()
 	r.want(t, locales.AddStopped(), demo.OtherChargerName)
-	// Scanning again keeps the rows until the new finds show.
+	// Scanning again keeps the rows until new finds settle.
 	_, mid, _ := noFlash(t, r.tt, locales.AddRescan(), r.flush)
 	if !strings.Contains(strings.Join(mid.texts, "\n"), demo.OtherChargerName) {
-		t.Errorf("a new scan dropped the rows before its finds: %q", mid.texts)
+		t.Errorf("rescan dropped prior rows before finds arrived: %q", mid.texts)
 	}
-	r.tt.Advance(statusDelay)
+	r.tt.Advance(uikit.StatusDelay + 16*time.Millisecond)
 	r.tt.Frame()
-	r.want(t, locales.AddScanning(), demo.UnknownName+" · -79 dBm")
+	r.want(t, locales.AddScanning(), demo.UnknownName)
 }
 
 func TestSelectingACoverDoesNotFlash(t *testing.T) {
-	// The fourth picture is on the charger already: a selection the
-	// charger answers at once.
+	ui.TakeTurn(t)
 	r := newRig(t, "dark", 1280, 800, false)
 	r.a.GoDevice(demo.ChargerID, TabCovers)
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
 	d, _ := r.a.device(demo.ChargerID)
 	name := r.a.Store.Covers[3].Name
 	noFlash(t, r.tt, name, r.flush)
 	if cur, ok := r.a.currentCover(d); !ok || cur.Name != name {
-		t.Fatalf("the charger shows %q, not %q", cur.Name, name)
+		t.Fatalf("charger shows %q, not %q", cur.Name, name)
 	}
-	// One beyond the charger's four pushes its pixels: progress shows once
-	// the push has run a moment, then the picture is current.
+	// Cover outside the charger's 4 cached slots pushes chunks after StatusDelay.
 	far := r.a.Store.Covers[5]
 	if err := r.tt.Click(far.Name); err != nil {
 		t.Fatal(err)
 	}
-	r.tt.Advance(statusDelay)
+	r.tt.Frame()
+	if r.tt.HasText(locales.CoverSending()) {
+		t.Error("cover push overlay flashed before StatusDelay")
+	}
+	r.tt.Advance(uikit.StatusDelay + 16*time.Millisecond)
 	r.tt.Frame()
 	r.want(t, locales.CoverSending())
 	r.flush()
 	r.tt.Frame()
 	if cur, _ := r.a.currentCover(d); cur.ID != far.ID {
-		t.Errorf("after the push the charger shows %q", cur.Name)
+		t.Errorf("after push charger shows %q", cur.Name)
 	}
 }
 
 func TestGeneratingTheAccountIDDoesNotFlash(t *testing.T) {
-	r := newRig(t, "dark", 1280, 1400, false)
+	ui.TakeTurn(t)
+	r := newRig(t, "dark", 1280, 1200, false)
 	r.a.GoSettings()
-	r.a.Store.HasUserID = false
+	r.a.Store.SetUserID("")
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
-	if err := r.tt.Click(locales.AcctWayGenerate()); err != nil {
-		t.Fatal(err)
-	}
-	r.tt.Frame()
-	noFlash(t, r.tt, locales.AcctGenerate(), r.flush)
+	noFlash(t, r.tt, locales.AcctGenerateShort(), r.flush)
 	r.want(t, locales.AcctGenerated(), locales.AcctSaved())
 }
 
 func TestReconnectDoesNotFlash(t *testing.T) {
+	ui.TakeTurn(t)
 	r := newRig(t, "dark", 1280, 800, false)
 	r.a.GoDevice(demo.ChargerID, TabSettings)
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
 	if err := r.tt.Click(locales.ConnDisconnect()); err != nil {
 		t.Fatal(err)
 	}
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
 	r.want(t, locales.StateDisconnected())
 	noFlash(t, r.tt, locales.ConnConnect(), r.flush)

@@ -7,6 +7,8 @@
 package demo
 
 import (
+	"crypto/rand"
+	enchex "encoding/hex"
 	"math"
 	"os"
 	"path/filepath"
@@ -36,14 +38,18 @@ const (
 	// app does not support, model byte 0x0B.
 	UnknownName = "AK0BQ5E2F49100753"
 	UnknownID   = "9E3B7C11-2D4F-4A6B-8C0E-5F1A2B3C4D0B"
+
+	// DemoUserID is a deterministic 40-char session ID for demo/test runs.
+	DemoUserID = "a7f3c910e482b6d5f1c3a8e94b2d7056c8e1f4a2"
 )
 
 // Backend is the demo. Everything it changes, it changes on the UI thread,
 // through the store's Post; its goroutines only sleep and post.
 type Backend struct {
-	s   *store.Store
-	now func() time.Time
-	t0  time.Time
+	s            *store.Store
+	now          func() time.Time
+	t0           time.Time
+	lastSettings settings.Settings
 
 	// devs are the demo's state of each added device.
 	devs map[string]*demoDev
@@ -73,8 +79,14 @@ type demoDev struct {
 
 // New returns the demo backend.
 func New() *Backend {
-	return &Backend{now: time.Now, devs: map[string]*demoDev{}, held: map[string]bool{}, gen: map[string]int{},
-		jpegs: map[int][]byte{}, nextID: 1001}
+	return &Backend{
+		now:    time.Now,
+		devs:   map[string]*demoDev{},
+		held:   map[string]bool{},
+		gen:    map[string]int{},
+		jpegs:  map[int][]byte{},
+		nextID: 1001,
+	}
 }
 
 // Start adds the demo's charger and power bank when no device is added,
@@ -84,23 +96,36 @@ func (b *Backend) Start(s *store.Store) {
 	b.s = s
 	b.now = s.Now
 	b.t0 = b.now()
-	s.HasUserID = true
+	s.SetUserID(DemoUserID)
+	covers := make([]cover.Item, 0, len(arts))
 	for _, art := range arts {
 		data := art.jpeg()
 		id := b.nextID
 		b.nextID++
 		b.jpegs[id] = data
-		s.Covers = append(s.Covers, cover.Item{ID: id, Hash: crc(data), Name: art.name, File: art.file(), Size: len(data),
-			AddedAt: b.t0.Add(-time.Duration(len(arts)-len(s.Covers)) * 26 * time.Hour)})
+		s.SetCoverImage(id, data)
+		covers = append(covers, cover.Item{
+			ID:      id,
+			Hash:    crc(data),
+			Name:    art.name,
+			File:    art.file(),
+			Size:    len(data),
+			AddedAt: b.t0.Add(-time.Duration(len(arts)-len(covers)) * 26 * time.Hour),
+		})
 	}
-	if len(s.Settings.Devices) == 0 {
-		s.Settings.Devices = []settings.Device{
+	s.SetCovers(covers)
+	nextSettings := s.Settings
+	if len(nextSettings.Devices) == 0 {
+		nextSettings.Devices = []settings.Device{
 			{ID: ChargerID, Model: string(model.A2687), Name: ChargerName, Enabled: true},
 			{ID: PowerBankID, Model: string(model.A110G), Name: PowerBankName, Enabled: true, IdleSleep: true},
 		}
 	}
+	// Populate devices with their warm connected state before publishing SettingsVer
+	// so newly mounted views never observe an initial PhaseOff frame.
+	s.Settings = nextSettings
 	now := b.now()
-	for _, d := range s.Settings.Devices {
+	for _, d := range nextSettings.Devices {
 		dd := b.add(d)
 		if dd == nil {
 			continue
@@ -112,6 +137,8 @@ func (b *Backend) Start(s *store.Store) {
 		}
 		b.follow(d, true)
 	}
+	b.lastSettings = nextSettings
+	s.SetSettings(nextSettings)
 	b.stop = make(chan struct{})
 	if !b.Instant {
 		go b.run()
@@ -143,7 +170,11 @@ func (b *Backend) add(d settings.Device) *demoDev {
 // Close stops the ticks.
 func (b *Backend) Close() {
 	if b.stop != nil {
-		close(b.stop)
+		select {
+		case <-b.stop:
+		default:
+			close(b.stop)
+		}
 	}
 }
 
@@ -168,14 +199,17 @@ func (b *Backend) tick() {
 	for id := range b.devs {
 		if b.flowing(id) {
 			b.at(id, now, true)
-			b.s.Device(id).Status.LastFrame = now
+			d := b.s.Device(id)
+			d.Status.LastFrame = now
+			d.Notify()
 		}
 	}
-	if b.s.Scanning {
+	if b.s.Scanning && len(b.s.Found) > 0 {
 		for i := range b.s.Found {
 			b.s.Found[i].RSSI += int(math.Round(math.Sin(float64(now.UnixNano())/7e8+float64(i)) * 2))
 			b.s.Found[i].RSSI = min(max(b.s.Found[i].RSSI, -95), -38)
 		}
+		b.s.NotifyScan()
 	}
 }
 
@@ -214,14 +248,17 @@ func (b *Backend) follow(d settings.Device, warm bool) {
 	if b.add(d) == nil {
 		return
 	}
-	st := &b.s.Device(d.ID).Status
+	dev := b.s.Device(d.ID)
+	st := &dev.Status
 	key := "link-" + d.ID
 	b.gen[key]++
 	switch {
 	case !d.Enabled:
 		*st = link.Status{Phase: link.PhaseOff, Name: d.Name}
+		dev.Notify()
 	case warm:
 		*st = link.Status{Phase: link.PhaseConnected, LastFrame: b.now(), Name: d.Name}
+		dev.Notify()
 	default:
 		b.connect(d.ID, d.Name)
 	}
@@ -230,18 +267,23 @@ func (b *Backend) follow(d settings.Device, warm bool) {
 // connect runs a connection's steps: connecting, the handshake, then the
 // first frame.
 func (b *Backend) connect(id, name string) {
-	st := &b.s.Device(id).Status
+	dev := b.s.Device(id)
+	st := &dev.Status
 	key := "link-" + id
 	b.gen[key]++
 	last := st.LastFrame
 	*st = link.Status{Phase: link.PhaseConnecting, Name: name, LastFrame: last}
+	dev.Notify()
 	b.later(900*time.Millisecond, key, func() {
-		b.s.Device(id).Status.Phase = link.PhaseHandshaking
+		d := b.s.Device(id)
+		d.Status.Phase = link.PhaseHandshaking
+		d.Notify()
 		b.later(700*time.Millisecond, key, func() {
-			s := &b.s.Device(id).Status
-			s.Phase, s.LastFrame, s.Err = link.PhaseConnected, b.now(), nil
+			d := b.s.Device(id)
+			d.Status.Phase, d.Status.LastFrame, d.Status.Err = link.PhaseConnected, b.now(), nil
 			b.seed(id)
 			b.at(id, b.now(), true)
+			d.Notify()
 		})
 	})
 }
@@ -258,18 +300,20 @@ func (b *Backend) Connect(id string) {
 // Disconnect drops a device until the next Connect.
 func (b *Backend) Disconnect(id string) {
 	b.gen["link-"+id]++
-	st := &b.s.Device(id).Status
-	st.Phase, st.Err = link.PhaseDisconnected, link.ErrManual
+	dev := b.s.Device(id)
+	dev.Status.Phase, dev.Status.Err = link.PhaseDisconnected, link.ErrManual
+	dev.Notify()
 }
 
 // Scan finds the demo's two devices, then a charger not added yet, then a
 // Prime device of a model the app does not know.
 func (b *Backend) Scan() {
 	b.gen["scan"]++
-	b.s.Scanning, b.s.Found = true, nil
+	b.s.SetScan(true, nil)
 	found := func(f link.Found) {
 		_, f.Added = b.s.Settings.Device(f.ID)
 		b.s.Found = append(b.s.Found, f)
+		b.s.NotifyScan()
 	}
 	b.later(150*time.Millisecond, "scan", func() {
 		found(link.Found{ID: ChargerID, Name: ChargerName, RSSI: -52, Model: string(model.A2687), ModelByte: 0x05})
@@ -287,13 +331,15 @@ func (b *Backend) Scan() {
 // StopScan ends the scan; what it found stays listed.
 func (b *Backend) StopScan() {
 	b.gen["scan"]++
-	b.s.Scanning = false
+	if b.s != nil {
+		b.s.SetScan(false, b.s.Found)
+	}
 }
 
 // SaveSettings follows the devices added, removed and switched.
 func (b *Backend) SaveSettings(next settings.Settings) {
-	prev := b.s.Settings
-	b.s.Settings = next
+	prev := b.lastSettings
+	b.lastSettings = next
 	for _, d := range next.Devices {
 		p, had := prev.Device(d.ID)
 		switch {
@@ -306,31 +352,38 @@ func (b *Backend) SaveSettings(next settings.Settings) {
 	for _, p := range prev.Devices {
 		if _, ok := next.Device(p.ID); !ok {
 			b.gen["link-"+p.ID]++
-			delete(b.s.Devices, p.ID)
+			b.gen["cover-"+p.ID]++
+			b.s.RemoveDevice(p.ID)
 			delete(b.devs, p.ID)
 		}
 	}
-	for i := range b.s.Found {
-		_, b.s.Found[i].Added = next.Device(b.s.Found[i].ID)
+	if len(b.s.Found) > 0 {
+		for i := range b.s.Found {
+			_, b.s.Found[i].Added = next.Device(b.s.Found[i].ID)
+		}
+		b.s.NotifyScan()
 	}
 }
 
 // SetUserID takes an ID of 40 characters.
 func (b *Backend) SetUserID(id string, done func(error)) {
+	id = strings.TrimSpace(id)
 	b.later(300*time.Millisecond, "account", func() {
 		if len(id) != 40 {
 			done(store.ErrUserIDFormat)
 			return
 		}
-		b.s.HasUserID = true
+		b.s.SetUserID(id)
 		done(nil)
 	})
 }
 
-// GenerateUserID always succeeds.
+// GenerateUserID generates a new 40-char hex ID and succeeds.
 func (b *Backend) GenerateUserID(done func(error)) {
 	b.later(300*time.Millisecond, "account", func() {
-		b.s.HasUserID = true
+		buf := make([]byte, 20)
+		_, _ = rand.Read(buf)
+		b.s.SetUserID(enchex.EncodeToString(buf))
 		done(nil)
 	})
 }
@@ -338,10 +391,20 @@ func (b *Backend) GenerateUserID(done func(error)) {
 // CoverData is a library picture's JPEG.
 func (b *Backend) CoverData(it cover.Item) []byte { return b.jpegs[it.ID] }
 
+// LoadCoverData populates the store's cached cover image immediately for demo.
+func (b *Backend) LoadCoverData(it cover.Item) {
+	if b.s == nil {
+		return
+	}
+	if data, ok := b.jpegs[it.ID]; ok {
+		b.s.SetCoverImage(it.ID, data)
+	}
+}
+
 // SelectCover shows a picture on a charger: at once when the charger
 // holds it, else after pushing its chunks.
 func (b *Backend) SelectCover(deviceID string, it cover.Item) {
-	if j := b.s.CoverJob; j != nil && j.Err == nil {
+	if j := b.s.CoverJob(deviceID); j != nil && j.Err == nil {
 		return
 	}
 	dd := b.devs[deviceID]
@@ -352,38 +415,52 @@ func (b *Backend) SelectCover(deviceID string, it cover.Item) {
 		b.s.Note(store.NoticeCoverFailed, it.Name, link.ErrNotConnected)
 		return
 	}
-	b.gen["cover"]++
+	key := "cover-" + deviceID
+	b.gen[key]++
 	held := slices.Contains(dd.onDevice, it.ID)
 	done := func() {
 		id := it.ID & 0xffff
-		if ch := b.s.Device(deviceID).Charger; ch != nil {
+		dev := b.s.Device(deviceID)
+		if ch := dev.Charger; ch != nil {
 			ch.ScreensaverID = &id
+			dev.Notify()
 		}
-		b.s.CoverJob = nil
+		b.s.SetCoverJob(deviceID, nil)
 		b.remember(dd, it.ID)
 		b.s.Note(store.NoticeCoverShown, it.Name, nil)
 	}
 	if held {
-		b.s.CoverJob = &link.CoverJob{ID: it.ID}
-		b.later(350*time.Millisecond, "cover", done)
+		b.s.SetCoverJob(deviceID, &store.CoverJob{DeviceID: deviceID, ID: it.ID})
+		b.later(350*time.Millisecond, key, done)
 		return
 	}
 	total := max(1, (it.Size+479)/480)
-	b.s.CoverJob = &link.CoverJob{ID: it.ID, Total: total}
+	b.s.SetCoverJob(deviceID, &store.CoverJob{DeviceID: deviceID, ID: it.ID, Total: total})
 	var step func()
 	step = func() {
-		j := b.s.CoverJob
+		j := b.s.CoverJob(deviceID)
 		if j == nil {
 			return
 		}
 		j.Done = min(j.Total, j.Done+3)
+		b.s.SetCoverJob(deviceID, j)
 		if j.Done == j.Total {
-			b.later(200*time.Millisecond, "cover", done)
+			b.later(200*time.Millisecond, key, done)
 			return
 		}
-		b.later(120*time.Millisecond, "cover", step)
+		b.later(120*time.Millisecond, key, step)
 	}
-	b.later(300*time.Millisecond, "cover", step)
+	b.later(300*time.Millisecond, key, step)
+}
+
+// CancelCover aborts an active demo cover push on deviceID.
+func (b *Backend) CancelCover(deviceID string) {
+	key := "cover-" + deviceID
+	b.gen[key]++
+	if j := b.s.CoverJob(deviceID); j != nil {
+		b.s.SetCoverJob(deviceID, nil)
+		b.s.Note(store.NoticeCoverCanceled, "", nil)
+	}
 }
 
 // remember notes that a charger holds id, forgetting the oldest beyond
@@ -419,8 +496,17 @@ func (b *Backend) AddCover(path string) {
 		id := b.nextID
 		b.nextID++
 		b.jpegs[id] = data
+		b.s.SetCoverImage(id, data)
 		name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
-		b.s.Covers = append(b.s.Covers, cover.Item{ID: id, Hash: crc(data), Name: name, File: coverFile(id), Size: len(data), AddedAt: b.now()})
+		next := append(slices.Clone(b.s.Covers), cover.Item{
+			ID:      id,
+			Hash:    crc(data),
+			Name:    name,
+			File:    coverFile(id),
+			Size:    len(data),
+			AddedAt: b.now(),
+		})
+		b.s.SetCovers(next)
 		b.s.Note(store.NoticeCoverAdded, name, nil)
 	}
 	if b.Instant {
@@ -436,21 +522,24 @@ func (b *Backend) AddCover(path string) {
 
 // RemoveCover drops a picture from the library.
 func (b *Backend) RemoveCover(id int) {
-	out := b.s.Covers[:0]
+	out := make([]cover.Item, 0, len(b.s.Covers))
 	for _, it := range b.s.Covers {
 		if it.ID != id {
 			out = append(out, it)
 		}
 	}
-	b.s.Covers = out
 	delete(b.jpegs, id)
+	b.s.DeleteCoverImage(id)
+	b.s.SetCovers(out)
 }
 
 // RenameCover renames a picture.
 func (b *Backend) RenameCover(id int, name string) {
-	for i := range b.s.Covers {
-		if b.s.Covers[i].ID == id {
-			b.s.Covers[i].Name = name
+	next := slices.Clone(b.s.Covers)
+	for i := range next {
+		if next[i].ID == id {
+			next[i].Name = name
 		}
 	}
+	b.s.SetCovers(next)
 }
