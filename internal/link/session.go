@@ -392,6 +392,9 @@ func (s *session) selectCover(ctx context.Context, id, hash uint32, jpeg []byte,
 		if err != nil {
 			return err
 		}
+		if st.Command == ff09.CmdTransferData {
+			sent++
+		}
 		if st.ExpectReply {
 			ack, err := ff09.ParseAck(reply)
 			if err != nil {
@@ -400,12 +403,14 @@ func (s *session) selectCover(ctx context.Context, id, hash uint32, jpeg []byte,
 			if !ack.OK() {
 				return &CoverRejectedError{Command: st.Command, Result: ack.Result}
 			}
-		}
-		if st.Command == ff09.CmdTransferData {
-			sent++
-			if progress != nil {
-				progress(sent, total)
+			if st.Command == ff09.CmdTransferData {
+				if idx, ok := ack.Index(); ok && int(idx) != sent {
+					return &CoverChunkMismatchError{Got: int(idx), Want: sent}
+				}
 			}
+		}
+		if st.Command == ff09.CmdTransferData && progress != nil {
+			progress(sent, total)
 		}
 	}
 	if err := s.arm(ctx); err != nil {

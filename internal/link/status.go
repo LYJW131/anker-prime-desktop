@@ -69,6 +69,7 @@ var (
 	ErrNotConnected     = errors.New("the device is not connected")
 	ErrCoverNoData      = errors.New("the charger lacks the picture and there are no bytes to push")
 	ErrCoverNotSwitched = errors.New("the pixels arrived but the screen did not switch")
+	ErrCoverChunkLost   = errors.New("the charger missed part of the picture during transfer")
 )
 
 // HandshakeError is a failed session setup.
@@ -86,6 +87,19 @@ type CoverRejectedError struct {
 func (e *CoverRejectedError) Error() string {
 	return fmt.Sprintf("the charger refused 0x%04X with result 0x%02X", e.Command, e.Result)
 }
+
+// CoverChunkMismatchError reports a 0x0221 ACK whose next expected chunk index
+// disagrees with the chunks sent so far (for example, a dropped BLE packet).
+type CoverChunkMismatchError struct {
+	Got  int
+	Want int
+}
+
+func (e *CoverChunkMismatchError) Error() string {
+	return fmt.Sprintf("cover chunk mismatch: charger expects chunk %d, sent %d", e.Got, e.Want)
+}
+
+func (e *CoverChunkMismatchError) Unwrap() error { return ErrCoverChunkLost }
 
 // CommandRejectedError is a control command the device refused.
 type CommandRejectedError struct {

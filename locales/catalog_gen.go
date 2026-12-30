@@ -2696,6 +2696,24 @@ func (msgs Messages) ErrCoverNotSwitched() string {
 	return Catalog.Format(msgs.locale, "errCoverNotSwitched", nil)
 }
 
+// ErrCoverChunkLost says "Part of the picture was lost during transfer"
+// in the language the app shows.
+//
+// An error shown when the charger's chunk ACK index disagrees with the
+// chunks sent.
+func ErrCoverChunkLost() string {
+	return Catalog.Say("errCoverChunkLost", nil)
+}
+
+// ErrCoverChunkLost says "Part of the picture was lost during transfer"
+// in the language of msgs.
+//
+// An error shown when the charger's chunk ACK index disagrees with the
+// chunks sent.
+func (msgs Messages) ErrCoverChunkLost() string {
+	return Catalog.Format(msgs.locale, "errCoverChunkLost", nil)
+}
+
 // ErrHandshake says "Authentication failed: {reason}"
 // in the language the app shows.
 //

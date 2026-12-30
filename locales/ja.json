@@ -166,6 +166,7 @@
   "errNotConnected": "デバイスが接続されていません",
   "errCoverNoData": "充電器にこの画像がなく、送信するデータもありません",
   "errCoverNotSwitched": "画像は届きましたが、画面が切り替わりませんでした",
+  "errCoverChunkLost": "送信中に画像データの一部が失われました",
   "errHandshake": "認証に失敗しました：{reason}",
   "errCoverRejected": "充電器がコマンド {command} を拒否しました（結果 {result}）",
   "errDisconnected": "接続が切れました",

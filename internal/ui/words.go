@@ -40,6 +40,8 @@ func ErrText(err error) string {
 		return locales.ErrCoverNoData()
 	case errors.Is(err, link.ErrCoverNotSwitched):
 		return locales.ErrCoverNotSwitched()
+	case errors.Is(err, link.ErrCoverChunkLost):
+		return locales.ErrCoverChunkLost()
 	case errors.Is(err, ble.ErrDisconnected):
 		return locales.ErrDisconnected()
 	case errors.Is(err, ble.ErrNotPoweredOn):

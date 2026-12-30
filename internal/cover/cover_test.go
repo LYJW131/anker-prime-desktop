@@ -2,10 +2,12 @@ package cover
 
 import (
 	"bytes"
+	"encoding/binary"
 	"image"
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"math/rand"
 	"os"
 	"path/filepath"
 	"testing"
@@ -168,5 +170,157 @@ func TestReopenKeepsLocalAllocationWithLargeImportedID(t *testing.T) {
 	it, err := lib.Add(writePNG(t, t.TempDir(), "n.png", 10, 10), "n")
 	if err != nil || it.ID != 1001 {
 		t.Fatalf("%+v %v", it, err)
+	}
+}
+
+func TestEncodeCoverMaxBytesAndJFIF(t *testing.T) {
+	// High-entropy noise easily exceeds 40 KB at quality 85 without a size cap.
+	rng := rand.New(rand.NewSource(42))
+	noise := image.NewRGBA(image.Rect(0, 0, 640, 480))
+	for y := 0; y < 480; y++ {
+		for x := 0; x < 640; x++ {
+			noise.SetRGBA(x, y, color.RGBA{
+				uint8(rng.Intn(256)),
+				uint8(rng.Intn(256)),
+				uint8(rng.Intn(256)),
+				255,
+			})
+		}
+	}
+
+	data, err := EncodeCover(noise)
+	if err != nil {
+		t.Fatalf("EncodeCover(noise): %v", err)
+	}
+	if len(data) > MaxBytes {
+		t.Fatalf("encoded noise size = %d bytes, want <= %d", len(data), MaxBytes)
+	}
+	wantPrefix := []byte{0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 'J', 'F', 'I', 'F', 0x00}
+	if !bytes.HasPrefix(data, wantPrefix) {
+		t.Fatalf("missing JFIF APP0 header: got %x", data[:min(len(data), 16)])
+	}
+	if len(data) < 2 || data[len(data)-2] != 0xFF || data[len(data)-1] != 0xD9 {
+		t.Fatalf("missing EOI trailer: got %x", data[max(0, len(data)-4):])
+	}
+	// Confirm baseline SOF0 (0xFFC0) and exact 240x240 decode.
+	if !bytes.Contains(data, []byte{0xFF, 0xC0}) {
+		t.Fatal("missing baseline SOF0 marker")
+	}
+	cfg, err := jpeg.DecodeConfig(bytes.NewReader(data))
+	if err != nil || cfg.Width != Side || cfg.Height != Side {
+		t.Fatalf("DecodeConfig = (%+v, %v), want %dx%d", cfg, err, Side, Side)
+	}
+	if _, err := jpeg.Decode(bytes.NewReader(data)); err != nil {
+		t.Fatalf("jpeg.Decode failed on JFIF-wrapped cover: %v", err)
+	}
+}
+
+func TestEncodeCoverTransparentPNGOnBlack(t *testing.T) {
+	img := image.NewNRGBA(image.Rect(0, 0, 240, 240))
+	// Fully transparent except a red center square.
+	for y := 100; y < 140; y++ {
+		for x := 100; x < 140; x++ {
+			img.SetNRGBA(x, y, color.NRGBA{255, 0, 0, 255})
+		}
+	}
+	data, err := EncodeCover(img)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dec, err := jpeg.Decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, g, b, _ := dec.At(4, 4).RGBA()
+	if r>>8 > 10 || g>>8 > 10 || b>>8 > 10 {
+		t.Fatalf("transparent corner = (%d,%d,%d), want black", r>>8, g>>8, b>>8)
+	}
+}
+
+func makeEXIFAPP1(bo binary.ByteOrder, orient uint16) []byte {
+	var tiff bytes.Buffer
+	if bo == binary.LittleEndian {
+		tiff.WriteString("II")
+	} else {
+		tiff.WriteString("MM")
+	}
+	_ = binary.Write(&tiff, bo, uint16(0x002A))
+	_ = binary.Write(&tiff, bo, uint32(8))      // IFD0 offset
+	_ = binary.Write(&tiff, bo, uint16(1))      // 1 entry
+	_ = binary.Write(&tiff, bo, uint16(0x0112)) // Orientation tag
+	_ = binary.Write(&tiff, bo, uint16(3))      // SHORT
+	_ = binary.Write(&tiff, bo, uint32(1))      // count = 1
+	_ = binary.Write(&tiff, bo, orient)
+	_ = binary.Write(&tiff, bo, uint16(0)) // padding
+	_ = binary.Write(&tiff, bo, uint32(0)) // next IFD = 0
+
+	payload := append([]byte("Exif\x00\x00"), tiff.Bytes()...)
+	seg := make([]byte, 4+len(payload))
+	seg[0], seg[1] = 0xFF, 0xE1
+	binary.BigEndian.PutUint16(seg[2:4], uint16(len(payload)+2))
+	copy(seg[4:], payload)
+	return seg
+}
+
+func TestDecodeFileEXIFOrientation(t *testing.T) {
+	// Raw stored pixels (width=40, height=20): top half red, bottom half blue.
+	raw := image.NewRGBA(image.Rect(0, 0, 40, 20))
+	for y := 0; y < 20; y++ {
+		c := color.RGBA{240, 20, 20, 255}
+		if y >= 10 {
+			c = color.RGBA{20, 20, 240, 255}
+		}
+		for x := 0; x < 40; x++ {
+			raw.SetRGBA(x, y, c)
+		}
+	}
+	var base bytes.Buffer
+	if err := jpeg.Encode(&base, raw, &jpeg.Options{Quality: 95}); err != nil {
+		t.Fatal(err)
+	}
+	rawJPEG := base.Bytes()
+
+	// Preceding non-EXIF APP1 (XMP) ensures scanner skips unrelated APP1 segments.
+	xmpBody := []byte("http://ns.adobe.com/xap/1.0/\x00<x/>")
+	xmpSeg := make([]byte, 4+len(xmpBody))
+	xmpSeg[0], xmpSeg[1] = 0xFF, 0xE1
+	binary.BigEndian.PutUint16(xmpSeg[2:4], uint16(len(xmpBody)+2))
+	copy(xmpSeg[4:], xmpBody)
+
+	cases := []struct {
+		name         string
+		bo           binary.ByteOrder
+		orient       uint16
+		wantW, wantH int
+		redX, redY   int // point that must be red after applying EXIF orientation
+	}{
+		{"rot90_CW_LE", binary.LittleEndian, 6, 20, 40, 15, 20},  // red moves to right half
+		{"rot180_BE", binary.BigEndian, 3, 40, 20, 20, 15},       // red moves to bottom half
+		{"rot270_CW_LE", binary.LittleEndian, 8, 20, 40, 4, 20},  // red moves to left half
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var withEXIF bytes.Buffer
+			withEXIF.Write(rawJPEG[:2])
+			withEXIF.Write(xmpSeg)
+			withEXIF.Write(makeEXIFAPP1(tc.bo, tc.orient))
+			withEXIF.Write(rawJPEG[2:])
+
+			p := filepath.Join(t.TempDir(), tc.name+".jpg")
+			if err := os.WriteFile(p, withEXIF.Bytes(), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			got, err := DecodeFile(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Bounds().Dx() != tc.wantW || got.Bounds().Dy() != tc.wantH {
+				t.Fatalf("size = %dx%d, want %dx%d", got.Bounds().Dx(), got.Bounds().Dy(), tc.wantW, tc.wantH)
+			}
+			r, _, b, _ := got.At(tc.redX, tc.redY).RGBA()
+			if r>>8 < 180 || b>>8 > 80 {
+				t.Fatalf("pixel(%d,%d) = (r=%d, b=%d), want red", tc.redX, tc.redY, r>>8, b>>8)
+			}
+		})
 	}
 }

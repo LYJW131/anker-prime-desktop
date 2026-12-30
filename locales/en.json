@@ -732,6 +732,10 @@
   "@errCoverNotSwitched": {
     "description": "An error, as a status line or a toast's reason."
   },
+  "errCoverChunkLost": "Part of the picture was lost during transfer",
+  "@errCoverChunkLost": {
+    "description": "An error shown when the charger's chunk ACK index disagrees with the chunks sent."
+  },
   "errHandshake": "Authentication failed: {reason}",
   "@errHandshake": {
     "description": "An error, as a status line or a toast's reason.",

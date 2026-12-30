@@ -60,6 +60,7 @@ func TestErrorsAndNoticesAreWorded(t *testing.T) {
 		ErrText(link.ErrStalled):                                                            locales.ErrStalled(),
 		ErrText(&link.HandshakeError{Err: link.ErrNoResponse}):                              locales.ErrHandshake(locales.ErrNoResponse()),
 		ErrText(&link.CoverRejectedError{Command: 0x21F, Result: 1}):                        locales.ErrCoverRejected("0x021F", "0x01"),
+		ErrText(&link.CoverChunkMismatchError{Got: 8, Want: 10}):                            locales.ErrCoverChunkLost(),
 		ErrText(errors.New("odd")):                                                          "odd",
 		NoticeText(&store.Notice{Kind: store.NoticeCoverFailed, Err: link.ErrNotConnected}): locales.ReasonJoin(locales.NoticeCoverFailed(), locales.ErrNotConnected()),
 		NoticeText(&store.Notice{Kind: store.NoticeCoverShown, Subject: "A"}):               locales.NoticeCoverShown("A"),

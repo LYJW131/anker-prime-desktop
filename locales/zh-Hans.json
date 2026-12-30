@@ -166,6 +166,7 @@
   "errNotConnected": "设备未连接",
   "errCoverNoData": "充电头上没有这张图，也没有可传的数据",
   "errCoverNotSwitched": "图片已传完，但屏幕没有切换",
+  "errCoverChunkLost": "传输过程中丢失了部分图片数据",
   "errHandshake": "认证失败：{reason}",
   "errCoverRejected": "充电头拒绝了命令 {command}（结果 {result}）",
   "errDisconnected": "连接断开了",
