@@ -331,6 +331,15 @@ func TestPanelFitsCardsAndSupportsDirectWake(t *testing.T) {
 		if h < 200 || h > 760 {
 			t.Errorf("panel fits %v tall", h)
 		}
+		// Dropping a card from Settings.Panel.Cards removes it from the panel.
+		r.a.apply(func(n *settings.Settings) {
+			n.Panel.Cards = []string{ref(demo.ChargerID, "cover")}
+		})
+		r.flush()
+		r.tt.Frame()
+		if r.tt.HasText(locales.OverviewPorts()) {
+			t.Error("a card dropped from Panel.Cards still shows")
+		}
 	}
 
 	// Sleeping power bank offers direct Wake right inside the panel.

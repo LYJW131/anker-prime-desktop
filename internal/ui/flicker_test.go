@@ -19,6 +19,8 @@ type frameSnap struct {
 	texts  []string
 	rects  map[string]ui.Rect
 	pixels [sha256.Size]byte
+	rgba   []byte
+	w, h   int
 }
 
 func snapFrame(tt *ui.Tester) frameSnap {
@@ -28,8 +30,43 @@ func snapFrame(tt *ui.Tester) frameSnap {
 			s.rects[x] = r
 		}
 	}
-	s.pixels = sha256.Sum256(tt.Image().Pix)
+	img := tt.Image()
+	s.pixels = sha256.Sum256(img.Pix)
+	s.rgba = append([]byte(nil), img.Pix...)
+	s.w, s.h = img.Rect.Dx(), img.Rect.Dy()
 	return s
+}
+
+func pixelDiffBox(a, b frameSnap) string {
+	if a.w != b.w || a.h != b.h || len(a.rgba) != len(b.rgba) {
+		return "size mismatch"
+	}
+	minX, minY, maxX, maxY := a.w, a.h, -1, -1
+	cnt := 0
+	for y := 0; y < a.h; y++ {
+		for x := 0; x < a.w; x++ {
+			off := (y*a.w + x) * 4
+			if a.rgba[off] != b.rgba[off] || a.rgba[off+1] != b.rgba[off+1] || a.rgba[off+2] != b.rgba[off+2] || a.rgba[off+3] != b.rgba[off+3] {
+				cnt++
+				if x < minX {
+					minX = x
+				}
+				if y < minY {
+					minY = y
+				}
+				if x > maxX {
+					maxX = x
+				}
+				if y > maxY {
+					maxY = y
+				}
+			}
+		}
+	}
+	if cnt == 0 {
+		return "none"
+	}
+	return fmt.Sprintf("%d px in [%d,%d..%d,%d] (w=%d,h=%d)", cnt, minX, minY, maxX, maxY, maxX-minX+1, maxY-minY+1)
 }
 
 func (a frameSnap) differs(b frameSnap) string {
@@ -44,7 +81,7 @@ func (a frameSnap) differs(b frameSnap) string {
 		}
 	}
 	if a.pixels != b.pixels {
-		return "pixels (control greyed, dimmed or moved without text change)"
+		return "pixels: " + pixelDiffBox(a, b)
 	}
 	return ""
 }
@@ -79,7 +116,8 @@ func abs32(v float32) float32 {
 
 // noFlash clicks click and runs answer immediately. The intermediate frame
 // rendered on click must match either the frame before click or after answer
-// (ignoring expected hover/focus transitions if text & layout stay identical).
+// (including bit-for-bit pixel equality so greying, dimming, or layout shift
+// is caught immediately).
 func noFlash(t *testing.T, tt *ui.Tester, click string, answer func()) (before, mid, after frameSnap) {
 	t.Helper()
 	if r, ok := tt.Find(click); ok {
@@ -94,21 +132,7 @@ func noFlash(t *testing.T, tt *ui.Tester, click string, answer func()) (before, 
 	answer()
 	tt.Frame()
 	after = snapFrame(tt)
-	// Check text & layout stability (allow focus ring / button press paint diffs only when texts and rects match).
-	sameTextRects := func(x, y frameSnap) string {
-		if strings.Join(x.texts, "\x00") != strings.Join(y.texts, "\x00") {
-			gone, came := textDiff(x.texts, y.texts)
-			return fmt.Sprintf("texts: %q gone, %q new", gone, came)
-		}
-		for text, r := range x.rects {
-			o := y.rects[text]
-			if abs32(r.X-o.X) > 0.5 || abs32(r.Y-o.Y) > 0.5 || abs32(r.W-o.W) > 0.5 || abs32(r.H-o.H) > 0.5 {
-				return fmt.Sprintf("box of %q: %v vs %v", text, r, o)
-			}
-		}
-		return ""
-	}
-	d1, d2 := sameTextRects(mid, before), sameTextRects(mid, after)
+	d1, d2 := mid.differs(before), mid.differs(after)
 	if d1 != "" && d2 != "" {
 		t.Errorf("clicking %q flashes: mid frame differs from before (%s) and after (%s)", click, d1, d2)
 	}
@@ -120,7 +144,7 @@ func TestRescanDoesNotFlash(t *testing.T) {
 	r := newRig(t, "dark", 1280, 800, false)
 	r.a.Go(Page{Kind: PageAddDevice})
 	r.flush()
-	r.tt.Advance(uikit.StatusDelay + 16*time.Millisecond)
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
 	if err := r.tt.Click(locales.AddStop()); err != nil {
 		t.Fatal(err)
@@ -141,6 +165,7 @@ func TestSelectingACoverDoesNotFlash(t *testing.T) {
 	ui.TakeTurn(t)
 	r := newRig(t, "dark", 1280, 800, false)
 	r.a.GoDevice(demo.ChargerID, TabCovers)
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
 	d, _ := r.a.device(demo.ChargerID)
 	name := r.a.Store.Covers[3].Name
@@ -172,6 +197,7 @@ func TestGeneratingTheAccountIDDoesNotFlash(t *testing.T) {
 	r := newRig(t, "dark", 1280, 1200, false)
 	r.a.GoSettings()
 	r.a.Store.SetUserID("")
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
 	noFlash(t, r.tt, locales.AcctGenerateShort(), r.flush)
 	r.want(t, locales.AcctGenerated(), locales.AcctSaved())
@@ -181,10 +207,12 @@ func TestReconnectDoesNotFlash(t *testing.T) {
 	ui.TakeTurn(t)
 	r := newRig(t, "dark", 1280, 800, false)
 	r.a.GoDevice(demo.ChargerID, TabSettings)
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
 	if err := r.tt.Click(locales.ConnDisconnect()); err != nil {
 		t.Fatal(err)
 	}
+	r.tt.Advance(400 * time.Millisecond)
 	r.tt.Frame()
 	r.want(t, locales.StateDisconnected())
 	noFlash(t, r.tt, locales.ConnConnect(), r.flush)

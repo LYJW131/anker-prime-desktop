@@ -162,8 +162,8 @@ func (a *App) mountWindowShell(c *ui.Context) {
 					s.Left(0),
 					s.ZIndex(20),
 					s.Background(theme.Ink.Scrim),
-					uikit.PageFadePhases,
-					ui.Animate(&uikit.PageFadeTransition),
+					uikit.ScrimPhases,
+					ui.Animate(&uikit.ScrimTransition),
 				)
 
 			ui.Box().Style(

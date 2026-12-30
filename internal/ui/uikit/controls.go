@@ -143,25 +143,34 @@ func StatusBadge(text string, tone Tone, icon *ui.SVG) ui.Element {
 // StatusDot renders a crisp 6px circular semantic indicator dot.
 func StatusDot(tone Tone, pulse bool) ui.Element {
 	fg, _ := toneColors(tone)
-	el := ui.Box().Style(
-		s.Size(6, 6),
-		s.Radius(theme.RadiusFull),
-		s.Background(fg),
-		s.NoShrink(true),
-	)
-	if pulse {
-		el.Draw(func(p *ui.Painter, r ui.Rect) {
-			if p.ReduceMotion() {
-				return
-			}
-			sec := float64(p.Now().UnixNano()) / 1e9
-			alpha := 0.55 + 0.45*math.Sin(sec*math.Pi*1.6)
-			col := p.Theme().Resolve(fg).Alpha(float32(alpha))
-			p.Fill(r, col, r.W/2)
-			p.AnimationFrame()
-		})
+	if !pulse {
+		return ui.Box().Style(
+			s.Size(6, 6),
+			s.Radius(theme.RadiusFull),
+			s.Background(fg),
+			s.NoShrink(true),
+		)
 	}
-	return el
+	var startNS int64
+	return ui.Box().Style(
+		s.Size(6, 6),
+		s.NoShrink(true),
+	).Draw(func(p *ui.Painter, r ui.Rect) {
+		col := p.Theme().Resolve(fg)
+		if p.ReduceMotion() {
+			p.Fill(r, col, r.W/2)
+			return
+		}
+		now := p.Now().UnixNano()
+		if startNS == 0 {
+			startNS = now
+		}
+		sec := float64(now-startNS) / 1e9
+		// Cosine wave starts at full opacity with zero slope (smooth gentle breath).
+		alpha := 0.55 + 0.45*0.5*(1+math.Cos(sec*math.Pi*1.4))
+		p.Fill(r, col.Alpha(float32(alpha)), r.W/2)
+		p.AnimationFrame()
+	})
 }
 
 // Segmented builds a concentric segmented control with a smoothly gliding

@@ -73,10 +73,18 @@ func (a *App) renderDevicePage(c *ui.Context, deviceID string) {
 		hasCovers := d0.m.Covers
 		tabSig := a.tabSignal(deviceID)
 		segIdx := ui.NewSignal(devTabToIndex(tabSig.Peek(), hasCovers))
+		lastIdx := segIdx.Peek()
+		slideDir := float32(1)
 
 		ui.Watch(func() int {
 			return devTabToIndex(tabSig.Get(), hasCovers)
 		}, func(want, _ int) {
+			if want > lastIdx {
+				slideDir = 1
+			} else if want < lastIdx {
+				slideDir = -1
+			}
+			lastIdx = want
 			if segIdx.Peek() != want {
 				segIdx.Set(want)
 			}
@@ -132,16 +140,21 @@ func (a *App) renderDevicePage(c *ui.Context, deviceID string) {
 							})
 						})
 
-						// Right: contextual "+ Add Image" button (Covers tab only) + smooth Segmented tab switcher.
+						// Right: contextual "+ Add Image" button (Covers tab only, smooth reveal) + smooth Segmented tab switcher.
 						ui.Row().Style(s.Align(s.Center), s.Gap(10), s.NoShrink(true)).Children(func() {
 							if hasCovers {
 								ui.Show(func() bool { return tabSig.Get() == TabCovers }, func() {
-									ui.Dynamic(func() {
-										a.LocaleVer.Get()
-										uikit.Button(locales.CoversAdd(), uikit.BtnPrimary, theme.IcPlus, func() {
-											if a.Act != nil && a.Dev != nil {
-												a.Act.ChooseImage(a.Dev.AddCover)
-											}
+									ui.Box().Style(
+										uikit.ActionFadePhases,
+										ui.Animate(&uikit.ActionFadeTransition),
+									).Children(func() {
+										ui.Dynamic(func() {
+											a.LocaleVer.Get()
+											uikit.Button(locales.CoversAdd(), uikit.BtnPrimary, theme.IcPlus, func() {
+												if a.Act != nil && a.Dev != nil {
+													a.Act.ChooseImage(a.Dev.AddCover)
+												}
+											})
 										})
 									})
 								})
@@ -155,13 +168,20 @@ func (a *App) renderDevicePage(c *ui.Context, deviceID string) {
 									labels = []string{locales.TabLive(), locales.TabSettings()}
 								}
 								uikit.Segmented(segIdx, labels, locales.NavDevices(), func(idx int) {
+									if idx > lastIdx {
+										slideDir = 1
+									} else if idx < lastIdx {
+										slideDir = -1
+									}
+									lastIdx = idx
 									tabSig.Set(devIndexToTab(idx, hasCovers))
 								})
 							})
 						})
 					})
 
-					// Active tab content with subtle fade transition.
+					// Active tab content with directional sequential horizontal slide (U-03:
+					// AfterExits guarantees zero double-sharp ghosting across tabs).
 					ui.Dynamic(func() {
 						tab := tabSig.Get()
 						a.LocaleVer.Get()
@@ -169,10 +189,11 @@ func (a *App) renderDevicePage(c *ui.Context, deviceID string) {
 						if !ok {
 							return
 						}
+						dir := slideDir
 						ui.Box().Style(
 							s.Width(s.Fill),
-							uikit.PageFadePhases,
-							ui.Animate(&uikit.PageFadeTransition),
+							uikit.TabSlidePhases(dir),
+							ui.Animate(&uikit.TabSlideTransition),
 						).Children(func() {
 							switch {
 							case tab == TabCovers && cur.m.Covers:

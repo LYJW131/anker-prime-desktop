@@ -27,8 +27,8 @@ const (
 	RadiusPanelIn float32 = 10 // RadiusPanel - PadPanel = 10 (concentric for cards & footer)
 	RadiusFull    float32 = 999
 
-	SidebarWidth float32 = 236
-	SidebarFits  float32 = 912 // SidebarWidth + 676
+	SidebarWidth float32 = 250
+	SidebarFits  float32 = 912 // SidebarWidth + 662
 	CompactWidth float32 = 680
 	ContentMaxW  float32 = 1080
 	SettingsMaxW float32 = 740

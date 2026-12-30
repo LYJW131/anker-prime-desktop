@@ -31,7 +31,10 @@ func TestExplanatoryTextSingleLine(t *testing.T) {
 			mtt := ui.NewTester(func() {
 				refEl = ui.Text(sample).Style(s.FontSize(12), s.LineHeight(1.35))
 			}, 400, 80)
-			defer mtt.Close()
+			defer func() {
+				mtt.SetLocale("en")
+				mtt.Close()
+			}()
 			mtt.SetLocale(loc)
 			mtt.Frame()
 			singleH := refEl.LayoutBounds().H
@@ -122,6 +125,7 @@ func TestButtonRoomsSymmetricAcrossLocales(t *testing.T) {
 				idx.Set(1)
 				tt.Frame()
 				w1 := btn.LayoutBounds().W
+				tt.SetLocale("en")
 				tt.Close()
 				if abs32(w0-w1) > 0.5 {
 					t.Errorf("[%s] %s button shifted width %.2f -> %.2f across states %q", loc, pair.name, w0, w1, pair.labels)
