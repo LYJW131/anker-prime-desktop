@@ -207,11 +207,19 @@ func Sparkline(opts SparklineOpts) ui.Element {
 			if opts.Signed && lastVal < -0.2 {
 				activeCol = negCol
 			}
-			p.FillPathGradient(&area, ui.LinearGradient{
-				From:  activeCol.Alpha(0.22),
-				To:    activeCol.Alpha(0.0),
-				Angle: 180,
-			})
+			// Uniform low-opacity tint avoids 8-bit vertical gradient Mach banding
+			// on both dark and light surfaces (U-01) while keeping curve area legible.
+			fillAlpha := float32(0.075)
+			if !t.Dark {
+				fillAlpha = 0.09
+			}
+			p.FillPath(&area, activeCol.Alpha(fillAlpha))
+
+			// Subtle mid-height reference hairline for visual scale calibration.
+			midY := r.Y + (zeroY-r.Y)*0.5
+			if zeroY-r.Y > 24 {
+				p.Line(r.X, midY, r.X+r.W, midY, 1, dividerCol.Alpha(0.55))
+			}
 
 			// Crisp main stroke.
 			p.StrokePolyline(pts, 1.75, activeCol)
