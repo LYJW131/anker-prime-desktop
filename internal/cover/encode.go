@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 
 	// Decoders registered for image.Decode.
 	_ "image/gif"
@@ -83,7 +84,7 @@ func DecodeFile(path string) (image.Image, error) {
 	if err == nil {
 		return img, nil
 	}
-	if !errors.Is(err, image.ErrFormat) {
+	if !errors.Is(err, image.ErrFormat) || runtime.GOOS != "darwin" {
 		return nil, err
 	}
 	return decodeViaSips(path)

@@ -1,16 +1,15 @@
 name: Release
 
-# Push a tag v<version> matching mygo.json's version: the platforms build
-# one after another into a draft release, with the signed update manifests
-# installed apps read, and the release is published once all have uploaded.
-# The notes of the update window come from CHANGELOG.md. The macOS app is
-# signed with the self-signed certificate in MACOS_SIGNING_IDENTITY (key and
-# certificate, PEM): one identity across versions keeps the Bluetooth
-# grant of installed apps.
+# Push a tag v<version> matching mygo.json's version, or trigger manually via
+# workflow_dispatch: all six platform targets build in parallel, macOS builds
+# are signed with Developer ID Application + Hardened Runtime and notarized
+# with Apple notarytool, and a single publish job computes SHA256SUMS, uploads
+# update-*.json last, and publishes the release.
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -18,94 +17,336 @@ permissions:
 jobs:
   draft:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
-      - name: The tag matches mygo.json
+      - name: Resolve and validate release tag
+        id: tag
         run: |
-          want="v$(jq -r .version mygo.json)"
-          if [ "$want" != "$GITHUB_REF_NAME" ]; then
-            echo "tag $GITHUB_REF_NAME, but mygo.json says $want" >&2
-            exit 1
+          set -euo pipefail
+          tag="v$(jq -r .version mygo.json)"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            if [ "$GITHUB_REF_NAME" != "$tag" ]; then
+              echo "::error::tag $GITHUB_REF_NAME does not match mygo.json version $tag"
+              exit 1
+            fi
+          elif [ -z "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "$tag"
+            git push origin "refs/tags/$tag"
           fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
+          set -euo pipefail
           flags=()
-          case "${GITHUB_REF_NAME%%+*}" in *-*) flags=(--prerelease) ;; esac
-          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-              --draft --verify-tag --title "Anker Prime Desktop $GITHUB_REF_NAME" --generate-notes "${flags[@]}"
+          case "${TAG%%+*}" in *-*) flags=(--prerelease) ;; esac
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            awk -v v="${TAG#v}" '
+              /^## / { if (found) exit; found = ($2 == v || index($0, "[" v "]") > 0); next }
+              found
+            ' CHANGELOG.md > notes.md
+            if [ -s notes.md ]; then
+              notes=(--notes-file notes.md)
+            else
+              notes=(--generate-notes)
+            fi
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --draft --verify-tag --title "Anker Prime Desktop $TAG" "${notes[@]}" "${flags[@]}"
           fi
 
   build:
     needs: draft
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
         include:
-          - { name: macOS, os: macos-latest, platform: "darwin/arm64,darwin/amd64", sign: "Anker Prime Desktop" }
-          - { name: Windows, os: ubuntu-latest, platform: "windows/amd64,windows/arm64" }
-          - { name: Linux, os: ubuntu-latest, platform: "linux/amd64,linux/arm64" }
+          - { name: macOS arm64, slug: darwin-arm64, os: macos-latest, platform: darwin/arm64, nsis: false, install_sh: false, install_ps1: false }
+          - { name: macOS amd64, slug: darwin-amd64, os: macos-latest, platform: darwin/amd64, nsis: false, install_sh: false, install_ps1: false }
+          - { name: Windows amd64, slug: windows-amd64, os: ubuntu-latest, platform: windows/amd64, nsis: true, install_sh: false, install_ps1: true }
+          - { name: Windows arm64, slug: windows-arm64, os: ubuntu-latest, platform: windows/arm64, nsis: true, install_sh: false, install_ps1: false }
+          - { name: Linux amd64, slug: linux-amd64, os: ubuntu-latest, platform: linux/amd64, nsis: false, install_sh: true, install_ps1: false }
+          - { name: Linux arm64, slug: linux-arm64, os: ubuntu-latest, platform: linux/arm64, nsis: false, install_sh: false, install_ps1: false }
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ needs.draft.outputs.tag }}
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Install NSIS, for the Windows installers
-        if: matrix.name == 'Windows'
+      - name: Install NSIS for Windows installers
+        if: matrix.nsis
         run: sudo apt-get update && sudo apt-get install -y nsis
-      - name: Import the code signing identity
-        if: matrix.sign
+
+      - name: Set up macOS Developer ID signing and notarization
+        id: macos-sign
+        if: runner.os == 'macOS'
         env:
           MACOS_SIGNING_IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
         run: |
-          kc="$RUNNER_TEMP/signing.keychain-db"
-          pass=$(openssl rand -hex 16)
-          security create-keychain -p "$pass" "$kc"
-          security set-keychain-settings -lut 21600 "$kc"
-          security unlock-keychain -p "$pass" "$kc"
-          printf '%s\n' "$MACOS_SIGNING_IDENTITY" > "$RUNNER_TEMP/identity.pem"
-          security import "$RUNNER_TEMP/identity.pem" -k "$kc" -T /usr/bin/codesign
-          rm "$RUNNER_TEMP/identity.pem"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pass" "$kc" >/dev/null
-          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
-          security find-identity -p codesigning "$kc" | grep -q "\"${{ matrix.sign }}\""
-      - name: Build, sign the updates and upload to the draft
+          set -euo pipefail
+          present=0
+          missing=()
+          for var in \
+            MACOS_SIGNING_IDENTITY \
+            MACOS_CERTIFICATE \
+            MACOS_CERTIFICATE_PASSWORD \
+            APPLE_NOTARY_KEY \
+            APPLE_NOTARY_KEY_ID \
+            APPLE_NOTARY_ISSUER_ID; do
+            if [ -n "${!var:-}" ]; then
+              present=$((present + 1))
+            else
+              missing+=("$var")
+            fi
+          done
+
+          if [ "$present" -eq 0 ]; then
+            if [ "$GITHUB_REPOSITORY" = "LYJW131/anker-prime-desktop" ]; then
+              echo "::error::macOS Developer ID signing/notarization secrets are missing on official repository (${missing[*]})."
+              exit 1
+            fi
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Incomplete macOS signing configuration; missing: ${missing[*]}"
+            exit 1
+          fi
+
+          sign_dir=$(mktemp -d "${RUNNER_TEMP}/anker-macos-sign.XXXXXX")
+          chmod 700 "$sign_dir"
+          keychain="$sign_dir/signing.keychain-db"
+          p12="$sign_dir/certificate.p12"
+          p8="$sign_dir/notary.p8"
+          trap 'rm -f "$p12" "$p8"' EXIT
+
+          orig_default=$(security default-keychain -d user 2>/dev/null | sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//' || true)
+          echo "sign_dir=$sign_dir" >> "$GITHUB_OUTPUT"
+          echo "keychain=$keychain" >> "$GITHUB_OUTPUT"
+          echo "orig_default=$orig_default" >> "$GITHUB_OUTPUT"
+
+          kc_pass=$(openssl rand -base64 24 | tr -d '\n')
+          echo "::add-mask::$kc_pass"
+
+          security create-keychain -p "$kc_pass" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$kc_pass" "$keychain"
+
+          printf '%s' "$MACOS_CERTIFICATE" | tr -d '\r\n ' | openssl base64 -d -A > "$p12"
+          chmod 600 "$p12"
+          security import "$p12" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -A
+          rm -f "$p12"
+
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kc_pass" "$keychain" >/dev/null
+
+          existing=()
+          while IFS= read -r line; do
+            kc=$(printf '%s' "$line" | sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//')
+            if [ -n "$kc" ] && [ "$kc" != "$keychain" ]; then
+              existing+=("$kc")
+            fi
+          done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$keychain" "${existing[@]}"
+          security default-keychain -d user -s "$keychain"
+
+          if ! security find-identity -v -p codesigning "$keychain" | grep -Fq "$MACOS_SIGNING_IDENTITY"; then
+            echo "::error::Signing identity not found as valid in temporary keychain."
+            security find-identity -v -p codesigning "$keychain" || true
+            exit 1
+          fi
+
+          # Profile name matches macos.notarize.keychainProfile in mygo.json;
+          # stored in the active default keychain so notarytool resolves it
+          # without a hardcoded keychain path.
+          printf '%s' "$APPLE_NOTARY_KEY" | tr -d '\r\n ' | openssl base64 -d -A > "$p8"
+          chmod 600 "$p8"
+          xcrun notarytool store-credentials "anker-notary" \
+            --key "$p8" \
+            --key-id "$APPLE_NOTARY_KEY_ID" \
+            --issuer "$APPLE_NOTARY_ISSUER_ID" \
+            --keychain "$keychain"
+          rm -f "$p8"
+
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build platform packages and signed update manifest
         env:
           GH_TOKEN: ${{ github.token }}
           MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
-        run: go tool mygo build -platform "${{ matrix.platform }}" -sign "${{ matrix.sign || '-' }}" -upload
+          MACOS_SIGNED: ${{ steps.macos-sign.outputs.enabled == 'true' }}
+          MACOS_SIGNING_IDENTITY: ${{ steps.macos-sign.outputs.enabled == 'true' && secrets.MACOS_SIGNING_IDENTITY || '' }}
+          INCLUDE_INSTALL_SH: ${{ matrix.install_sh }}
+          INCLUDE_INSTALL_PS1: ${{ matrix.install_ps1 }}
+          EXPECT_NSIS: ${{ matrix.nsis }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MYGO_UPDATER_PRIVATE_KEY:-}" ]; then
+            echo "::error::MYGO_UPDATER_PRIVATE_KEY secret is not set; refusing to build without signed update manifests"
+            exit 1
+          fi
+
+          build_args=(-platform "${{ matrix.platform }}")
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            if [ "$MACOS_SIGNED" = "true" ]; then
+              build_args+=(-sign "$MACOS_SIGNING_IDENTITY")
+            else
+              build_args+=(-sign - -skip-notarize)
+            fi
+          fi
+
+          go tool mygo build "${build_args[@]}"
+
+          rm -rf dist
+          mkdir -p dist
+          while IFS= read -r -d '' f; do
+            base=$(basename "$f")
+            if [ "$base" = "install.sh" ] && [ "$INCLUDE_INSTALL_SH" != "true" ]; then
+              continue
+            fi
+            if [ "$base" = "install.ps1" ] && [ "$INCLUDE_INSTALL_PS1" != "true" ]; then
+              continue
+            fi
+            cp -f "$f" "dist/$base"
+          done < <(find build -maxdepth 2 -type f \( \
+            -name '*.dmg' -o \
+            -name '*-setup-*.exe' -o \
+            -name '*.deb' -o \
+            -name '*.rpm' -o \
+            -name '*.tar.gz' -o \
+            -name '*.delta' -o \
+            -name 'install.sh' -o \
+            -name 'install.ps1' -o \
+            -name 'update-*.json' \
+          \) -print0)
+
+          if [ "$EXPECT_NSIS" = "true" ] && [ -z "$(find dist -maxdepth 1 -name '*-setup-*.exe' -print -quit)" ]; then
+            echo "::error::missing Windows NSIS installer in dist/"
+            exit 1
+          fi
+
+      - name: Verify macOS signature, Gatekeeper assessment, and notarization staple
+        if: runner.os == 'macOS'
+        env:
+          MACOS_SIGNED: ${{ steps.macos-sign.outputs.enabled == 'true' }}
+        run: |
+          set -euo pipefail
+          dmg=$(find dist -maxdepth 1 -name '*.dmg' | head -n 1)
+          if [ -z "$dmg" ]; then
+            echo "::error::missing macOS DMG in dist/"
+            exit 1
+          fi
+          work=$(mktemp -d)
+          cleanup() {
+            if [ -d "$work/mnt" ]; then
+              hdiutil detach -force "$work/mnt" >/dev/null 2>&1 || true
+            fi
+            rm -rf "$work"
+          }
+          trap cleanup EXIT
+          mkdir -p "$work/mnt"
+          hdiutil attach -nobrowse -readonly -mountpoint "$work/mnt" "$dmg" >/dev/null
+          app="$work/mnt/Anker Prime Desktop.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          if [ "$MACOS_SIGNED" = "true" ]; then
+            codesign --verify --verbose=2 "$dmg"
+            spctl -a -vv -t exec "$app"
+            xcrun stapler validate "$app"
+            xcrun stapler validate "$dmg"
+          fi
+          hdiutil detach "$work/mnt" >/dev/null
+          rmdir "$work/mnt"
+
+      - name: Clean up ephemeral macOS signing keychain
+        if: always() && runner.os == 'macOS' && steps.macos-sign.outputs.keychain != ''
+        env:
+          KEYCHAIN: ${{ steps.macos-sign.outputs.keychain }}
+          SIGN_DIR: ${{ steps.macos-sign.outputs.sign_dir }}
+          ORIG_DEFAULT: ${{ steps.macos-sign.outputs.orig_default }}
+        run: |
+          set -euo pipefail
+          current_default=$(security default-keychain -d user 2>/dev/null | sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//' || true)
+          if [ "$current_default" = "$KEYCHAIN" ]; then
+            restore_default="${ORIG_DEFAULT:-$HOME/Library/Keychains/login.keychain-db}"
+            if [ "$restore_default" = "$KEYCHAIN" ] || [ ! -e "$restore_default" ]; then
+              restore_default="$HOME/Library/Keychains/login.keychain-db"
+            fi
+            security default-keychain -d user -s "$restore_default" >/dev/null 2>&1 || true
+          fi
+          remaining=()
+          while IFS= read -r line; do
+            kc=$(printf '%s' "$line" | sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//')
+            if [ -n "$kc" ] && [ "$kc" != "$KEYCHAIN" ]; then
+              remaining+=("$kc")
+            fi
+          done < <(security list-keychains -d user)
+          if [ "${#remaining[@]}" -gt 0 ]; then
+            security list-keychains -d user -s "${remaining[@]}"
+          else
+            security list-keychains -d user -s "$HOME/Library/Keychains/login.keychain-db"
+          fi
+          security delete-keychain "$KEYCHAIN" >/dev/null 2>&1 || true
+          rm -rf "$SIGN_DIR"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.slug }}
+          path: dist/
+          retention-days: 1
 
   publish:
-    needs: build
+    needs: [draft, build]
     runs-on: ubuntu-latest
     steps:
-      - name: Every asset has a line in SHA256SUMS
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: dist
+      - name: Compute SHA256SUMS, upload assets (manifests last), and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.draft.outputs.tag }}
         run: |
-          dir="$(mktemp -d)"
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir "$dir"
-          listed="$(sed -E 's/^[0-9a-f]{64} [ *]//; s/ /./g' "$dir/SHA256SUMS")"
-          assets="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
-          [ -n "$assets" ] || { echo "the release has no assets" >&2; exit 1; }
-          missing=0
-          while IFS= read -r name; do
-            case "$name" in SHA256SUMS | update-*.json) continue ;; esac
-            if ! printf '%s\n' "$listed" | grep -Fxq -- "$name"; then
-              echo "SHA256SUMS lacks $name" >&2
-              missing=1
+          set -euo pipefail
+          cd dist
+          for target in darwin-arm64 darwin-amd64 windows-amd64 windows-arm64 linux-amd64 linux-arm64; do
+            if [ ! -f "update-${target}.json" ]; then
+              echo "::error::missing update-${target}.json"
+              exit 1
             fi
-          done <<< "$assets"
-          exit "$missing"
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
+          done
+          files=()
+          manifests=()
+          while IFS= read -r name; do
+            case "$name" in
+              SHA256SUMS) ;;
+              update-*.json) manifests+=("$name") ;;
+              *) files+=("$name") ;;
+            esac
+          done < <(find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::no release assets found"
+            exit 1
+          fi
+          sha256sum "${files[@]}" > SHA256SUMS
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}" SHA256SUMS
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${manifests[@]}"
           flags=(--latest)
-          case "${GITHUB_REF_NAME%%+*}" in *-*) flags=(--prerelease --latest=false) ;; esac
-          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false "${flags[@]}"
+          case "${TAG%%+*}" in *-*) flags=(--prerelease --latest=false) ;; esac
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false "${flags[@]}"

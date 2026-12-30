@@ -4,6 +4,7 @@ package backend
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -41,12 +42,14 @@ type Backend struct {
 	links   map[string]*running // by device id
 	lib     *cover.Library
 
-	dir      string // the user data directory
-	mu       sync.Mutex
-	userID   string
-	stopScan func()
-	scanGen  int
-	jpegs    map[int][]byte // CoverData's cache
+	dir          string // the user data directory
+	mu           sync.Mutex
+	userID       string
+	stopScan     func()
+	scanGen      int
+	jpegs        map[int][]byte               // CoverData / LoadCoverData cache
+	loading      map[int]bool                 // in-flight async cover reads
+	coverCancels map[string]context.CancelFunc // per-device active cover push cancel
 }
 
 // running is one device's link and the way to stop it.
@@ -60,7 +63,13 @@ func New(log *slog.Logger) *Backend {
 	if log == nil {
 		log = slog.Default()
 	}
-	return &Backend{log: log, links: map[string]*running{}, jpegs: map[int][]byte{}}
+	return &Backend{
+		log:          log,
+		links:        map[string]*running{},
+		jpegs:        map[int][]byte{},
+		loading:      map[int]bool{},
+		coverCancels: map[string]context.CancelFunc{},
+	}
 }
 
 // Start opens the library, reads the account ID and starts a link per
@@ -76,7 +85,11 @@ func (b *Backend) Start(s *store.Store) {
 		b.log.Error("cover library", "error", err)
 		s.Note(store.NoticeLibraryUnavailable, "", err)
 	} else {
-		s.Covers = b.lib.List()
+		items := b.lib.List()
+		s.SetCovers(items)
+		for _, it := range items {
+			b.LoadCoverData(it)
+		}
 	}
 
 	// ANKER_USER_ID overrides the stored ID, for development.
@@ -85,8 +98,10 @@ func (b *Backend) Start(s *store.Store) {
 		id = loadUserID(b.dir, func() ([]byte, error) { return mygo.Secrets.Get(userIDKey) },
 			func() error { return mygo.Secrets.Delete(userIDKey) })
 	}
+	b.mu.Lock()
 	b.userID = id
-	s.HasUserID = len(id) == 40
+	b.mu.Unlock()
+	s.SetUserID(id)
 
 	b.central, err = ble.NewCentral()
 	if err != nil {
@@ -96,6 +111,21 @@ func (b *Backend) Start(s *store.Store) {
 	}
 	b.scanner = link.NewScanner(b.central)
 	b.SaveSettings(s.Settings)
+}
+
+// Close stops active scans, links, and cover pushes.
+func (b *Backend) Close() {
+	b.StopScan()
+	b.mu.Lock()
+	for id, cancel := range b.coverCancels {
+		cancel()
+		delete(b.coverCancels, id)
+	}
+	b.mu.Unlock()
+	for id, r := range b.links {
+		r.stop()
+		delete(b.links, id)
+	}
 }
 
 // SaveSettings starts links for added devices, stops those of removed
@@ -125,10 +155,18 @@ func (b *Backend) SaveSettings(next settings.Settings) {
 	}
 	for id, r := range b.links {
 		if !keep[id] {
+			b.CancelCover(id)
 			r.stop()
 			delete(b.links, id)
-			delete(b.s.Devices, id)
+			b.s.RemoveDevice(id)
 		}
+	}
+	// Keep Added status in sync for any visible scan results.
+	if len(b.s.Found) > 0 {
+		for i := range b.s.Found {
+			_, b.s.Found[i].Added = next.Device(b.s.Found[i].ID)
+		}
+		b.s.NotifyScan()
 	}
 }
 
@@ -136,7 +174,9 @@ func (b *Backend) newLink(id string, m model.Model) *link.Device {
 	post := func(fn func(*store.Device)) {
 		b.s.Post(func() {
 			if _, added := b.s.Settings.Device(id); added {
-				fn(b.s.Device(id))
+				d := b.s.Device(id)
+				fn(d)
+				d.Notify()
 			}
 		})
 	}
@@ -195,7 +235,7 @@ func (b *Backend) Scan() {
 		b.s.Note(store.NoticeBluetoothUnavailable, "", link.ErrNotConnected)
 		return
 	}
-	b.s.Scanning, b.s.Found = true, nil
+	b.s.SetScan(true, nil)
 	stop, err := b.scanner.Listen(func(a ble.Advert) {
 		f, ok := link.Classify(a)
 		if !ok {
@@ -208,13 +248,15 @@ func (b *Backend) Scan() {
 			_, f.Added = b.s.Settings.Device(f.ID)
 			if i := slices.IndexFunc(b.s.Found, func(x link.Found) bool { return x.ID == f.ID }); i >= 0 {
 				b.s.Found[i] = f
+				b.s.NotifyScan()
 				return
 			}
 			b.s.Found = append(b.s.Found, f)
+			b.s.NotifyScan()
 		})
 	})
 	if err != nil {
-		b.s.Scanning = false
+		b.s.SetScan(false, b.s.Found)
 		b.s.Note(store.NoticeBluetoothUnavailable, "", err)
 		return
 	}
@@ -244,7 +286,9 @@ func (b *Backend) StopScan() {
 	if stop != nil {
 		stop()
 	}
-	b.s.Scanning = false
+	if b.s != nil && b.s.Scanning {
+		b.s.SetScan(false, b.s.Found)
+	}
 }
 
 // SetUserID stores the account ID.
@@ -270,7 +314,7 @@ func (b *Backend) storeUserID(id string) error {
 	b.userID = id
 	b.mu.Unlock()
 	b.s.Post(func() {
-		b.s.HasUserID = true
+		b.s.SetUserID(id)
 		for _, r := range b.links {
 			r.link.Wake()
 		}
@@ -287,24 +331,55 @@ func (b *Backend) GenerateUserID(done func(error)) {
 	}()
 }
 
-// CoverData is a library picture's JPEG, read once.
+// CoverData returns cached JPEG bytes if loaded in memory without touching disk.
 func (b *Backend) CoverData(it cover.Item) []byte {
 	b.mu.Lock()
-	data, ok := b.jpegs[it.ID]
-	b.mu.Unlock()
-	if ok || b.lib == nil {
-		return data
-	}
-	data, _ = b.lib.Bytes(it.ID)
-	b.mu.Lock()
-	b.jpegs[it.ID] = data
+	data := b.jpegs[it.ID]
 	b.mu.Unlock()
 	return data
 }
 
+// LoadCoverData asynchronously reads a cover's JPEG off the UI thread and posts
+// the bytes into the store once loaded.
+func (b *Backend) LoadCoverData(it cover.Item) {
+	if b.lib == nil || b.s == nil {
+		return
+	}
+	if _, ok := b.s.CoverImage(it.ID); ok {
+		return
+	}
+	b.mu.Lock()
+	if data, ok := b.jpegs[it.ID]; ok {
+		b.mu.Unlock()
+		b.s.SetCoverImage(it.ID, data)
+		return
+	}
+	if b.loading[it.ID] {
+		b.mu.Unlock()
+		return
+	}
+	b.loading[it.ID] = true
+	b.mu.Unlock()
+
+	go func() {
+		data, _ := b.lib.Bytes(it.ID)
+		b.mu.Lock()
+		delete(b.loading, it.ID)
+		if len(data) > 0 {
+			b.jpegs[it.ID] = data
+		}
+		b.mu.Unlock()
+		if len(data) > 0 {
+			b.s.Post(func() {
+				b.s.SetCoverImage(it.ID, data)
+			})
+		}
+	}()
+}
+
 // SelectCover shows it on the device, pushing its pixels first if needed.
 func (b *Backend) SelectCover(deviceID string, it cover.Item) {
-	if j := b.s.CoverJob; j != nil && j.Err == nil {
+	if j := b.s.CoverJob(deviceID); j != nil && j.Err == nil {
 		return
 	}
 	r := b.links[deviceID]
@@ -312,21 +387,47 @@ func (b *Backend) SelectCover(deviceID string, it cover.Item) {
 		b.s.Note(store.NoticeCoverFailed, it.Name, link.ErrNotConnected)
 		return
 	}
-	data := b.CoverData(it)
-	b.s.CoverJob = &link.CoverJob{ID: it.ID}
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	b.mu.Lock()
+	if prev := b.coverCancels[deviceID]; prev != nil {
+		prev()
+	}
+	b.coverCancels[deviceID] = cancel
+	cached := b.jpegs[it.ID]
+	b.mu.Unlock()
+
+	b.s.SetCoverJob(deviceID, &store.CoverJob{DeviceID: deviceID, ID: it.ID})
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-		defer cancel()
+		defer func() {
+			cancel()
+			b.mu.Lock()
+			delete(b.coverCancels, deviceID)
+			b.mu.Unlock()
+		}()
+		data := cached
+		if len(data) == 0 {
+			data, _ = b.lib.Bytes(it.ID)
+			if len(data) > 0 {
+				b.mu.Lock()
+				b.jpegs[it.ID] = data
+				b.mu.Unlock()
+			}
+		}
 		err := r.link.SelectCover(ctx, it.ID, it.Hash, data, func(done, total int) {
 			b.s.Post(func() {
-				if j := b.s.CoverJob; j != nil && j.ID == it.ID {
+				if j := b.s.CoverJob(deviceID); j != nil && j.ID == it.ID {
 					j.Done, j.Total = done, total
+					b.s.SetCoverJob(deviceID, j)
 				}
 			})
 		})
 		b.s.Post(func() {
-			b.s.CoverJob = nil
+			b.s.SetCoverJob(deviceID, nil)
 			if err != nil {
+				if errors.Is(err, context.Canceled) {
+					b.s.Note(store.NoticeCoverCanceled, it.Name, nil)
+					return
+				}
 				b.log.Warn("cover", "id", it.ID, "error", err)
 				b.s.Note(store.NoticeCoverFailed, it.Name, err)
 				return
@@ -334,6 +435,17 @@ func (b *Backend) SelectCover(deviceID string, it cover.Item) {
 			b.s.Note(store.NoticeCoverShown, it.Name, nil)
 		})
 	}()
+}
+
+// CancelCover cancels an active cover push for deviceID.
+func (b *Backend) CancelCover(deviceID string) {
+	b.mu.Lock()
+	cancel := b.coverCancels[deviceID]
+	delete(b.coverCancels, deviceID)
+	b.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
 }
 
 // AddCover adds a picture file to the library.
@@ -344,12 +456,24 @@ func (b *Backend) AddCover(path string) {
 	}
 	go func() {
 		it, err := b.lib.Add(path, "")
+		var data []byte
+		if err == nil {
+			data, _ = b.lib.Bytes(it.ID)
+			if len(data) > 0 {
+				b.mu.Lock()
+				b.jpegs[it.ID] = data
+				b.mu.Unlock()
+			}
+		}
 		b.s.Post(func() {
 			if err != nil {
 				b.s.Note(store.NoticeCoverAddFailed, filepath.Base(path), err)
 				return
 			}
-			b.s.Covers = b.lib.List()
+			if len(data) > 0 {
+				b.s.SetCoverImage(it.ID, data)
+			}
+			b.s.SetCovers(b.lib.List())
 			b.s.Note(store.NoticeCoverAdded, it.Name, nil)
 		})
 	}()
@@ -367,8 +491,10 @@ func (b *Backend) RemoveCover(id int) {
 	}
 	b.mu.Lock()
 	delete(b.jpegs, id)
+	delete(b.loading, id)
 	b.mu.Unlock()
-	b.s.Covers = b.lib.List()
+	b.s.DeleteCoverImage(id)
+	b.s.SetCovers(b.lib.List())
 }
 
 // RenameCover renames a library picture.
@@ -380,5 +506,5 @@ func (b *Backend) RenameCover(id int, name string) {
 		b.s.Note(store.NoticeCoverRenameFailed, "", err)
 		return
 	}
-	b.s.Covers = b.lib.List()
+	b.s.SetCovers(b.lib.List())
 }

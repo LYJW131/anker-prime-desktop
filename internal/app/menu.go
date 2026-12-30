@@ -12,10 +12,9 @@ import (
 
 // syncMenu installs the macOS menu bar when the sidebar's item would read
 // otherwise: the standard App, Edit and Window menus, and View with Hide
-// Sidebar or Show Sidebar under Control-Command-S above Enter Full Screen,
-// as the system apps have it.
+// Sidebar or Show Sidebar under Control-Command-S above Enter Full Screen.
 func (a *App) syncMenu() {
-	if runtime.GOOS != "darwin" {
+	if runtime.GOOS != "darwin" || a.view == nil {
 		return
 	}
 	shown := a.view.SidebarShown()
@@ -33,9 +32,11 @@ func (a *App) syncMenu() {
 			{Role: mygo.RoleAbout},
 		}, a.updates(), []*mygo.MenuItem{
 			mygo.Separator(),
-			{Label: locales.TraySettings(), Accelerator: "Cmd+,", Click: func(*mygo.MenuItem, *mygo.Window) {
-				a.post(a.view.GoSettings)
-				a.ShowWindow()
+			{Label: locales.TraySettings(), Accelerator: "CmdOrCtrl+,", Click: func(*mygo.MenuItem, *mygo.Window) {
+				a.post(func() {
+					a.view.GoSettings()
+					a.ShowWindow()
+				})
 			}},
 			mygo.Separator(),
 			{Role: mygo.RoleHide},

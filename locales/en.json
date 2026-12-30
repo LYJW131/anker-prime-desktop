@@ -164,11 +164,11 @@
   "@deadTurnOn": {
     "description": "Button that turns a device on."
   },
-  "deadBluetoothOffLine": "Turn Bluetooth on in Control Center to reconnect",
+  "deadBluetoothOffLine": "Turn Bluetooth on in system settings to reconnect",
   "@deadBluetoothOffLine": {
     "description": "A device's page while it shows nothing but its state."
   },
-  "deadUnauthorizedLine": "Allow Anker Prime Desktop in System Settings › Privacy & Security › Bluetooth",
+  "deadUnauthorizedLine": "Allow Bluetooth access for Anker Prime Desktop in system privacy settings",
   "@deadUnauthorizedLine": {
     "description": "A device's page while it shows nothing but its state."
   },
@@ -470,7 +470,7 @@
       }
     }
   },
-  "removeCoverBody": "It leaves this Mac's library only; pictures already on the charger stay.",
+  "removeCoverBody": "Removed from this computer’s library only; covers already on the charger stay.",
   "@removeCoverBody": {
     "description": "The dialog that removes a cover or a device."
   },
@@ -841,5 +841,71 @@
   "noticeUserIDSaved": "Account ID saved",
   "@noticeUserIDSaved": {
     "description": "A toast."
+  },
+  "noticeCoverCanceled": "Canceled cover transfer",
+  "@noticeCoverCanceled": {
+    "description": "A toast when the user cancels sending a cover."
+  },
+  "emptyBody": "Scan nearby to add your Anker Prime charger or power bank.",
+  "@emptyBody": {
+    "description": "Overview empty state subtitle."
+  },
+  "acctShowID": "Show account ID",
+  "@acctShowID": {
+    "description": "Accessible name for eye button revealing the account ID."
+  },
+  "acctHideID": "Hide account ID",
+  "@acctHideID": {
+    "description": "Accessible name for eye button hiding the account ID."
+  },
+  "acctHelp": "Stored locally for Bluetooth sessions only; never sent to Anker.",
+  "@acctHelp": {
+    "description": "One-line explanation under the account ID input."
+  },
+  "acctGenerateShort": "Generate",
+  "@acctGenerateShort": {
+    "description": "Inline button to generate a random 40-char session ID."
+  },
+  "coverOnCharger": "On charger",
+  "@coverOnCharger": {
+    "description": "Subtitle for the active cover currently shown on the charger."
+  },
+  "coverMoreActions": "More cover actions",
+  "@coverMoreActions": {
+    "description": "Accessible name for the hover menu button on a cover tile."
+  },
+  "coverDropHint": "Drop images to add to cover library",
+  "@coverDropHint": {
+    "description": "Overlay hint shown while dragging image files onto the covers view."
+  },
+  "setUpdates": "Updates",
+  "@setUpdates": {
+    "description": "Settings row label for checking application updates."
+  },
+  "setCheckUpdates": "Check for Updates",
+  "@setCheckUpdates": {
+    "description": "Settings button to manually check for updates."
+  },
+  "sparkPeak": "Peak {value}",
+  "@sparkPeak": {
+    "description": "Peak power readout beside a live sparkline.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "138 W"
+      }
+    }
+  },
+  "sparkWindow": "2 min",
+  "@sparkWindow": {
+    "description": "Time window label for the 120-second sparkline."
+  },
+  "panelWake": "Wake",
+  "@panelWake": {
+    "description": "Compact action button on a sleeping device card in the menu bar panel."
+  },
+  "panelReconnect": "Reconnect",
+  "@panelReconnect": {
+    "description": "Compact action button on a disconnected device card in the menu bar panel."
   }
 }

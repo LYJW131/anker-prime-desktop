@@ -64,6 +64,8 @@ func NoticeText(n *store.Notice) string {
 		what = locales.NoticeCoverShown(n.Subject)
 	case store.NoticeCoverFailed:
 		what = locales.NoticeCoverFailed()
+	case store.NoticeCoverCanceled:
+		what = locales.NoticeCoverCanceled()
 	case store.NoticeCoverAdded:
 		what = locales.NoticeCoverAdded(n.Subject)
 	case store.NoticeCoverAddFailed:
