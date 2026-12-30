@@ -91,11 +91,9 @@ type Config struct {
 }
 
 type phaseTracker struct {
-	shown  link.Phase
-	store  link.Phase
-	since  time.Time
-	ver    *ui.Signal[uint64]
-	cancel func()
+	initialized bool
+	store       link.Phase
+	cancel      func()
 }
 
 type coverJobTracker struct {
@@ -159,9 +157,10 @@ type App struct {
 	dialogSpecSig *ui.Signal[dialogSpec]
 	renameDraft   *ui.Signal[string]
 
-	// Active toast timer handle.
+	// Active toast timer handle and mounted main window context.
 	toastCancel func()
 	toastAt     time.Time
+	winCtx      *ui.Context
 }
 
 // NewApp constructs a reactive App UI model.
@@ -309,6 +308,11 @@ func (a *App) apply(edit func(*settings.Settings)) {
 			a.Dev.SaveSettings(next)
 		}
 	}
+	if p := a.PageSig.Peek(); p.Kind == PageDevice {
+		if _, exists := a.Store.Settings.Device(p.Device); !exists {
+			a.PageSig.Set(Page{Kind: PageOverview})
+		}
+	}
 }
 
 // SetEnabled enables or disables auto-connecting for device id.
@@ -338,7 +342,7 @@ func (a *App) StartScan() {
 	}
 	a.scanReadySig.Set(false)
 	a.Dev.Scan()
-	if c := ui.Current(); c != nil {
+	if c := a.winCtx; c != nil {
 		a.scanCancel = c.After(uikit.StatusDelay, func() {
 			a.scanPrev = nil
 			a.scanReadySig.Set(true)
@@ -469,54 +473,47 @@ func isTransientPhase(p link.Phase) bool {
 	return p == link.PhaseConnecting || p == link.PhaseHandshaking
 }
 
-// phaseView computes a device's display phase with anti-flash transient delay
-// (StatusDelay) and schedules automatic staleness wakeups.
-func (a *App) phaseView(c *ui.Context, d dev) uikit.DevicePhaseView {
-	d.st.Ver.Get()
-	a.Store.TickVer.Get()
+// syncPhaseTracker synchronizes a device's ShownPhase signal and staleness
+// wakeup timer cleanly from a reactive watcher so all readers see the exact
+// same anti-flash phase on the same frame with zero lazy signal allocation.
+func (a *App) syncPhaseTracker(c *ui.Context, d dev) {
+	id := d.ID()
 	st := d.st.Status
 	now := a.Store.Now()
 	if c != nil {
 		now = c.Now()
 	}
 
-	id := d.ID()
 	pt, ok := a.phases[id]
 	if !ok {
-		pt = &phaseTracker{
-			shown: st.Phase,
-			store: st.Phase,
-			since: now,
-			ver:   ui.NewSignal[uint64](0),
-		}
+		pt = &phaseTracker{}
 		a.phases[id] = pt
 	}
-	pt.ver.Get()
-
-	if pt.store != st.Phase {
+	if !pt.initialized {
+		pt.initialized = true
+		pt.store = st.Phase
+		d.st.ShownPhase.Set(st.Phase)
+	} else if pt.store != st.Phase {
 		if pt.cancel != nil {
 			pt.cancel()
 			pt.cancel = nil
 		}
 		pt.store = st.Phase
-		pt.since = now
-		if !isTransientPhase(st.Phase) {
-			pt.shown = st.Phase
-		} else if c != nil {
+		if !isTransientPhase(st.Phase) || c == nil {
+			d.st.ShownPhase.Set(st.Phase)
+		} else {
 			target := st.Phase
+			devState := d.st
 			pt.cancel = c.After(uikit.StatusDelay, func() {
 				if pt.store == target {
-					pt.shown = target
-					pt.ver.Set(pt.ver.Peek() + 1)
+					devState.ShownPhase.Set(target)
 				}
 			})
-		} else {
-			pt.shown = st.Phase
 		}
 	}
 
-	stale := st.Stale(now)
-	if pt.shown == link.PhaseConnected && !st.LastFrame.IsZero() && !stale && c != nil {
+	shown := d.st.ShownPhase.Peek()
+	if shown == link.PhaseConnected && !st.LastFrame.IsZero() && !st.Stale(now) && c != nil {
 		if prev := a.staleCans[id]; prev != nil {
 			prev()
 		}
@@ -528,8 +525,49 @@ func (a *App) phaseView(c *ui.Context, d dev) uikit.DevicePhaseView {
 			a.Store.NotifyTick()
 		})
 	}
+}
 
-	return uikit.BuildPhaseView(d.set.Enabled, pt.shown, st, stale, d.shortName(), d.set.Name, ErrText(st.Err))
+// mountPhaseWatcher observes all configured devices' telemetry updates and keeps
+// each device's ShownPhase signal synchronized atomically before UI bindings read it.
+func (a *App) mountPhaseWatcher(c *ui.Context) {
+	ui.Watch(func() uint64 {
+		v := a.Store.SettingsVer.Get()
+		for _, sd := range a.Store.Settings.Devices {
+			v ^= a.Store.Device(sd.ID).Ver.Get()
+		}
+		return v
+	}, func(_, _ uint64) {
+		for _, d := range a.devices() {
+			a.syncPhaseTracker(c, d)
+		}
+		if p := a.PageSig.Peek(); p.Kind == PageDevice {
+			if _, exists := a.Store.Settings.Device(p.Device); !exists {
+				a.PageSig.Set(Page{Kind: PageOverview})
+			}
+		}
+	})
+	// Initialize immediately for devices already present when the view mounts.
+	for _, d := range a.devices() {
+		a.syncPhaseTracker(c, d)
+	}
+}
+
+// phaseView is a pure, read-only projection of a device's synchronized display phase.
+func (a *App) phaseView(c *ui.Context, d dev) uikit.DevicePhaseView {
+	d.st.Ver.Get()
+	a.Store.TickVer.Get()
+	shown := d.st.ShownPhase.Get()
+	st := d.st.Status
+	// If no phase watcher has initialized this device yet (e.g. brand new device
+	// added mid-frame before watcher runs), fall back to st.Phase without side effects.
+	if pt, ok := a.phases[d.ID()]; !ok || !pt.initialized {
+		shown = st.Phase
+	}
+	now := a.Store.Now()
+	if c != nil {
+		now = c.Now()
+	}
+	return uikit.BuildPhaseView(d.set.Enabled, shown, st, st.Stale(now), d.shortName(), d.set.Name, ErrText(st.Err))
 }
 
 // visibleCoverJob returns a device's active cover transfer job only after
@@ -810,9 +848,16 @@ func (a *App) mountToast(c *ui.Context) {
 // View mounts the main desktop window view once (MyGo 1.0 retained engine).
 func (a *App) View() {
 	c := ui.Current()
+	a.winCtx = c
+	ui.OnCleanup(func() {
+		if a.winCtx == c {
+			a.winCtx = nil
+		}
+	})
 	ui.Effect(func() {
 		theme.Apply(c, a.ActiveThemeMode())
 	})
+	a.mountPhaseWatcher(c)
 	a.mountWindowShell(c)
 	a.mountDialogs()
 }
@@ -823,5 +868,6 @@ func (a *App) Panel() {
 	ui.Effect(func() {
 		theme.Apply(c, a.ActiveThemeMode())
 	})
+	a.mountPhaseWatcher(c)
 	a.mountPanelView(c)
 }

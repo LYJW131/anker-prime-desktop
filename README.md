@@ -24,9 +24,9 @@ The app speaks English, Simplified Chinese and Japanese. It runs on macOS
 
 Get it from [Releases](https://github.com/LYJW131/anker-prime-desktop/releases):
 
-- **macOS 13+**: the disk image for your Mac. The app is not notarized yet,
-  so the first launch needs a right-click → Open (or System Settings →
-  Privacy & Security → Open Anyway).
+- **macOS 13+**: the signed and notarized disk image for your Mac.
+  Upgrading from a legacy self-signed 1.0.x build prompts once for Bluetooth
+  access because the code-signing identity changes to Developer ID.
 - **Windows 10+**: `anker-prime-desktop-setup-<version>-<arch>.exe`. It is
   not code-signed yet, so SmartScreen asks first: More info → Run anyway.
 - **Linux** (BlueZ): the `.deb`, or the `.tar.gz` for other distributions.
@@ -40,7 +40,7 @@ from "Check for Updates…" in its menus.
 Needs Go 1.27.3 or later on macOS 13+.
 
 ```bash
-go tool mygo build -skip-dmg          # build/darwin-arm64/Anker Prime Desktop.app
+make app                              # build/darwin-arm64/Anker Prime Desktop.app (skips notarization)
 open "build/darwin-arm64/Anker Prime Desktop.app"
 ```
 
@@ -53,8 +53,10 @@ Paste yours or let the app generate a random one in Settings; it keeps it
 in a file of its data folder that only you can read (`anker-user-id`). The
 app never talks to Anker's servers.
 
-`-demo` runs on made-up devices; `-demo -shots <dir>` captures every screen
-and quits (`-theme`, `-lang` force a theme or language).
+`-demo` runs on made-up devices; `-demo -headless -shots <dir>` renders every
+screen offscreen at exact 2× HiDPI dimensions and quits (`-shots <dir>` without
+`-headless` captures real native windows; `-theme`, `-lang` force a theme or
+language).
 
 ## Layout
 

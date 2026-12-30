@@ -172,7 +172,14 @@ func (a *App) renderCoverTile(c *ui.Context, d dev, it cover.Item) {
 	}).Style(
 		s.Width(s.Fill),
 		s.Radius(theme.RadiusTile),
-		s.Padding(theme.PadTile),
+		// Equal visual net inset (border + padding = 7) across active (2+5) and
+		// inactive (1+6) tiles so image & caption baselines stay 0px aligned (U-02).
+		s.Padding(func() float32 {
+			if isActive() {
+				return theme.PadTile - 1
+			}
+			return theme.PadTile
+		}),
 		s.Background(func() s.Color {
 			if isActive() {
 				return theme.Ink.AccentSoft
@@ -374,8 +381,9 @@ func (a *App) renderCoverTile(c *ui.Context, d dev, it cover.Item) {
 			})
 		})
 
-		// Footer below image: clean cover name + active-only muted subtitle.
-		ui.Column().Style(s.Width(s.Fill), s.Padding(6, 4, 2, 4), s.Gap(2)).Children(func() {
+		// Footer below image: fixed minimum height so active and inactive tiles
+		// stay 0px flush along the bottom edge of every grid row.
+		ui.Column().Style(s.Width(s.Fill), s.MinHeight(38), s.Padding(6, 4, 2, 4), s.Gap(2)).Children(func() {
 			ui.Text(it.Name).Style(
 				s.FontSize(13),
 				s.FontWeight(theme.WeightMedium),

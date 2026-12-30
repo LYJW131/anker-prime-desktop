@@ -23,10 +23,14 @@ func (a *App) renderAddDevicePage(c *ui.Context) {
 		).Children(func() {
 			ui.Column().Style(
 				s.Width(s.Fill),
-				s.MaxWidth(theme.SettingsMaxW),
+				s.MaxWidth(theme.ContentMaxW),
 				s.Padding(16, 28, 36, 28),
-				s.Gap(20),
 			).Children(func() {
+				ui.Column().Style(
+					s.Width(s.Fill),
+					s.MaxWidth(theme.SettingsMaxW),
+					s.Gap(20),
+				).Children(func() {
 				// Header row: page title + width-locked Stop / Scan Again button.
 				ui.DynamicOn(a.LocaleVer.Get, func(uint64) {
 					ui.Row().Style(
@@ -146,6 +150,7 @@ func (a *App) renderAddDevicePage(c *ui.Context) {
 							a.renderScanRow(id)
 						})
 					})
+				})
 				})
 			})
 		})

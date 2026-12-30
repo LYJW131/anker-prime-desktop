@@ -114,17 +114,18 @@ func (b *Backend) Start(s *store.Store) {
 		})
 	}
 	s.SetCovers(covers)
-	if len(s.Settings.Devices) == 0 {
-		next := s.Settings
-		next.Devices = []settings.Device{
+	nextSettings := s.Settings
+	if len(nextSettings.Devices) == 0 {
+		nextSettings.Devices = []settings.Device{
 			{ID: ChargerID, Model: string(model.A2687), Name: ChargerName, Enabled: true},
 			{ID: PowerBankID, Model: string(model.A110G), Name: PowerBankName, Enabled: true, IdleSleep: true},
 		}
-		s.SetSettings(next)
 	}
-	b.lastSettings = s.Settings
+	// Populate devices with their warm connected state before publishing SettingsVer
+	// so newly mounted views never observe an initial PhaseOff frame.
+	s.Settings = nextSettings
 	now := b.now()
-	for _, d := range s.Settings.Devices {
+	for _, d := range nextSettings.Devices {
 		dd := b.add(d)
 		if dd == nil {
 			continue
@@ -136,6 +137,8 @@ func (b *Backend) Start(s *store.Store) {
 		}
 		b.follow(d, true)
 	}
+	b.lastSettings = nextSettings
+	s.SetSettings(nextSettings)
 	b.stop = make(chan struct{})
 	if !b.Instant {
 		go b.run()

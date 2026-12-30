@@ -142,25 +142,6 @@ func (a *App) renderOverviewEmpty() {
 	})
 }
 
-// readPhaseView reads a device's current phase view without allocating signals
-// so reactive bindings (accessible labels, layout mode memos) stay pure while
-// ui.Dynamic subtrees drive phaseView's transient/staleness timers.
-func (a *App) readPhaseView(c *ui.Context, d dev) uikit.DevicePhaseView {
-	d.st.Ver.Get()
-	a.Store.TickVer.Get()
-	st := d.st.Status
-	shown := st.Phase
-	if pt, ok := a.phases[d.ID()]; ok {
-		pt.ver.Get()
-		shown = pt.shown
-	}
-	now := a.Store.Now()
-	if c != nil {
-		now = c.Now()
-	}
-	return uikit.BuildPhaseView(d.set.Enabled, shown, st, st.Stale(now), d.shortName(), d.set.Name, ErrText(st.Err))
-}
-
 func (a *App) renderOverviewCard(c *ui.Context, id string) {
 	openDevice := func() {
 		a.GoDevice(id, a.tabSignal(id).Peek())
@@ -173,7 +154,7 @@ func (a *App) renderOverviewCard(c *ui.Context, id string) {
 		if !ok {
 			return ""
 		}
-		v := a.readPhaseView(c, d)
+		v := a.phaseView(c, d)
 		if v.Word == "" {
 			return d.shortName()
 		}
@@ -194,7 +175,7 @@ func (a *App) renderOverviewCard(c *ui.Context, id string) {
 		if !ok {
 			return cardMode{}
 		}
-		v := a.readPhaseView(c, d)
+		v := a.phaseView(c, d)
 		return cardMode{
 			exists:    true,
 			dead:      v.Dead,
@@ -357,6 +338,7 @@ func (a *App) renderOverviewCardLiveBody(d dev, v uikit.DevicePhaseView) {
 
 			ui.Row().Style(
 				s.Width(s.Fill),
+				s.Height(46),
 				s.Align(s.Center),
 				s.Justify(s.SpaceBetween),
 				s.Gap(10),
@@ -436,11 +418,12 @@ func (a *App) renderOverviewCardLiveBody(d dev, v uikit.DevicePhaseView) {
 
 			ui.Row().Style(
 				s.Width(s.Fill),
-				s.Align(s.Baseline),
+				s.Height(46),
+				s.Align(s.Center),
 				s.Justify(s.SpaceBetween),
 				s.Gap(10),
 			).Children(func() {
-				ui.Row().Style(s.Align(s.Baseline), s.Gap(5)).Children(func() {
+				ui.Row().Style(s.Align(s.Baseline), s.Gap(6)).Children(func() {
 					ui.Text(fmtWatts(total)).Style(
 						theme.HeroNumberStyle(38),
 						s.TextColor(theme.Ink.Text),
@@ -453,18 +436,17 @@ func (a *App) renderOverviewCardLiveBody(d dev, v uikit.DevicePhaseView) {
 						s.TextColor(theme.Ink.TextSecondary),
 						s.SingleLine(true),
 					)
+					if d.m.RatedW > 0 {
+						ui.Text(fmt.Sprintf("/ %.0f W", d.m.RatedW)).Style(
+							theme.StMono,
+							s.FontSize(13),
+							s.FontWeight(theme.WeightMedium),
+							s.TextColor(theme.Ink.TextMuted),
+							s.NoShrink(true),
+							s.SingleLine(true),
+						)
+					}
 				})
-
-				if d.m.RatedW > 0 {
-					ui.Text(fmt.Sprintf("/ %.0f W", d.m.RatedW)).Style(
-						theme.StMono,
-						s.FontSize(13),
-						s.FontWeight(theme.WeightMedium),
-						s.TextColor(theme.Ink.TextMuted),
-						s.NoShrink(true),
-						s.SingleLine(true),
-					)
-				}
 			})
 
 			ports := d.ports()

@@ -160,7 +160,7 @@ func (a *App) mountSidebarDeviceRow(c *ui.Context, id string) {
 			if !ok {
 				return ""
 			}
-			v := a.readPhaseView(c, d)
+			v := a.phaseView(c, d)
 			if v.Word == "" {
 				return d.shortName()
 			}

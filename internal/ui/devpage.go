@@ -123,6 +123,11 @@ func (a *App) renderDevicePage(c *ui.Context, deviceID string) {
 									return
 								}
 								v := a.phaseView(c, cur)
+								// When Live tab shows the dead-state canvas, avoid duplicating
+								// the exact same phase word in the page header pill (U-08).
+								if tabSig.Get() == TabLive && v.Dead {
+									return
+								}
 								uikit.StatusBadge(v.Word, v.Tone, v.Icon)
 							})
 						})

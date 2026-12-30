@@ -259,10 +259,14 @@ func (a *App) renderSettingsPage(c *ui.Context) {
 		ui.Column().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
 			ui.Column().Style(
 				s.Width(s.Fill),
-				s.MaxWidth(theme.SettingsMaxW),
+				s.MaxWidth(theme.ContentMaxW),
 				s.Padding(16, 28, 40, 28),
-				s.Gap(22),
 			).Children(func() {
+				ui.Column().Style(
+					s.Width(s.Fill),
+					s.MaxWidth(theme.SettingsMaxW),
+					s.Gap(22),
+				).Children(func() {
 				ui.DynamicOn(a.LocaleVer.Get, func(_ uint64) {
 					title := locales.NavSettings()
 					ui.Text(title).Style(
@@ -602,6 +606,7 @@ func (a *App) renderSettingsPage(c *ui.Context) {
 							}, cardsList)
 						})
 					})
+				})
 				})
 			})
 		})

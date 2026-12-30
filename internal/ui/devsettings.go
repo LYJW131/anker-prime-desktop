@@ -113,22 +113,22 @@ func (a *App) renderDeviceSettings(c *ui.Context, d dev) {
 
 			// Keep Connected row.
 			uikit.SettingsRow(locales.DevKeepConnected(), "", stacked, func() {
-				uikit.Toggle(enabledSig, locales.DevKeepConnected(), func(on bool) {
+				uikit.Toggle(enabledSig, "", func(on bool) {
 					a.SetEnabled(deviceID, on)
-				})
+				}).Label(locales.DevKeepConnected())
 			})
 
 			// Disconnect While Idle row (only on models supporting idle sleep).
 			if d.m.IdleSleep {
 				uikit.SettingsDivider()
 				uikit.SettingsRow(locales.DevIdleSleep(), "", stacked, func() {
-					uikit.Toggle(idleSleepSig, locales.DevIdleSleep(), func(on bool) {
+					uikit.Toggle(idleSleepSig, "", func(on bool) {
 						a.apply(func(n *settings.Settings) {
 							if sd, ok := n.Device(deviceID); ok {
 								sd.IdleSleep = on
 							}
 						})
-					})
+					}).Label(locales.DevIdleSleep())
 				})
 			}
 
@@ -138,8 +138,8 @@ func (a *App) renderDeviceSettings(c *ui.Context, d dev) {
 			uikit.SettingsRow(locales.DevConnection(), "", stacked, func() {
 				uikit.ButtonRooms(
 					func() string {
-						d.st.Ver.Get()
-						if isDevConnActive(d.st.Status.Phase) {
+						v := a.phaseView(c, d)
+						if isDevConnActive(v.Phase) {
 							return locales.ConnDisconnect()
 						}
 						return locales.ConnConnect()

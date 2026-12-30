@@ -73,6 +73,8 @@ type Device struct {
 
 	// Ver increments whenever this device's Status, telemetry, or Watts change.
 	Ver *ui.Signal[uint64]
+	// ShownPhase is the anti-flash display phase kept in sync by the UI layer.
+	ShownPhase *ui.Signal[link.Phase]
 }
 
 // Notify wakes views subscribed to this device's telemetry.
@@ -130,7 +132,10 @@ func (s *Store) SetClock(now func() time.Time) { s.now = now }
 func (s *Store) Device(id string) *Device {
 	d, ok := s.Devices[id]
 	if !ok {
-		d = &Device{Ver: ui.NewSignal[uint64](0)}
+		d = &Device{
+			Ver:        ui.NewSignal[uint64](0),
+			ShownPhase: ui.NewSignal(link.PhaseOff),
+		}
 		s.Devices[id] = d
 	}
 	return d

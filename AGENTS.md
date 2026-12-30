@@ -18,8 +18,11 @@ README.md has the layout; docs/adding-a-device.md the path for a new model.
 - Every model is one entry in `internal/model#Models` with a decoder
   registered in `internal/device#decoders`. Views and the backend read
   capabilities from the model, never from a model number.
-- Store fields change only on the UI thread. Link goroutines hand results to
-  the backend's callbacks, which `Store.Post` them (`internal/backend#newLink`).
+- Store fields and reactive MyGo 1.0 signals change only on the UI thread.
+  Link goroutines hand results to the backend's callbacks, which `Store.Post`
+  them (`internal/backend#newLink`). Views live in `internal/ui` on top of
+  `internal/ui/theme` (paint-time `style.LightDark` tokens) and
+  `internal/ui/uikit` (shared controls, motion, and telemetry).
 - Nothing touches the Bluetooth stack (CoreBluetooth, WinRT, BlueZ) until
   `ble.NewCentral`: tests never raise the permission prompt. No cgo:
   `CGO_ENABLED=0` builds everything. Code above `internal/ble` is the same on
@@ -41,30 +44,36 @@ README.md has the layout; docs/adding-a-device.md the path for a new model.
 ## Release
 
 Bump `version` in `mygo.json`, add its section to `CHANGELOG.md` (the
-update window shows it), commit, then push the tag `v<version>`:
-`.github/workflows/release.yml` builds every platform, signs the updates
-with the `MYGO_UPDATER_PRIVATE_KEY` secret and publishes the release.
-Installed apps update from the latest release. The secret's key also lives
-in `~/Library/Application Support/mygo/update-keys` on lyjw's Mac; losing
-it strands installed apps.
+update window shows it), commit, then push the tag `v<version>` (or trigger
+`release.yml` via `workflow_dispatch`): `.github/workflows/release.yml`
+builds all six platform targets in parallel, signs and notarizes macOS builds
+with Apple Developer ID + `xcrun notarytool` (keychain profile `anker-notary`
+configured in `mygo.json`), verifies `codesign`/`spctl`/`stapler`, signs the
+update archives with `MYGO_UPDATER_PRIVATE_KEY`, computes `SHA256SUMS` once,
+uploads `update-*.json` manifests last, and publishes the release. Installed
+apps update from the latest release. The updater key lives in
+`~/Library/Application Support/mygo/update-keys` on lyjw's Mac; losing it
+strands installed apps.
 
-The macOS app is signed with a self-signed identity, "Anker Prime
-Desktop": the `MACOS_SIGNING_IDENTITY` secret in CI, the login Keychain and
-`~/Library/Application Support/mygo/codesign` on lyjw's Mac. macOS keeps an
-app's Bluetooth grant for one signing identity, so an ad-hoc or other
-build asks for it again.
+macOS releases require six repository secrets: `MACOS_SIGNING_IDENTITY`,
+`MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD`, `APPLE_NOTARY_KEY`,
+`APPLE_NOTARY_KEY_ID`, and `APPLE_NOTARY_ISSUER_ID`. Local `make app` passes
+`-skip-notarize` and picks an installed Developer ID Application identity (or
+the legacy self-signed `"Anker Prime Desktop"` identity, else `-`) so local
+rebuilds keep the macOS Bluetooth grant.
 
 ## Verify
 
 ```bash
-go vet ./... && go test ./...
-GOOS=windows go vet ./... && GOOS=linux go vet ./...
-debugger/.venv/bin/python tools/contract.py verify
-make app
-"build/darwin-arm64/Anker Prime Desktop.app/Contents/MacOS/Anker Prime Desktop" -demo -shots /tmp/anker-shots
+make check
+make shots-headless
 ```
 
-`make app` signs with the identity when the Keychain has it, so rebuilds
-keep the Bluetooth grant. Look at the shots in both themes (add `-lang en`, `-lang ja`). CoreBluetooth
-aborts a process without Bluetooth permission: run the built binary from a
-terminal that has it, or `open` the app, to test against real devices.
+`make check` runs `go vet ./...`, `go tool mygo vet`,
+`MYGO_CHECK_ACCESS=1 MYGO_CHECK_SCENE=1 go test ./...`, Windows/Linux cross
+`go vet`, `go tool mygo i18n check -generated`, and
+`python3 tools/contract.py verify`. For native macOS vibrancy verification,
+build with `make app` and run with `-demo -shots /tmp/anker-shots` (add
+`-lang en`, `-lang ja`). CoreBluetooth aborts a process without Bluetooth
+permission: run the built binary from a terminal that has it, or `open` the
+app, to test against real devices.
