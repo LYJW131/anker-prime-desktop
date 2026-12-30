@@ -154,14 +154,14 @@ func runHeadlessShots(opts Options, log *slog.Logger) error {
 		if err := shotMain(theme+"-03-charger-covers", 1280, 800, func() { view.GoDevice(charger, appui.TabCovers) }); err != nil {
 			return err
 		}
-		if err := shotMain(theme+"-04-charger-settings", 1280, 800, func() { view.GoDevice(charger, appui.TabSettings) }); err != nil {
+		if err := shotMain(theme+"-04-charger-settings", 1280, 1450, func() { view.GoDevice(charger, appui.TabSettings) }); err != nil {
 			return err
 		}
 		if err := shotMain(theme+"-05-powerbank", 1280, 800, func() { view.GoDevice(bank, appui.TabLive) }); err != nil {
 			return err
 		}
 		if !other {
-			if err := shotMain(theme+"-06-powerbank-settings", 1280, 800, func() { view.GoDevice(bank, appui.TabSettings) }); err != nil {
+			if err := shotMain(theme+"-06-powerbank-settings", 1280, 1750, func() { view.GoDevice(bank, appui.TabSettings) }); err != nil {
 				return err
 			}
 		}

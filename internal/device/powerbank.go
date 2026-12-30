@@ -2,6 +2,7 @@ package device
 
 import (
 	"encoding/binary"
+	"fmt"
 	"reflect"
 
 	"github.com/LYJW131/anker-prime-desktop/internal/ff09"
@@ -24,9 +25,10 @@ func (d *PowerBankDecoder) Reset() { d.State = NewPowerBank() }
 func (d *PowerBankDecoder) Snapshot() PowerBank { return d.State.Clone() }
 
 // Handles reports whether Apply decodes the command: the 0x0029 identity reply,
-// the 0x0200 snapshot and the 0x0300 push.
+// the 0x0030 dual-MCU firmware reply, the 0x0200 snapshot and the 0x0300 push.
 func (d *PowerBankDecoder) Handles(command uint16) bool {
-	return command == ff09.CmdIdentity || contains(pbSnapshotCommands, command) ||
+	return command == ff09.CmdIdentity || command == ff09.CmdFirmwareInfo ||
+		contains(pbSnapshotCommands, command) ||
 		contains(pbRealtimeCommands, command)
 }
 
@@ -44,6 +46,8 @@ func (d *PowerBankDecoder) Apply(command uint16, plain []byte) (changed bool) {
 	switch {
 	case command == ff09.CmdIdentity:
 		applyIdentity(&d.State.Identity, plain, false)
+	case command == ff09.CmdFirmwareInfo:
+		applyFirmwareInfo(&d.State.Identity, plain)
 	case contains(pbSnapshotCommands, command):
 		d.applySnapshot(plain)
 	default:
@@ -67,9 +71,20 @@ func pbPort(name string, b []byte) Port {
 		p.PowerW = float64(binary.LittleEndian.Uint16(b[5:])) / 10
 		p.Sampled = true
 		if len(b) >= 9 {
-			// [7] is the source role; [8] is 0x07 with a cable in the port,
-			// which separates "attached, nothing negotiated" from "empty".
-			p.Attached = b[8] == 0x07
+			// [7] is cable e-Marker capability (0x02=EPR-240W, 0xFF=none/sink).
+			// [8] is charging protocol code (0x07=PD, 0x00=none).
+			if label, ok := pbCableLabels[b[7]]; ok {
+				p.Cable = ptr(label)
+			}
+			proto := b[8]
+			p.Attached = proto != 0
+			if proto != 0 {
+				if label, ok := pbProtocolLabels[proto]; ok {
+					p.ChargingInfo = ptr(label)
+				} else {
+					p.ChargingInfo = ptr(fmt.Sprintf("0x%02X", proto))
+				}
+			}
 		}
 	}
 	p.refresh()
@@ -153,6 +168,11 @@ func (d *PowerBankDecoder) applySnapshot(plain []byte) {
 			mapped = pbTLVTimeLeft
 		case t.Type == pbSnapState:
 			mapped = pbTLVState
+		case t.Type == pbSnapFaultMask:
+			if v := ff09.ReadTypedValue(t.Value); v.HasInt {
+				s.FaultMask = intPtr(v.U)
+			}
+			continue
 		case t.Type == pbSnapPomoEnable:
 			if p := ff09.ReadTypedValue(t.Value).Payload; len(p) >= 3 {
 				s.PomodoroEnabled = ptr(p[0] != 0)
@@ -169,9 +189,59 @@ func (d *PowerBankDecoder) applySnapshot(plain []byte) {
 				s.ScreenBrightness = intPtr(v.U)
 			}
 			continue
+		case t.Type == pbSnapAutoLockPacked:
+			if v := ff09.ReadTypedValue(t.Value); v.HasInt {
+				s.AlwaysOnActive = ptr(v.U&0x80 != 0)
+				s.AutoLockIndex = ptr(int(v.U & 0x7F))
+			}
+			continue
 		case t.Type == pbSnapPomodoro:
 			if v := ff09.ReadTypedValue(t.Value); v.HasInt {
 				s.PomodoroSeconds = intPtr(v.U)
+			}
+			continue
+		case t.Type == pbSnapLanguage:
+			if v := ff09.ReadTypedValue(t.Value); v.HasInt {
+				s.Language = intPtr(v.U)
+			}
+			continue
+		case t.Type == pbSnapClockState:
+			if v := ff09.ReadTypedValue(t.Value); v.Tag == 0x04 && len(v.Payload) >= 2 {
+				flags := v.Payload[0]
+				s.ClockEnabled = ptr(flags&0x80 != 0)
+				s.ClockAlways = ptr(flags&0x40 != 0)
+				s.ClockCustom = ptr(flags&0x10 != 0)
+				s.ClockFormat12h = ptr(flags&0x08 != 0)
+				s.ClockStyle = ptr(int(v.Payload[1]))
+			}
+			continue
+		case t.Type == pbSnapChargingMode:
+			if v := ff09.ReadTypedValue(t.Value); v.HasInt {
+				s.ChargingMode = intPtr(v.U)
+			}
+			continue
+		case t.Type == pbSnapCustomModeSlot:
+			if v := ff09.ReadTypedValue(t.Value); v.HasInt {
+				if v.U == 0 {
+					s.CustomModeSlot = nil
+				} else {
+					s.CustomModeSlot = intPtr(v.U)
+				}
+			}
+			continue
+		case t.Type == pbSnapCustomText:
+			if v := ff09.ReadTypedValue(t.Value); v.Tag == 0x04 {
+				s.ClockCustomText = ptr(string(v.Payload))
+			}
+			continue
+		case t.Type == pbSnapClockMirror:
+			if v := ff09.ReadTypedValue(t.Value); v.Tag == 0x04 && len(v.Payload) >= 3 {
+				flags := v.Payload[0]
+				s.ClockEnabled = ptr(flags&0x80 != 0)
+				s.ClockAlways = ptr(flags&0x40 != 0)
+				s.ClockCustom = ptr(flags&0x10 != 0 || v.Payload[1] == 1)
+				s.ClockFormat12h = ptr(flags&0x08 != 0)
+				s.ClockStyle = ptr(int(v.Payload[2]))
 			}
 			continue
 		case t.Type >= pbSnapShiftFirst && t.Type <= pbSnapShiftLast:

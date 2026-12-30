@@ -19,7 +19,7 @@ Target device on which it was observed:
 | advertised name | `AJ7DLCH0F49600286` |
 | MAC | `7C:E9:13:78:CA:DA` |
 | CoreBluetooth address (this Mac) | `AABFD37C-5524-715F-1F3E-6B167D41ED4B` |
-| firmware | `v0.0.5.1`, re-verified on `v0.0.5.2` |
+| firmware | `v0.0.5.1`, `v0.0.5.2` (MCU) / `v1.7.0.7` (ESP32 via `0x0030`) |
 
 Product specs that the captures line up with: 220 W total output across 2x USB-C
 plus 1x USB-A, 100 W USB-C input (20 V / 5 A), and a Pogo-pin charging base —
@@ -28,37 +28,59 @@ at 99.4 W, and Anker documents that a bank on the A1902 base cannot output to
 other devices while charging, which matches those captures showing both USB-C
 ports as empty.
 
-## Snapshot-only settings
+## Snapshot-only settings (`0x0200`)
 
-`0x0200` carries settings the realtime stream does not. One is confirmed:
+`0x0200` carries every writable setting (unlike the A2687 charger, A110G does
+**not** echo settings in `0x0300`). All fields below were verified against live
+control writes on `v1.7.0.7` (`v0.0.5.2` MCU):
 
-| field | meaning | how |
+| field | meaning | how verified |
 |---|---|---|
-| `0xAC` | **Pomodoro timer, seconds** | read `1500` on the 25-minute default, then `1200` the moment 20 minutes was set in the app |
-| `0xE2` | `[enabled, seconds]` | repeats `0xAC` behind a flag byte |
+| `0xA2` | **ESP32 firmware version integer** | `1605` = `v1.6.0.5`, `1707` = `v1.7.0.7` (matches A2687 `1606`/`1610`) |
+| `0xA4` | **Fault / protection bitmask** | `0x0000` normal, `0x0004` (bit 2) when thermally limited |
+| `0xA8` | **Temperature 1 (°C)** | mirrors `0xBC` / `0x0300 0xAF` |
+| `0xA9` | **Battery health %** | held at `100` while brightness moved `0xAA` |
+| `0xAA` | **Screen brightness %** (`0..100`) | moved `100 → 60 → 30 → 100` on `0x0204` |
+| `0xAB` | **Packed timeout + always-on**: `(always_on << 7) \| timeout_idx` | moved `0x80..0x83` (`0x0203 A2`) and `0x80 ↔ 0x00` (`0x0203 A3`) |
+| `0xAC` | **Pomodoro timer, seconds** (`u16le`) | moved `1500 → 900 → 1200 → 1800 → 1500` on `0x0206 A2` |
+| `0xAD` | **Display language** (`0`=EN, `1`=ZH) | moved `1 ↔ 0` on `0x0202` |
+| `0xAE` | **Clock screensaver state** (10B): `byte[0]` (`bit7`=ON, `bit6`=Always, `bit4`=Custom, `bit3`=12h), `byte[1]` = style `0/1/2` | tracked all five `0x0207` sub-writes |
+| `0xAF` | **Charging mode** (`0`=Smart, `2`=Longevity, `3`=Custom) | moved `0 ↔ 2` and `0 ↔ 3` on `0x0205` |
+| `0xB1` | **Custom charging mode slot** (`0`=inactive, `1+`=active slot) | echoed `A7[0]=0x01` while `0xAF=0x03`, cleared to `0` on restore |
+| `0xC0` | **Custom clock display text** (`0..8` ASCII `[A-Za-z ]`, variable length) | tracked `"lyjw" → "ANKER" → "PRIME TE" → "lyjw"`; persists in flash after restoring Standard theme (`0x0200` total length varies 200–208 B) |
+| `0xE1` | **Clock screensaver mirror** (10B): `byte[0]` flags, `byte[1]` category (`0`=Standard, `1`=Custom), `byte[2]` standard theme `0/1/2` | XOR-matched `0xAE` on every `0x0207` transition |
+| `0xE2` | **Pomodoro mirror** `[enabled, seconds u16le]` | tracked `0x0206 A3` and `A2` |
 
-Still unidentified, with the values seen so far:
+Still unidentified: `0xA3` (constant `7` across months), `0xA5`/`0xB0` (`0`),
+and `0xBE` (`0x0300 0xB1`: `5 → 6 → 27`, likely cycle or boot counter). All
+remaining bytes of the 200–208 B authenticated `0x0200` snapshot are decoded.
 
-| field | value | note |
+## Control commands (`grp=0x0F` → `grp=0x11` ACK `00 A1 01 31`)
+
+All commands below were verified end-to-end on `v1.7.0.7` (`v0.0.5.2` MCU).
+Note that `0x0206` and `0x021D` require a **typed 5-byte `FE 05 03 <epoch>`**,
+while the rest take bare 4-byte `FE 04 <epoch>`:
+
+| command | body (`A1 01 21 …` unless noted) | notes |
 |---|---|---|
-| `0xA2` | `1605` → `1707` | moves slowly and cumulatively; a lifetime counter of some kind |
-| `0xA3` | `7` | constant across every capture |
-| `0xA9` | `100` | **battery health**, whole percent |
-| `0xAA` | `100` → `30` | **screen brightness**, matching the app's slider |
-| `0xAB` | `0x80` | flag byte |
-| `0xE0` | `0x3F` → `7FFFFFFF` | the firmware update widened this from 1 byte to 4 |
-| `0xBE` | `5` → `6` | increments across sessions |
+| `0x0030` | `A1(4):<ep> A2(40):<uid>` | Dual-MCU firmware query (`v0.0.5.2` / `v1.7.0.7`, `A110G_mcu` / `A110G_esp32`) |
+| `0x0200` | `A2(3):04"CN" A3(41):04<uid> F0(5):03 00000000 FE(4)` (64B) | Authenticated snapshot request (switches session RX to `enc=1`) |
+| `0x0202` | `A2(2):01 <0=EN,1=ZH> FE(4)` | Display language (`0xAD`) |
+| `0x0203` | `A2(2):01 <0=30s,1=1m,2=5m,3=30m> FE(4)` or `A3(2):01 <always_on 0/1> FE(4)` | Auto-lock & always-on while active (`0xAB`) |
+| `0x0204` | `A2(2):01 <0..100> FE(4)` | Screen brightness % (`0xAA`) |
+| `0x0205` | `A2(2):01 <0=Smart,2=Longevity,3=Custom>` [`A7(8):04 <slot><flags><c1_out><c1_in><c2_out><c2_in><a_out>`] `FE(4)` | Charging mode (`0xAF`, `0xB1`); budgets: C1/C2 out 20–140W, in 20–80W, A out 18–22W, Σout≤220W, Σin≤100W |
+| `0x0206` | `A3(2):01 <0/1> FE(5):03<ep>` or `A2(3):02 <sec u16le> FE(5):03<ep>` | Pomodoro switch & duration 5–120m (`0xAC`, `0xE2`) |
+| `0x0207` | `A2(2):01<en>` / `A3(2):01 00 A4(5):04<style u32le>` / `A3(2):01 01 A8(1+N):04<ascii>` / `A5(2):01<always>` / `A9(2):01<12h>` + `FE(4)` | Clock screensaver switch, standard theme 1–3 (`0..2`), custom display text (1–8 ASCII `[A-Za-z ]`), effective time, 12/24h format (`0xAE`, `0xC0`, `0xE1`) |
+| `0x021D` | `A2(5):04 <c1 u16le><c2 u16le> FE(5):03<ep>` | C1/C2 protocol mask (`bit0=UFCS`, `bit1=SCP`, default `0x0003`) |
+| `0x0223` | *(RX push every 120 s, 15B)* | Periodic region/heartbeat (`A2="CN"`, `A3=8`) |
 
-`0xA9` and `0xAA` were separated by moving one of them. Both read 100 in all
-eleven captures, and the app reports battery health as 100% — which fit either
-equally, so no amount of re-reading the captures could have decided it. Setting
-screen brightness to 30 in the app moved `0xAA` to 30 and left `0xA9` at 100.
+## Telemetry encryption depends on session auth
 
-`0xA3` stays unidentified. Cycle count is the obvious guess and 7 is plausible
-for a nearly new bank, but nothing observable has moved it, so it is a guess.
-
-Untested hardware path: the 150 W A1903 base, which unlike the 100 W A1902
-allows output while the bank is docked.
+When the 9-byte unauthenticated `0x0200` probe is used without `0x0027`, the
+bank pushes plaintext `0x0200`/`0x0300` (`enc=0`). When the official 64-byte
+authenticated `0x0200` is used after `0x0027`, **100% of frames (`0x0200`,
+`0x0300`, `0x0223`, and all write ACKs) are encrypted (`enc=1`)**. Always branch
+decryption on each frame's `0x40` flag.
 
 ## Firmware
 
@@ -304,12 +326,14 @@ The remaining bytes:
   keeps whatever it last carried instead of resetting: C1 still read `91.3 W`
   minutes after the laptop came off, matching its final live reading exactly.
   Never read this slot without checking the mode byte first.
-- **`[8]` is an attach flag** — `00` empty, `07` with a cable in the port. True
-  both under a 90 W load and for the idle 5 V cable on C2, which is the only way
-  to tell "cable attached, nothing negotiated" from "empty".
-- **`[7]` tracks the source role** — `02` whenever the port is outputting, `FF`
-  whenever it is drawing in or attached but idle. Seen on both C ports in both
-  roles, including one capture with C1 taking input and C2 sourcing at once.
+- **`[7]` is cable e-Marker capability** — `0x02` = `EPR-240W MAX` (matching the
+  app's `端口信息` page), `0xFF` when empty, idle, or sinking (`mode == 2`,
+  because a USB-PD Sink is not VCONN source and cannot query the cable e-Marker).
+  Earlier notes misread this as a generic "source role" flag because all source
+  tests used 240 W EPR cables.
+- **`[8]` is the negotiated charging protocol code** — `0x00` empty/none,
+  `0x07` = `PD` (matching `端口信息`). Treat `b[8] != 0` as attached so non-PD
+  protocols are not missed.
 - **`[9:13]`** stayed `FF FF FF FF` even with a laptop attached and drawing 90 W.
   It is the same slot the charger uses for VID/PID, so this firmware appears
   simply not to report what is plugged in — unlike the A2687.
@@ -340,6 +364,5 @@ one candidate cause fixed (no power flowing, in every sample) and vary the other
 
 ## Safety
 
-Read-only. The writes this tool makes are the session handshake plus the
-`0x0200` status read. No setting is changed, and no control command is
-implemented.
+Read and write controls are verified against hardware (`0x0202`–`0x0207`,
+`0x021D`); the `status`/`watch` commands remain read-only.

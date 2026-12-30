@@ -176,6 +176,11 @@ func StatusDot(tone Tone, pulse bool) ui.Element {
 // Segmented builds a concentric segmented control with a smoothly gliding
 // active pill indicator and equal-width or natural-width segments.
 func Segmented(selected *ui.Signal[int], labels []string, a11yLabel string, onChange func(int)) ui.Element {
+	return SegmentedDisabled(selected, labels, a11yLabel, nil, onChange)
+}
+
+// SegmentedDisabled is Segmented with an optional reactive disabled predicate.
+func SegmentedDisabled(selected *ui.Signal[int], labels []string, a11yLabel string, disabled func() bool, onChange func(int)) ui.Element {
 	n := len(labels)
 	if n == 0 {
 		return ui.Box()
@@ -201,15 +206,25 @@ func Segmented(selected *ui.Signal[int], labels []string, a11yLabel string, onCh
 		total += segW
 	}
 
-	return ui.Box().Label(a11yLabel).Style(
+	outerStyle := []s.Attr{
 		s.Position(s.Relative),
-		s.Width(total+theme.PadSeg*2),
+		s.Width(total + theme.PadSeg*2),
 		s.Height(30),
 		s.Padding(theme.PadSeg),
 		s.Radius(theme.RadiusSeg),
 		s.Background(theme.Ink.Track),
 		s.NoShrink(true),
-	).Children(func() {
+	}
+	if disabled != nil {
+		outerStyle = append(outerStyle, s.Opacity(func() float32 {
+			if disabled() {
+				return 0.48
+			}
+			return 1
+		}))
+	}
+
+	return ui.Box().Label(a11yLabel).Style(outerStyle...).Children(func() {
 		// Sliding active thumb positioned concentrically inside PadSeg.
 		ui.Box().Style(
 			s.Position(s.Absolute),
@@ -241,7 +256,10 @@ func Segmented(selected *ui.Signal[int], labels []string, a11yLabel string, onCh
 			for i, lbl := range labels {
 				idx := i
 				w := widths[i]
-				ui.ButtonBase().Label(lbl).OnClick(func() {
+				btn := ui.ButtonBase().Label(lbl).OnClick(func() {
+					if disabled != nil && disabled() {
+						return
+					}
 					if selected.Peek() == idx {
 						return
 					}
@@ -249,7 +267,11 @@ func Segmented(selected *ui.Signal[int], labels []string, a11yLabel string, onCh
 					if onChange != nil {
 						onChange(idx)
 					}
-				}).Style(
+				})
+				if disabled != nil {
+					btn.Disabled(disabled)
+				}
+				btn.Style(
 					StPointer,
 					s.Width(w),
 					s.Height(s.Fill),

@@ -11,6 +11,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/LYJW131/anker-prime-desktop/internal/cover"
+	"github.com/LYJW131/anker-prime-desktop/internal/device"
 	"github.com/LYJW131/anker-prime-desktop/internal/link"
 	"github.com/LYJW131/anker-prime-desktop/internal/model"
 	"github.com/LYJW131/anker-prime-desktop/internal/settings"
@@ -40,6 +41,32 @@ type Backend interface {
 	AddCover(path string)
 	RemoveCover(id int)
 	RenameCover(id int, name string)
+
+	// Device control actions (dispatched over BLE by the real backend, simulated by demo).
+	SetBrightness(deviceID string, percent int)
+	SetAutoLock(deviceID string, idx int)
+	SetLanguage(deviceID string, lang int)
+	SetProtocolMask(deviceID string, masks []uint16)
+
+	SetPortSwitch(deviceID string, port int, enabled bool)
+	SetPortCountdown(deviceID string, port int, seconds uint32)
+	SetChargerMode(deviceID string, mode uint8, custom *device.CustomModeParams)
+	SetChargerFixedAlloc(deviceID string, preset uint8)
+	DeleteChargerCustomMode(deviceID string, profileID uint8)
+	SetScreenOrientation(deviceID string, orient uint8)
+	SetAutoRotate(deviceID string, enabled bool)
+	SetScreensaverEnabled(deviceID string, enabled bool)
+	FetchPortHistory(deviceID string)
+
+	SetAlwaysOnActive(deviceID string, enabled bool)
+	SetPowerBankMode(deviceID string, mode uint8, custom *device.PowerBankCustomModeParams)
+	SetPomodoroEnabled(deviceID string, enabled bool)
+	SetPomodoroSeconds(deviceID string, seconds uint16)
+	SetClockEnabled(deviceID string, enabled bool)
+	SetClockStyle(deviceID string, style uint32)
+	SetClockCustomText(deviceID string, text string)
+	SetClockAlways(deviceID string, always bool)
+	SetClockFormat12h(deviceID string, use12h bool)
 }
 
 // Shell connects the views to OS-level window, menu, dialog, and update services.

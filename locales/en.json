@@ -907,5 +907,383 @@
   "panelReconnect": "Reconnect",
   "@panelReconnect": {
     "description": "Compact action button on a disconnected device card in the menu bar panel."
+  },
+  "noticeControlFailed": "Setting wasn't applied",
+  "@noticeControlFailed": {
+    "description": "Toast shown when a device control BLE command fails."
+  },
+  "errCommandRejected": "The device refused command {command} (result {result})",
+  "@errCommandRejected": {
+    "description": "Error when a device rejects a control command.",
+    "placeholders": {
+      "command": {
+        "type": "String",
+        "example": "0x0206"
+      },
+      "result": {
+        "type": "String",
+        "example": "0x04"
+      }
+    }
+  },
+  "factChargingMode": "Charging Mode",
+  "@factChargingMode": {
+    "description": "Device facts row showing the active charging mode."
+  },
+  "factFirmwareMCU": "MCU Firmware",
+  "@factFirmwareMCU": {
+    "description": "Device about row showing the MCU firmware version."
+  },
+  "history6h": "6 hr",
+  "@history6h": {
+    "description": "6-hour port history range toggle label."
+  },
+  "historyLoading": "Loading 6-hour history…",
+  "@historyLoading": {
+    "description": "Placeholder text while fetching 6-hour port history."
+  },
+  "historyEmpty": "No 6-hour history yet",
+  "@historyEmpty": {
+    "description": "Placeholder text when 6-hour port history has no samples."
+  },
+  "portPowerLabel": "{port} output",
+  "@portPowerLabel": {
+    "description": "Accessible label for a port output power switch.",
+    "placeholders": {
+      "port": {
+        "type": "String",
+        "example": "USB-C1"
+      }
+    }
+  },
+  "portStateOff": "Output turned off",
+  "@portStateOff": {
+    "description": "Port card message when its output switch is turned off."
+  },
+  "portTimer": "Timer",
+  "@portTimer": {
+    "description": "Compact label for a port auto-off countdown button when idle."
+  },
+  "portTimerLabel": "{port} auto-off timer",
+  "@portTimerLabel": {
+    "description": "Accessible label for a port countdown timer button.",
+    "placeholders": {
+      "port": {
+        "type": "String",
+        "example": "USB-C1"
+      }
+    }
+  },
+  "timerOff": "Off",
+  "@timerOff": {
+    "description": "Menu item that disables a port auto-off countdown."
+  },
+  "timer30m": "30 min",
+  "@timer30m": {
+    "description": "Port auto-off countdown preset."
+  },
+  "timer1h": "1 hour",
+  "@timer1h": {
+    "description": "Port auto-off countdown preset."
+  },
+  "timer2h": "2 hours",
+  "@timer2h": {
+    "description": "Port auto-off countdown preset."
+  },
+  "timer3h": "3 hours",
+  "@timer3h": {
+    "description": "Port auto-off countdown preset."
+  },
+  "coversDisplay": "Screensaver Display",
+  "@coversDisplay": {
+    "description": "Toggle enabling or disabling screensaver display on the charger."
+  },
+  "devCharging": "Charging",
+  "@devCharging": {
+    "description": "Device settings section for charging mode controls."
+  },
+  "devChargingMode": "Charging Mode",
+  "@devChargingMode": {
+    "description": "Device settings row for selecting charging mode."
+  },
+  "modeAI2": "AI 2.0",
+  "@modeAI2": {
+    "description": "Charger AI 2.0 charging mode."
+  },
+  "modeStandard": "Standard",
+  "@modeStandard": {
+    "description": "Charger standard fixed allocation mode."
+  },
+  "modeCustom": "Custom",
+  "@modeCustom": {
+    "description": "Custom power distribution mode."
+  },
+  "modeSmart": "Smart",
+  "@modeSmart": {
+    "description": "Power bank smart dynamic charging mode."
+  },
+  "modeLongevity": "Longevity",
+  "@modeLongevity": {
+    "description": "Power bank battery longevity charging mode."
+  },
+  "devPowerPriority": "Fixed Allocation",
+  "@devPowerPriority": {
+    "description": "Standard mode sub-row for choosing fixed port allocation preset."
+  },
+  "allocC1Priority": "C1 Priority",
+  "@allocC1Priority": {
+    "description": "Charger standard allocation preset prioritizing USB-C1."
+  },
+  "allocDualLaptop": "Dual Laptop",
+  "@allocDualLaptop": {
+    "description": "Charger standard allocation preset for two laptops."
+  },
+  "devAutoExit": "Auto-Exit",
+  "@devAutoExit": {
+    "description": "Toggle in custom charging mode to exit automatically."
+  },
+  "customTotal": "Total {sum} / {max} W",
+  "@customTotal": {
+    "description": "Total wattage budget summary in custom charging mode.",
+    "placeholders": {
+      "sum": {
+        "type": "int",
+        "example": "160"
+      },
+      "max": {
+        "type": "int",
+        "example": "160"
+      }
+    }
+  },
+  "customApply": "Apply",
+  "@customApply": {
+    "description": "Button applying custom charging mode wattage caps."
+  },
+  "customDelete": "Delete",
+  "@customDelete": {
+    "description": "Button deleting the saved custom charging mode profile."
+  },
+  "devDisplay": "Display",
+  "@devDisplay": {
+    "description": "Device settings section for screen and language controls."
+  },
+  "devAutoLock": "Auto-Lock",
+  "@devAutoLock": {
+    "description": "Device settings row for screen auto-lock timeout."
+  },
+  "lock30s": "30s",
+  "@lock30s": {
+    "description": "30-second auto-lock option."
+  },
+  "lock1m": "1m",
+  "@lock1m": {
+    "description": "1-minute auto-lock option."
+  },
+  "lock5m": "5m",
+  "@lock5m": {
+    "description": "5-minute auto-lock option."
+  },
+  "lock30m": "30m",
+  "@lock30m": {
+    "description": "30-minute auto-lock option."
+  },
+  "lock12h": "12h",
+  "@lock12h": {
+    "description": "12-hour auto-lock option."
+  },
+  "devAlwaysOnActive": "Keep On While Active",
+  "@devAlwaysOnActive": {
+    "description": "Power bank display toggle to stay awake while charging or discharging."
+  },
+  "devAutoRotate": "Auto-Rotate",
+  "@devAutoRotate": {
+    "description": "Charger screen auto-rotation toggle."
+  },
+  "devOrientation": "Screen Orientation",
+  "@devOrientation": {
+    "description": "Charger manual screen orientation selector."
+  },
+  "orientUp": "Up",
+  "@orientUp": {
+    "description": "0-degree upright screen orientation."
+  },
+  "orientLeft": "Left",
+  "@orientLeft": {
+    "description": "90-degree CCW screen orientation."
+  },
+  "orientDown": "Down",
+  "@orientDown": {
+    "description": "180-degree upside-down screen orientation."
+  },
+  "orientRight": "Right",
+  "@orientRight": {
+    "description": "90-degree CW screen orientation."
+  },
+  "devLanguage": "Device Language",
+  "@devLanguage": {
+    "description": "Device on-screen UI language selector."
+  },
+  "devClockTimer": "Clock & Timer",
+  "@devClockTimer": {
+    "description": "Power bank settings section grouping clock screensaver and Pomodoro timer."
+  },
+  "devClock": "Clock Screensaver",
+  "@devClock": {
+    "description": "Power bank settings section for the clock screensaver."
+  },
+  "clockStyle": "Clock Style",
+  "@clockStyle": {
+    "description": "Power bank clock screensaver style row."
+  },
+  "clockTheme1": "Theme 1",
+  "@clockTheme1": {
+    "description": "Clock theme 1."
+  },
+  "clockTheme2": "Theme 2",
+  "@clockTheme2": {
+    "description": "Clock theme 2."
+  },
+  "clockTheme3": "Theme 3",
+  "@clockTheme3": {
+    "description": "Clock theme 3."
+  },
+  "clockCustom": "Custom Text",
+  "@clockCustom": {
+    "description": "Custom clock display text theme."
+  },
+  "clockFormat": "Time Format",
+  "@clockFormat": {
+    "description": "Power bank clock 12/24-hour format row."
+  },
+  "clock24h": "24-Hour",
+  "@clock24h": {
+    "description": "24-hour clock format."
+  },
+  "clock12h": "12-Hour",
+  "@clock12h": {
+    "description": "12-hour clock format."
+  },
+  "clockEffective": "Active When",
+  "@clockEffective": {
+    "description": "Power bank clock effective-time row."
+  },
+  "clockSelfCharge": "Charging Only",
+  "@clockSelfCharge": {
+    "description": "Show clock screensaver only while self-charging."
+  },
+  "clockAlways": "Always",
+  "@clockAlways": {
+    "description": "Show clock screensaver always."
+  },
+  "devPomodoro": "Pomodoro Timer",
+  "@devPomodoro": {
+    "description": "Power bank settings section for the Pomodoro countdown."
+  },
+  "pomoDuration": "Duration",
+  "@pomoDuration": {
+    "description": "Pomodoro countdown duration row."
+  },
+  "pomoMinutes": "{min} min",
+  "@pomoMinutes": {
+    "description": "Pomodoro duration readout in minutes.",
+    "placeholders": {
+      "min": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  },
+  "devProtocols": "Charging Protocols",
+  "@devProtocols": {
+    "description": "Device settings section for per-port fast-charge protocol toggles."
+  },
+  "protoPort": "Port",
+  "@protoPort": {
+    "description": "Port selector row inside charging protocols."
+  },
+  "protoPPSLimit": "PD 12V and PPS allow up to 3 active per port.",
+  "@protoPPSLimit": {
+    "description": "One-line note explaining the firmware 3-of-4 PD/PPS cap."
+  },
+  "protoApply": "Save Protocols",
+  "@protoApply": {
+    "description": "Button writing the protocol masks to the device."
+  },
+  "protoPD12V": "PD 12V",
+  "@protoPD12V": {
+    "description": "USB PD 12V protocol toggle."
+  },
+  "protoPPS511": "5–11V PPS",
+  "@protoPPS511": {
+    "description": "5-11V PPS protocol toggle."
+  },
+  "protoPPS516": "5–16V PPS",
+  "@protoPPS516": {
+    "description": "5-16V PPS protocol toggle."
+  },
+  "protoPPS4521": "4.5–21V PPS",
+  "@protoPPS4521": {
+    "description": "4.5-21V PPS protocol toggle."
+  },
+  "customOutputBudget": "Output {sum} / {max} W",
+  "@customOutputBudget": {
+    "description": "Output wattage budget summary in power bank custom mode.",
+    "placeholders": {
+      "sum": {
+        "type": "int",
+        "example": "220"
+      },
+      "max": {
+        "type": "int",
+        "example": "220"
+      }
+    }
+  },
+  "customInputBudget": "Input {sum} / {max} W",
+  "@customInputBudget": {
+    "description": "Input wattage budget summary in power bank custom mode.",
+    "placeholders": {
+      "sum": {
+        "type": "int",
+        "example": "100"
+      },
+      "max": {
+        "type": "int",
+        "example": "100"
+      }
+    }
+  },
+  "portOutputLabel": "{port} Output",
+  "@portOutputLabel": {
+    "description": "Slider label for a port's custom output limit.",
+    "placeholders": {
+      "port": {
+        "type": "String",
+        "example": "USB-C1"
+      }
+    }
+  },
+  "portInputLabel": "{port} Input",
+  "@portInputLabel": {
+    "description": "Slider label for a port's custom input limit.",
+    "placeholders": {
+      "port": {
+        "type": "String",
+        "example": "USB-C1"
+      }
+    }
+  },
+  "clockCustomText": "Display Text",
+  "@clockCustomText": {
+    "description": "Row label for the power bank custom clock screensaver text."
+  },
+  "clockCustomPlaceholder": "Up to 8 letters",
+  "@clockCustomPlaceholder": {
+    "description": "Placeholder inside the custom display text input."
+  },
+  "clockCustomHelp": "Letters and spaces only, up to 8 characters.",
+  "@clockCustomHelp": {
+    "description": "One-line validation note for power bank custom display text."
   }
 }

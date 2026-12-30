@@ -8,12 +8,14 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [],
     "state_code": null,
     "thermal_state": null,
     "thermal_limited": false,
+    "fault_mask": null,
     "battery_percent": null,
     "charging": null,
     "time_left_hours": null,
@@ -26,7 +28,18 @@
     "pomodoro_seconds": null,
     "pomodoro_enabled": null,
     "battery_health_percent": null,
-    "screen_brightness": null
+    "screen_brightness": null,
+    "auto_lock_index": null,
+    "always_on_active": null,
+    "language": null,
+    "charging_mode": null,
+    "custom_mode_slot": null,
+    "clock_enabled": null,
+    "clock_always": null,
+    "clock_format_12h": null,
+    "clock_custom": null,
+    "clock_style": null,
+    "clock_custom_text": null
    }
   },
   {
@@ -35,6 +48,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -49,9 +63,13 @@
       "current_a": 3.4,
       "power_w": 68.5,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -66,7 +84,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -81,12 +103,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": null,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.78,
     "charging": true,
     "time_left_hours": 0,
@@ -106,14 +133,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -122,6 +164,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -136,9 +179,13 @@
       "current_a": 3.4,
       "power_w": 68.5,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -153,7 +200,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -168,12 +219,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.78,
     "charging": true,
     "time_left_hours": 0,
@@ -193,14 +249,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -209,6 +280,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -223,9 +295,13 @@
       "current_a": 3.4,
       "power_w": 69.6,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -240,7 +316,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -255,12 +335,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.81,
     "charging": true,
     "time_left_hours": 0,
@@ -280,14 +365,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -296,6 +396,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -310,9 +411,13 @@
       "current_a": 3.4,
       "power_w": 69.7,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -327,7 +432,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -342,12 +451,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.83,
     "charging": true,
     "time_left_hours": 0,
@@ -367,14 +481,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -383,6 +512,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -397,9 +527,13 @@
       "current_a": 3.4,
       "power_w": 69.8,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -414,7 +548,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -429,12 +567,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.86,
     "charging": true,
     "time_left_hours": 0,
@@ -454,14 +597,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -470,6 +628,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -484,9 +643,13 @@
       "current_a": 3.4,
       "power_w": 69.8,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -501,7 +664,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -516,12 +683,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.88,
     "charging": true,
     "time_left_hours": 0,
@@ -541,14 +713,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -557,6 +744,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -571,9 +759,13 @@
       "current_a": 3.4,
       "power_w": 69.7,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -588,7 +780,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -603,12 +799,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.91,
     "charging": true,
     "time_left_hours": 0,
@@ -628,14 +829,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -644,6 +860,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -658,9 +875,13 @@
       "current_a": 3.4,
       "power_w": 69.9,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -675,7 +896,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -690,12 +915,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.93,
     "charging": true,
     "time_left_hours": 0,
@@ -715,14 +945,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -731,6 +976,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -745,9 +991,13 @@
       "current_a": 3.4,
       "power_w": 69.7,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -762,7 +1012,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -777,12 +1031,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.96,
     "charging": true,
     "time_left_hours": 0,
@@ -802,14 +1061,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -818,6 +1092,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -832,9 +1107,13 @@
       "current_a": 3.4,
       "power_w": 69.8,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -849,7 +1128,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -864,12 +1147,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 29.98,
     "charging": true,
     "time_left_hours": 0,
@@ -889,14 +1177,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -905,6 +1208,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -919,9 +1223,13 @@
       "current_a": 3.4,
       "power_w": 69.7,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -936,7 +1244,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -951,12 +1263,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.0,
     "charging": true,
     "time_left_hours": 0,
@@ -976,14 +1293,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -992,6 +1324,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1006,9 +1339,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1023,7 +1360,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1038,12 +1379,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.02,
     "charging": true,
     "time_left_hours": 0,
@@ -1063,14 +1409,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1079,6 +1440,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1093,9 +1455,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1110,7 +1476,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1125,12 +1495,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.05,
     "charging": true,
     "time_left_hours": 0,
@@ -1150,14 +1525,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1166,6 +1556,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1180,9 +1571,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1197,7 +1592,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1212,12 +1611,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.07,
     "charging": true,
     "time_left_hours": 0,
@@ -1237,14 +1641,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1253,6 +1672,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1267,9 +1687,13 @@
       "current_a": 3.4,
       "power_w": 69.9,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1284,7 +1708,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1299,12 +1727,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.1,
     "charging": true,
     "time_left_hours": 0,
@@ -1324,14 +1757,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1340,6 +1788,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1354,9 +1803,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1371,7 +1824,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1386,12 +1843,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.13,
     "charging": true,
     "time_left_hours": 0,
@@ -1411,14 +1873,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1427,6 +1904,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1441,9 +1919,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1458,7 +1940,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1473,12 +1959,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.15,
     "charging": true,
     "time_left_hours": 0,
@@ -1498,14 +1989,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1514,6 +2020,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1528,9 +2035,13 @@
       "current_a": 3.4,
       "power_w": 69.9,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1545,7 +2056,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1560,12 +2075,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.18,
     "charging": true,
     "time_left_hours": 0,
@@ -1585,14 +2105,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1601,6 +2136,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1615,9 +2151,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1632,7 +2172,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1647,12 +2191,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.21,
     "charging": true,
     "time_left_hours": 0,
@@ -1672,14 +2221,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1688,6 +2252,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1702,9 +2267,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1719,7 +2288,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1734,12 +2307,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.23,
     "charging": true,
     "time_left_hours": 0,
@@ -1759,14 +2337,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1775,6 +2368,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1789,9 +2383,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1806,7 +2404,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1821,12 +2423,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.26,
     "charging": true,
     "time_left_hours": 0,
@@ -1846,14 +2453,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1862,6 +2484,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1876,9 +2499,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1893,7 +2520,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1908,12 +2539,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.28,
     "charging": true,
     "time_left_hours": 0,
@@ -1933,14 +2569,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -1949,6 +2600,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -1963,9 +2615,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -1980,7 +2636,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -1995,12 +2655,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.31,
     "charging": true,
     "time_left_hours": 0,
@@ -2020,14 +2685,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -2036,6 +2716,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -2050,9 +2731,13 @@
       "current_a": 3.4,
       "power_w": 70.0,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -2067,7 +2752,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -2082,12 +2771,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.33,
     "charging": true,
     "time_left_hours": 0,
@@ -2107,14 +2801,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -2123,6 +2832,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -2137,9 +2847,13 @@
       "current_a": 3.4,
       "power_w": 69.8,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -2154,7 +2868,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -2169,12 +2887,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.36,
     "charging": true,
     "time_left_hours": 0,
@@ -2194,14 +2917,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -2210,6 +2948,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -2224,9 +2963,13 @@
       "current_a": 3.4,
       "power_w": 69.4,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -2241,7 +2984,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -2256,12 +3003,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.38,
     "charging": true,
     "time_left_hours": 0,
@@ -2281,14 +3033,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -2297,6 +3064,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -2311,9 +3079,13 @@
       "current_a": 3.4,
       "power_w": 69.3,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -2328,7 +3100,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -2343,12 +3119,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.41,
     "charging": true,
     "time_left_hours": 0,
@@ -2368,14 +3149,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   },
   {
@@ -2384,6 +3180,7 @@
    "state": {
     "serial": "AJ7DLCH0F49600286",
     "firmware": "v0.0.5.1",
+    "esp32_firmware": null,
     "mac_address": "7C:E9:13:78:CA:DA",
     "label": "Charging",
     "ports": [
@@ -2398,9 +3195,13 @@
       "current_a": 3.4,
       "power_w": 69.6,
       "cable": null,
-      "charging_info": null,
+      "charging_info": "PD",
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "C2",
@@ -2415,7 +3216,11 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      {
       "name": "A",
@@ -2430,12 +3235,17 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      }
     ],
     "state_code": null,
     "thermal_state": 1,
     "thermal_limited": false,
+    "fault_mask": 0,
     "battery_percent": 30.43,
     "charging": true,
     "time_left_hours": 0,
@@ -2455,14 +3265,29 @@
      "cable": null,
      "charging_info": null,
      "device_name": null,
-     "vendor": null
+     "vendor": null,
+     "power_switch": null,
+     "countdown_active": null,
+     "countdown_total_sec": null,
+     "countdown_remaining_sec": null
     },
     "temperature_1_c": 42,
     "temperature_2_c": 43,
     "pomodoro_seconds": 1500,
     "pomodoro_enabled": true,
     "battery_health_percent": 100,
-    "screen_brightness": 100
+    "screen_brightness": 100,
+    "auto_lock_index": 0,
+    "always_on_active": true,
+    "language": 1,
+    "charging_mode": 0,
+    "custom_mode_slot": null,
+    "clock_enabled": true,
+    "clock_always": false,
+    "clock_format_12h": false,
+    "clock_custom": false,
+    "clock_style": 2,
+    "clock_custom_text": ""
    }
   }
  ]

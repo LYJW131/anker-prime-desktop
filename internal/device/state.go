@@ -22,9 +22,19 @@ func (c Charger) Clone() Charger {
 	c.Ports = slices.Clone(c.Ports)
 	c.ProductCode = clonePtr(c.ProductCode)
 	c.FirmwareTag = clonePtr(c.FirmwareTag)
+	c.AutoLockIndex = clonePtr(c.AutoLockIndex)
 	c.ScreenBrightness = clonePtr(c.ScreenBrightness)
+	c.ChargingMode = clonePtr(c.ChargingMode)
+	c.FixedAllocation = clonePtr(c.FixedAllocation)
+	c.ScreenOrientation = clonePtr(c.ScreenOrientation)
+	c.Language = clonePtr(c.Language)
+	c.AutoRotate = clonePtr(c.AutoRotate)
+	c.CustomModeSlot = clonePtr(c.CustomModeSlot)
+	c.CustomMode = clonePtr(c.CustomMode)
+	c.ScreensaverEnabled = clonePtr(c.ScreensaverEnabled)
 	c.ScreensaverID = clonePtr(c.ScreensaverID)
 	c.ScreensaverFlags = clonePtr(c.ScreensaverFlags)
+	c.BoardTempC = clonePtr(c.BoardTempC)
 	c.TotalOutputPowerW = clonePtr(c.TotalOutputPowerW)
 	for i := range c.Ports {
 		c.Ports[i] = c.Ports[i].clone()
@@ -48,6 +58,7 @@ func (p PowerBank) Clone() PowerBank {
 	}
 	p.StateCode = clonePtr(p.StateCode)
 	p.ThermalState = clonePtr(p.ThermalState)
+	p.FaultMask = clonePtr(p.FaultMask)
 	p.BatteryPercent = clonePtr(p.BatteryPercent)
 	p.TimeLeftHours = clonePtr(p.TimeLeftHours)
 	p.TimeLeftMinutes = clonePtr(p.TimeLeftMinutes)
@@ -59,12 +70,24 @@ func (p PowerBank) Clone() PowerBank {
 	p.PomodoroEnabled = clonePtr(p.PomodoroEnabled)
 	p.BatteryHealthPercent = clonePtr(p.BatteryHealthPercent)
 	p.ScreenBrightness = clonePtr(p.ScreenBrightness)
+	p.AutoLockIndex = clonePtr(p.AutoLockIndex)
+	p.AlwaysOnActive = clonePtr(p.AlwaysOnActive)
+	p.Language = clonePtr(p.Language)
+	p.ChargingMode = clonePtr(p.ChargingMode)
+	p.CustomModeSlot = clonePtr(p.CustomModeSlot)
+	p.ClockEnabled = clonePtr(p.ClockEnabled)
+	p.ClockAlways = clonePtr(p.ClockAlways)
+	p.ClockFormat12h = clonePtr(p.ClockFormat12h)
+	p.ClockCustom = clonePtr(p.ClockCustom)
+	p.ClockStyle = clonePtr(p.ClockStyle)
+	p.ClockCustomText = clonePtr(p.ClockCustomText)
 	return p
 }
 
 func (i Identity) clone() Identity {
 	i.Serial = clonePtr(i.Serial)
 	i.Firmware = clonePtr(i.Firmware)
+	i.ESP32Firmware = clonePtr(i.ESP32Firmware)
 	i.MACAddress = clonePtr(i.MACAddress)
 	i.Label = clonePtr(i.Label)
 	return i
@@ -76,6 +99,10 @@ func (p Port) clone() Port {
 	p.ChargingInfo = clonePtr(p.ChargingInfo)
 	p.DeviceName = clonePtr(p.DeviceName)
 	p.Vendor = clonePtr(p.Vendor)
+	p.PowerSwitch = clonePtr(p.PowerSwitch)
+	p.CountdownActive = clonePtr(p.CountdownActive)
+	p.CountdownTotalSec = clonePtr(p.CountdownTotalSec)
+	p.CountdownRemainSec = clonePtr(p.CountdownRemainSec)
 	return p
 }
 

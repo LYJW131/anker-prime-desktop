@@ -66,6 +66,11 @@ type Device struct {
 	Charger   *device.Charger
 	PowerBank *device.PowerBank
 
+	// PortHistory holds the charger's last fetched 6-hour 0x020C history.
+	PortHistory    *device.PortHistory
+	HistoryLoading bool
+	HistoryErr     error
+
 	// Watts is the headline power, one sample a second, newest last,
 	// for the sparkline: output for a charger, input minus output for a
 	// power bank.
@@ -280,6 +285,7 @@ const (
 	NoticeSettingsNotSaved                       // Err says why
 	NoticeDeviceAdded                            // Subject is its name
 	NoticeUserIDSaved
+	NoticeControlFailed                          // Err says why a device control write failed
 )
 
 // Errors of the account ID actions, which the views word.

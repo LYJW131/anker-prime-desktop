@@ -77,6 +77,7 @@ type specJSON struct {
 		InitialKey     string `json:"initial_key"`
 		InitialIV      string `json:"initial_iv"`
 		GCMAAD         string `json:"gcm_aad"`
+		FlagFragmented uint8  `json:"flag_fragmented"`
 		FlagEncrypted  uint8  `json:"flag_encrypted"`
 		FlagAck        uint8  `json:"flag_ack"`
 		GroupSession   uint8  `json:"group_session"`

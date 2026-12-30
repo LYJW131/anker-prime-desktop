@@ -63,14 +63,27 @@ func contains(set []uint16, v uint16) bool { return slices.Contains(set, v) }
 // applyIdentity merges a 0x0029 reply into id.
 func applyIdentity(id *Identity, plain []byte, charger bool) {
 	cur := ff09.Identity{
-		Serial:   deref(id.Serial),
-		Firmware: deref(id.Firmware),
-		MAC:      deref(id.MACAddress),
-		Label:    deref(id.Label),
+		Serial:        deref(id.Serial),
+		Firmware:      deref(id.Firmware),
+		ESP32Firmware: deref(id.ESP32Firmware),
+		MAC:           deref(id.MACAddress),
+		Label:         deref(id.Label),
 	}
 	cur.Apply0029(plain, charger)
 	id.Serial, id.Firmware = strPtr(cur.Serial), strPtr(cur.Firmware)
+	id.ESP32Firmware = strPtr(cur.ESP32Firmware)
 	id.MACAddress, id.Label = strPtr(cur.MAC), strPtr(cur.Label)
+}
+
+// applyFirmwareInfo merges a 0x0030 dual-MCU reply into id.
+func applyFirmwareInfo(id *Identity, plain []byte) {
+	cur := ff09.Identity{
+		Firmware:      deref(id.Firmware),
+		ESP32Firmware: deref(id.ESP32Firmware),
+	}
+	cur.Apply0030(plain)
+	id.Firmware = strPtr(cur.Firmware)
+	id.ESP32Firmware = strPtr(cur.ESP32Firmware)
 }
 
 func deref(s *string) string {

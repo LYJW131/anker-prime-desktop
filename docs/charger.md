@@ -18,7 +18,7 @@ out with the capture that caused it.
 | service | `0000ff09`, same as the whole Prime line |
 | serial | `ASHDJW7CF49200487` |
 | MAC | `7C:E9:13:77:C3:64` |
-| firmware observed | `v0.0.5.1` |
+| firmware observed | `v0.0.5.1`, `v0.0.5.2` (MCU) / `v1.6.1.0` (ESP32 via `0x0030`) |
 
 ## What differs from the power bank
 
@@ -87,16 +87,43 @@ one of the easier ways to produce a confidently wrong reading.
 ## Realtime frames
 
 Per-port telemetry arrives as type-`0x04` structs of
-`[mode, mV u16le, mA u16le, cW u16le]`.
+`[mode, mV u16le, mA u16le, cW u16le]`. On `v0.0.5.2` / `v1.6.1.0`, `0x0300` is
+196 bytes (adding `0xE2` = `01 00` before `0xFE` relative to `v0.0.5.1`'s 192
+bytes) and echoes every writable setting except `0x021D` protocol masks:
 
-| TLV | meaning |
-|---|---|
-| `0xA5` / `0xA6` / `0xA7` | port C1 / C2 / C3 telemetry struct |
-| `0xAC` / `0xAD` / `0xAE` | port C1 / C2 / C3 cable descriptor |
-| `0xB4` | per-port attached-device identity, 3 x (VID u16le, PID u16le) |
-| `0xB5` | per-port brand/model codes, 3 x 4 bytes |
+| TLV | meaning | echoes write |
+|---|---|---|
+| `0xA2` | ESP32 firmware integer (`1606` → `1610` for `v1.6.1.0`) | — |
+| `0xA5` / `0xA6` / `0xA7` | port C1 / C2 / C3 telemetry struct `[mode, mV, mA, cW]` | — |
+| `0xA8` | auto-lock timeout (`0`=30s, `1`=1m, `2`=5m, `3`=30m, `4`=12h) | `0x0203` |
+| `0xA9` | screen brightness `0..100` | `0x0204` |
+| `0xAA` | charging mode (`0`=AI 2.0, `1`=Standard, `2`=Custom) | `0x0206` |
+| `0xAB` | custom mode block `[active, auto_exit, c1_w, c2_w, c3_w, 00, 3b, 3b]` (watt caps sticky) | `0x0206` |
+| `0xAC` / `0xAD` / `0xAE` | port C1 / C2 / C3 12-byte control + countdown + cable struct (see below) | `0x0207`, `0x0209` |
+| `0xAF` | screen orientation (`0`=Up, `1`=Left, `2`=Down, `3`=Right) | `0x020B` |
+| `0xB0` | display language (`0`=EN, `1`=ZH, `2`=JA, `3`=DE; ~4.3 s reload latency) | `0x0202` |
+| `0xB1` | Standard-mode fixed allocation (`0`=C1 priority, `1`=Dual laptop) | `0x0205` |
+| `0xB2` | auto-rotate (`0`=OFF, `1`=ON) | `0x020D` |
+| `0xB3` | stored custom profile slot ID (`0xFF` when none) | `0x0206`, `0x020E` |
+| `0xB4` | per-port attached-device identity, 3 × (VID u16le, PID u16le) | — |
+| `0xB5` | per-port brand/model codes, 3 × 4 bytes | — |
+| `0xE1` | screensaver `[flags u16le, cover_id u16le, 6B zero]`; `flags & 0x0080` = display ON/OFF | `0x021F` |
+| `0xE2` | new in `v1.6.1.0` (`01 00`, static across captures) | — |
 
 Total output power is summed from the ports rather than read from a field.
+
+### Port control, countdown and cable struct (`0xAC` / `0xAD` / `0xAE`)
+
+The 12-byte payload after the `0x04` type tag is:
+
+```
+[0]    power_switch      0 = port OFF, 1 = port ON (0x0207)
+[1]    countdown_active  0 = OFF, 1 = running (0x0209)
+[2:6]  countdown_total   u32le seconds (default 300; sticky after cancel)
+[6:10] countdown_remain  u32le seconds (freezes after cancel; gate on [1] != 0)
+[10]   cable_capability  00=60W, 01=100W, 02=240W, 03=none
+[11]   fast_protocol     00=none, 01=Apple PD, 02=Samsung FC, 03=Samsung SFC
+```
 
 ### Cable and charging-protocol codes
 
@@ -140,28 +167,53 @@ numerically but not named.
 all-`0xFF` even with a 90 W laptop attached and drawing. That firmware appears
 not to report attached-device identity at all.
 
-## There is no temperature reading
+## Temperature, offline telemetry log (`0x021E`) and `0xAB`
 
-Worth stating plainly, because the charger looks like it should have one and the
-power bank does: **the A2687 does not report a numeric temperature.**
+**`0x0300` / `0x0200` do not report a numeric temperature.** `0xAB` once looked
+like temperature (`[…, 55, 105, 0, 59, 59]`), but activating custom mode `T1`
+(`65W / 65W / 30W`) on `v1.6.1.0` moved `0xAB` verbatim to
+`04 01 00 41 41 1E 00 3B 3B`, proving `0xAB` is the custom-mode watt-cap block
+(`[active, auto_exit, c1_w, c2_w, c3_w, 00, 3b, 3b]`, sticky after leaving or
+deleting custom mode).
 
-The upstream reverse-engineering notes settle it — no temperature field in the
-official `A2687DeviceInfo` model, none in the port-history model, and no
-temperature value parsed anywhere in the app's A2687 implementation. The
-Web BLE page has a `temperature: null` slot in its status object that is never
-assigned; it appears exactly twice in that file, once as the initializer and
-once inside a log string. A UI field that is always blank is easy to remember as
-a field that exists.
+However, **the charger does push an internal board temperature inside `0x021E`**,
+a Protobuf-encoded 2-second-interval historical telemetry ring buffer that
+starts streaming ~2 minutes into a session (when ciphertext+tag exceeds ~286 B,
+the firmware sets `cmd_hi` bit 7 `0x80` and splits it across frames with a
+1-byte `(part<<4)|total` header such as `0x12`/`0x22`). Each `A2..AB` sample
+carries `f1` (`fixed32` timestamp) and `f3` (ports `p1..p3` packed as 40-bit
+varints `(mV << 24) | (mA << 8) | temp_c_u8`, cooling `56 → 51 °C` after load
+removal).
 
-Six minutes of capture agrees: across 353 frames at a steady load, and against a
-second capture taken a day earlier at a different load, not one byte outside the
-port telemetry moved. `0xAB` looked promising — it decodes to `[…, 55, 105, 0,
-59, 59]`, and 55/59 °C is exactly what a charger under 89 W should read — but it
-is byte-identical across both captures. Plausible numbers are not evidence.
+Qualitative over-temperature protection still arrives as an error condition on
+`0x0301`.
 
-What the charger has instead is a **qualitative** over-temperature state. The
-app surfaces it as an error condition, roughly "abnormal device temperature
-detected, over-temperature protection will engage", rather than a value.
+## Control commands (`grp=0x0F` → `grp=0x11` ACK `00 A1 01 31`)
+
+All commands below were captured and verified end-to-end on `v1.6.1.0`
+(`v0.0.5.2` MCU) via same-session iOS PacketLogger traces:
+
+| command | body (`A1 01 21 …` unless noted) | notes |
+|---|---|---|
+| `0x0030` | `A1(4):<ep> A2(40):<uid>` (no `A1=21`) | Dual-MCU firmware query: returns `A1="v0.0.5.2"` (MCU), `A2="v1.6.1.0"` (ESP32), `A3="A2687"`, `A4="A2687_mcu"`, `A5="A2687_esp32"` |
+| `0x0202` | `A2(2):01 <0=EN,1=ZH,2=JA,3=DE> FE(4)` | Display language (`0xB0`, ~4.3 s reload) |
+| `0x0203` | `A2(2):01 <0=30s..4=12h> FE(4)` | Auto-lock timeout (`0xA8`) |
+| `0x0204` | `A2(2):01 <0..100> FE(4)` | Screen brightness % (`0xA9`) |
+| `0x0205` | `A2(2):01 <0=C1 prio,1=dual laptop> FE(4)` | Standard-mode fixed allocation (`0xB1`) |
+| `0x0206` | `A2(2):01 <0=AI2,1=Std,2=Custom> [A3(6):04 <id><autoExit><c1><c2><c3>] FE(4)` | Charging mode (`0xAA`, `0xAB`, `0xB3`). Custom activation may emit an intermediate `0x04` ACK before `0x00` (~120 ms later) |
+| `0x0207` | `A2(2):01 <port 0..2> A3(2):01 <0/1> FE(4)` | Per-port output power switch (`0xAC/AD/AE[0]`) |
+| `0x0209` | `A2(2):01 <port 0..2> A3(5):04 <sec u32le> FE(4)` | Per-port auto-off countdown (`0` cancels; `0xAC/AD/AE[1..9]`) |
+| `0x020B` | `A2(2):01 <0=Up,1=Left,2=Down,3=Right> FE(4)` | Screen orientation (`0xAF`) |
+| `0x020C` | `A2(2):01 <0=start,1=next> FE(4)` | 6-hour port history pagination (8×140B pages, 73 samples, 12B/slot = 3×`(mV, mA)`, `0xFFFF` sentinel; truncate final page to `A3` count) |
+| `0x020D` | `A2(2):01 <0/1> FE(4)` | Auto-rotate / gyroscope switch (`0xB2`) |
+| `0x020E` | `A2(2):01 <profile_id> FE(4)` | Delete stored custom profile (resets `0xB3` to `0xFF`) |
+| `0x021D` | `A2(7):04 <c1 u16le><c2 u16le><c3 u16le>` (**no `FE`**) | Per-port fast-charge protocol mask (not echoed in `0x0300`): `bit0=UFCS`, `bit1=SCP`, `bit2=PD 12V`, `bit3=5-11V PPS`, `bit4=5-16V PPS`, `bit5=4.5-21V PPS` (default `0x003B`) |
+| `0x021F` | `A2(2):01 <0/1> FE(5):03 <ep>` (14B) | Screensaver display ON/OFF (`0xE1` bit 7 `0x0080`); 47B form selects custom cover |
+
+**Lab "Device Identification" toggle (`充电设备识别`):** Three controlled ON/OFF
+toggles on `v1.6.1.0` emitted zero BLE writes and moved zero `0x0300` TLVs;
+`0xB4` always reports USB VID/PID unconditionally, so that toggle is purely an
+app/cloud-side UI filter.
 
 ### The 0x03xx push commands
 

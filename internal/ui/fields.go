@@ -224,9 +224,9 @@ func FieldText(s *store.Store, r string, now time.Time) string {
 		case "temp":
 			t := hottest(pb)
 			if !on || t == nil {
-				return pad(figDash, 2) + "°"
+				return pad(figDash, 2) + "°C"
 			}
-			return pad(fmt.Sprint(*t), 2) + "°"
+			return pad(fmt.Sprint(*t), 2) + "°C"
 		case "time_to_full":
 			if !on || !pb.Charging || pb.TimeLeftHours == nil || pb.TimeLeftMinutes == nil ||
 				*pb.TimeLeftHours+*pb.TimeLeftMinutes == 0 {

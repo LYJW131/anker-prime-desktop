@@ -112,7 +112,25 @@ def build_vectors() -> list[dict]:
         for command, tlv, expects in ff09.post_session_steps(VECTOR_ACCOUNT_ID):
             out.append(_vector(f"session_{command:04x}", ff09.GROUP_SESSION, command, tlv, expects))
         out.append(
+            _vector(
+                "firmware_info", ff09.GROUP_TELEMETRY, ff09.CMD_FIRMWARE_INFO,
+                ff09.firmware_info_tlv(VECTOR_ACCOUNT_ID), True,
+            )
+        )
+        out.append(
             _vector("status_probe", ff09.GROUP_TELEMETRY, ff09.CMD_STATUS, ff09.status_probe_tlv())
+        )
+        out.append(
+            _vector(
+                "charger_status_probe_v2", ff09.GROUP_TELEMETRY, ff09.CMD_STATUS,
+                ff09.charger_status_probe_v2_tlv(),
+            )
+        )
+        out.append(
+            _vector(
+                "powerbank_status_probe", ff09.GROUP_TELEMETRY, ff09.CMD_STATUS,
+                ff09.powerbank_status_probe_tlv(VECTOR_ACCOUNT_ID),
+            )
         )
         out.append(
             _vector(
@@ -121,6 +139,40 @@ def build_vectors() -> list[dict]:
             )
         )
         g = ff09.GROUP_TELEMETRY
+        # A2687 charger control vectors
+        out.append(_vector("charger_language", g, charger.CMD_SET_LANGUAGE, charger.set_language_tlv(charger.LANGUAGE_JA)))
+        out.append(_vector("charger_auto_lock", g, charger.CMD_SET_AUTO_LOCK, charger.set_auto_lock_tlv(charger.AUTO_LOCK_5M)))
+        out.append(_vector("charger_brightness", g, charger.CMD_SET_BRIGHTNESS, charger.set_brightness_tlv(60)))
+        out.append(_vector("charger_fixed_alloc", g, charger.CMD_SET_FIXED_ALLOC, charger.set_fixed_alloc_tlv(charger.FIXED_ALLOC_DUAL_LAPTOP)))
+        out.append(_vector("charger_mode_ai2", g, charger.CMD_SET_CHARGING_MODE, charger.set_charging_mode_tlv(charger.MODE_AI2)))
+        out.append(_vector("charger_mode_standard", g, charger.CMD_SET_CHARGING_MODE, charger.set_charging_mode_tlv(charger.MODE_STANDARD)))
+        out.append(_vector("charger_mode_custom", g, charger.CMD_SET_CHARGING_MODE, charger.set_charging_mode_tlv(charger.MODE_CUSTOM, profile_id=1, auto_exit=False, c1_w=65, c2_w=65, c3_w=30)))
+        out.append(_vector("charger_port_switch", g, charger.CMD_SET_PORT_SWITCH, charger.set_port_switch_tlv(1, False)))
+        out.append(_vector("charger_port_countdown", g, charger.CMD_SET_PORT_COUNTDOWN, charger.set_port_countdown_tlv(0, 3600)))
+        out.append(_vector("charger_orientation", g, charger.CMD_SET_ORIENTATION, charger.set_orientation_tlv(charger.ORIENTATION_RIGHT)))
+        out.append(_vector("charger_history_start", g, charger.CMD_PORT_HISTORY, charger.port_history_tlv(False)))
+        out.append(_vector("charger_history_next", g, charger.CMD_PORT_HISTORY, charger.port_history_tlv(True)))
+        out.append(_vector("charger_auto_rotate", g, charger.CMD_SET_AUTO_ROTATE, charger.set_auto_rotate_tlv(True)))
+        out.append(_vector("charger_delete_custom_mode", g, charger.CMD_DELETE_CUSTOM_MODE, charger.delete_custom_mode_tlv(1)))
+        out.append(_vector("charger_protocol_mask", g, charger.CMD_SET_PROTOCOL_MASK, charger.set_protocol_mask_tlv(0x003A, 0x003B, 0x003B)))
+        out.append(_vector("charger_screensaver_display", g, charger.CMD_SET_SCREENSAVER, charger.screensaver_display_tlv(False)))
+        # A110G power bank control vectors
+        out.append(_vector("powerbank_language", g, powerbank.CMD_SET_LANGUAGE, powerbank.set_language_tlv(powerbank.LANGUAGE_ZH)))
+        out.append(_vector("powerbank_auto_lock", g, powerbank.CMD_SET_AUTO_LOCK, powerbank.set_auto_lock_tlv(powerbank.AUTO_LOCK_5M)))
+        out.append(_vector("powerbank_always_on", g, powerbank.CMD_SET_AUTO_LOCK, powerbank.set_always_on_active_tlv(False)))
+        out.append(_vector("powerbank_brightness", g, powerbank.CMD_SET_BRIGHTNESS, powerbank.set_brightness_tlv(60)))
+        out.append(_vector("powerbank_mode", g, powerbank.CMD_SET_CHARGING_MODE, powerbank.set_charging_mode_tlv(powerbank.MODE_LONGEVITY)))
+        out.append(_vector("powerbank_mode_custom", g, powerbank.CMD_SET_CHARGING_MODE, powerbank.set_charging_mode_tlv(
+            powerbank.MODE_CUSTOM, profile_id=1, flags=0, c1_out=104, c1_in=62, c2_out=83, c2_in=38, a_out=22,
+        )))
+        out.append(_vector("powerbank_pomodoro_switch", g, powerbank.CMD_SET_POMODORO, powerbank.set_pomodoro_switch_tlv(False)))
+        out.append(_vector("powerbank_pomodoro_duration", g, powerbank.CMD_SET_POMODORO, powerbank.set_pomodoro_duration_tlv(1200)))
+        out.append(_vector("powerbank_clock_switch", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_switch_tlv(True)))
+        out.append(_vector("powerbank_clock_style", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_style_tlv(powerbank.CLOCK_STYLE_THEME_3)))
+        out.append(_vector("powerbank_clock_custom_text", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_custom_text_tlv("ANKER")))
+        out.append(_vector("powerbank_clock_effective", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_effective_tlv(True)))
+        out.append(_vector("powerbank_clock_format", g, powerbank.CMD_SET_CLOCK, powerbank.set_clock_format_tlv(True)))
+        out.append(_vector("powerbank_protocol_mask", g, powerbank.CMD_SET_PROTOCOL_MASK, powerbank.set_protocol_mask_tlv(0x0001, 0x0003)))
         out.append(
             _vector("cover_select", g, charger.CMD_SET_SCREENSAVER,
                     charger.screensaver_select_tlv(24551, 0x1DA2DDCA))
@@ -155,6 +207,7 @@ def build_spec() -> dict:
             "initial_key": ff09.INITIAL_KEY.hex(),
             "initial_iv": ff09.INITIAL_IV.hex(),
             "gcm_aad": ff09.GCM_AAD.hex(),
+            "flag_fragmented": ff09.FLAG_FRAGMENTED,
             "flag_encrypted": ff09.FLAG_ENCRYPTED,
             "flag_ack": ff09.FLAG_ACK,
             "group_session": ff09.GROUP_SESSION,

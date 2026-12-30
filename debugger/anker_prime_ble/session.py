@@ -117,6 +117,7 @@ class Session:
         self.idle_timeout = idle_timeout
         self._crypto = ff09.CryptoContext()
         self._assembler = ff09.FrameAssembler()
+        self._fragments = ff09.FragmentAssembler()
         self._pending: Optional[tuple[int, asyncio.Future[bytes]]] = None
         self._client: Optional[BleakClient] = None
         self._write_uuid = ff09.WRITE_CHAR_UUID
@@ -176,10 +177,13 @@ class Session:
         if frame is None:
             log.debug("short frame: %s", raw.hex().upper())
             return
-        payload = frame.body
+        body = self._fragments.feed(frame)
+        if body is None:
+            return
+        payload = body
         if frame.encrypted:
             try:
-                payload = self._crypto.decrypt(frame.body)
+                payload = self._crypto.decrypt(body)
             except Exception as exc:
                 log.warning(
                     "decrypt failed 0x%04X (%s): %s",
@@ -263,6 +267,14 @@ class Session:
             await self.send(ff09.GROUP_SESSION, command, tlv)
             await asyncio.sleep(0.12)
 
+        if account_id:
+            await self.send_expect(
+                ff09.GROUP_TELEMETRY,
+                ff09.CMD_FIRMWARE_INFO,
+                ff09.firmware_info_tlv(account_id),
+                timeout=2.0,
+            )
+
         await self.arm_telemetry()
 
     async def arm_telemetry(self) -> None:
@@ -271,6 +283,14 @@ class Session:
         Sent once at the end of the handshake, and again whenever the watchdog
         finds the stream quiet. Both are reads; neither changes a setting.
         """
+        if not self.profile.needs_realtime_probe and self.user_id and len(self.user_id) == 40:
+            await self.send(
+                ff09.GROUP_TELEMETRY,
+                ff09.CMD_STATUS,
+                ff09.powerbank_status_probe_tlv(self.user_id),
+            )
+            await asyncio.sleep(0.2)
+            return
         await self.send(ff09.GROUP_TELEMETRY, ff09.CMD_STATUS, ff09.status_probe_tlv())
         await asyncio.sleep(0.2)
         if not self.profile.needs_realtime_probe:

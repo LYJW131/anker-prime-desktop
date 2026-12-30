@@ -370,3 +370,43 @@ evicted `45313`, not the picture on screen. Pushing `45313` (18539 bytes)
 then showed that picture. Listing is still HTTP
 `/mini_power/v1/app/style/get_manual_clock_screensavers`. There is no HTTP
 "make this the current picture".
+
+---
+
+## 2026-12-30 — Full control sweep for A2687 & A110G
+
+Automated iPhone UI sweeps (Pinky over USB/WDA) paired with macOS
+`PacketLogger` (`New iOS Trace`) mapped every remaining writable control and
+telemetry field on **A2687 (v1.6.1.0 / MCU v0.0.5.2)** and **A110G (v1.7.0.7 /
+MCU v0.0.5.2)**, then verified every command end-to-end against both real
+devices. See [docs/reverse-engineering.md](docs/reverse-engineering.md) for the
+full capture, decryption, and live hardware test playbook.
+
+Key findings and traps discovered along the way:
+
+- **Expired Apple Bluetooth logging profile = silent 260-byte `.pklg`.** An
+  expired *Bluetooth for iOS* profile emits only a metadata header
+  (`iOS Device connection has been lost`) with zero HCI ACL packets;
+  reinstalling a fresh profile restored full HCI capture immediately.
+- **`.pklg` v2 uses little-endian `<IIIB` headers.** PacketLogger v26+ writes
+  little-endian record headers with local wall-clock timestamps; big-endian
+  parsers see zero records.
+- **A2687 `0x0206 mode=2` dual-ACK race.** Activating custom charging mode
+  emits an intermediate `0x04` ACK immediately, followed ~119 ms later by the
+  real `0x00` ACK. Draining `PauseSelect` (150 ms) after the first reply
+  swallowed the `0x00` ACK on real hardware until `sendWrite` deferred post-step
+  draining.
+- **A2687 lab "Device Identification" toggle is app/cloud-only.** Three
+  verified UI toggles produced zero BLE TX frames.
+- **A110G custom charging mode is `0x03`, not `0x01`.** `0x0205` takes `0x00`
+  (Smart Dynamic), `0x02` (Longevity), or `0x03` (Custom + `A7` 7-byte
+  bidirectional budget; slot echoed in `0x0200 0xB1`). Saving/deleting presets
+  does not touch BLE.
+- **A110G `0x0200` length varies dynamically (200–208 B) with `0xC0`.** The
+  previously mysterious +4 B shift in authenticated snapshots turned out to be
+  TLV `0xC0` storing the variable-length 0–8 B ASCII custom clock display text
+  (`0x0207 A3=01 A8`). Varying text length from 4 → 5 → 8 bytes shifted all
+  trailing TLVs under the same GCM keystream, decrypting 100% of `0x0200`.
+- **Isolated `-data` is mandatory for `-live -shots`.** The screenshot runner
+  clears `Settings.Devices` at the end to capture the empty-state screen;
+  always pass `-data /tmp/<dir>` with copied files under `<dir>/data/`.

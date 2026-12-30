@@ -59,6 +59,11 @@ func TestExplanatoryTextSingleLine(t *testing.T) {
 				{"dead disconnected line", c.DeadDisconnectedLine(), 480, 12},
 				{"add scanning", c.AddScanning(), 640, 12.5},
 				{"cover drop hint", c.CoverDropHint(), 520, 13},
+				{"protocol pps limit", c.ProtoPPSLimit(), 520, 12},
+				{"clock custom help", c.ClockCustomHelp(), 420, 12},
+				{"history loading", c.HistoryLoading(), 480, 12},
+				{"history empty", c.HistoryEmpty(), 480, 12},
+				{"port state off", c.PortStateOff(), 260, 12.5},
 			}
 
 			var els []ui.Element

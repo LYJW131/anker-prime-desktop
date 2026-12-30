@@ -13,10 +13,18 @@ var (
 )
 
 const (
-	chargerTLVIdentity   = 0xB4 // 3 x (VID u16le, PID u16le)
-	chargerTLVBrandModel = 0xB5 // 3 x 4 bytes of brand/model codes
-	chargerTLVScreensave = 0xE1
-	chargerTLVBrightness = 0xA9 // snapshot only
+	chargerTLVAutoLock       = 0xA8
+	chargerTLVBrightness     = 0xA9
+	chargerTLVChargingMode   = 0xAA
+	chargerTLVCustomMode     = 0xAB
+	chargerTLVOrientation    = 0xAF
+	chargerTLVLanguage       = 0xB0
+	chargerTLVFixedAlloc     = 0xB1
+	chargerTLVAutoRotate     = 0xB2
+	chargerTLVCustomModeSlot = 0xB3
+	chargerTLVIdentity       = 0xB4 // 3 x (VID u16le, PID u16le)
+	chargerTLVBrandModel     = 0xB5 // 3 x 4 bytes of brand/model codes
+	chargerTLVScreensave     = 0xE1
 )
 
 var chargerPortOrder = [3]string{"C1", "C2", "C3"}
@@ -103,19 +111,35 @@ const (
 	pbTLVTemp2      = 0xB0
 	pbSnapshotShift = 0x0D
 
-	pbSnapState      = 0xA1
-	pbSnapBattery    = 0xA6
-	pbSnapTimeLeft   = 0xA7
-	pbSnapPomodoro   = 0xAC // typed u16 seconds
-	pbSnapPomoEnable = 0xE2 // [enabled, seconds u16le]
-	pbSnapHealth     = 0xA9 // typed u8 percent
-	pbSnapBrightness = 0xAA // typed u8 percent
-	pbSnapShiftFirst = 0xB2
-	pbSnapShiftLast  = 0xBE
+	pbSnapState          = 0xA1
+	pbSnapFaultMask      = 0xA4
+	pbSnapBattery        = 0xA6
+	pbSnapTimeLeft       = 0xA7
+	pbSnapHealth         = 0xA9 // typed u8 percent
+	pbSnapBrightness     = 0xAA // typed u8 percent
+	pbSnapAutoLockPacked = 0xAB // bit7=always-on, bits[6:0]=timeout idx 0..3
+	pbSnapPomodoro       = 0xAC // typed u16 seconds
+	pbSnapLanguage       = 0xAD // 0=EN, 1=ZH
+	pbSnapClockState     = 0xAE // 10B struct: [flags, style, ...]
+	pbSnapChargingMode   = 0xAF // 0=Smart, 2=Longevity, 3=Custom
+	pbSnapCustomModeSlot = 0xB1 // 0=inactive, 1+=active custom slot
+	pbSnapShiftFirst     = 0xB2
+	pbSnapShiftLast      = 0xBE
+	pbSnapCustomText     = 0xC0 // variable-length 0..8B ASCII custom display text
+	pbSnapClockMirror    = 0xE1 // 10B struct mirroring 0xAE
+	pbSnapPomoEnable     = 0xE2 // [enabled, seconds u16le]
 )
 
 var (
 	pbSnapshotCommands = []uint16{0x0200}
 	pbRealtimeCommands = []uint16{0x0300}
 	pbDirection        = map[byte]string{1: "out", 2: "in"}
+	pbCableLabels      = map[byte]string{
+		0x00: "3A-60W MAX",
+		0x01: "5A-100W MAX",
+		0x02: "EPR-240W MAX",
+	}
+	pbProtocolLabels = map[byte]string{
+		0x07: "PD",
+	}
 )

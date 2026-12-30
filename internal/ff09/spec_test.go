@@ -25,6 +25,7 @@ func TestConstantsMatchSpec(t *testing.T) {
 	eq(t, "InitialKey", hex.EncodeToString(InitialKey), tr.InitialKey)
 	eq(t, "InitialIV", hex.EncodeToString(InitialIV), tr.InitialIV)
 	eq(t, "GCMAAD", hex.EncodeToString(GCMAAD), tr.GCMAAD)
+	eq(t, "FlagFragmented", FlagFragmented, tr.FlagFragmented)
 	eq(t, "FlagEncrypted", FlagEncrypted, tr.FlagEncrypted)
 	eq(t, "FlagAck", FlagAck, tr.FlagAck)
 	eq(t, "GroupSession", GroupSession, tr.GroupSession)
@@ -108,12 +109,64 @@ func TestRequestsMatchPython(t *testing.T) {
 	for _, st := range sess {
 		add("session_"+cmdHex(st.Command), st)
 	}
+	must := func(st Step, err error) Step {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st
+	}
+	add("firmware_info", must(FirmwareInfoStep(acct, 1)))
 	arm, err := ArmSteps(1, acct, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	add("status_probe", arm[0])
+	add("charger_status_probe_v2", Step{Group: GroupTelemetry, Command: CmdStatus, Body: ChargerStatusProbeV2Body(1)})
+	pbStatus, err := PowerBankStatusProbeBody(acct, "CN", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	add("powerbank_status_probe", Step{Group: GroupTelemetry, Command: CmdStatus, Body: pbStatus})
 	add("realtime_probe", arm[1])
+
+	// A2687 charger control vectors
+	add("charger_language", must(ChargerLanguageStep(2, 1)))
+	add("charger_auto_lock", must(ChargerAutoLockStep(2, 1)))
+	add("charger_brightness", must(ChargerBrightnessStep(60, 1)))
+	add("charger_fixed_alloc", must(ChargerFixedAllocStep(ChargerFixedDualLaptop, 1)))
+	add("charger_mode_ai2", must(ChargerModeStep(ChargerModeAI2, nil, 1)))
+	add("charger_mode_standard", must(ChargerModeStep(ChargerModeStandard, nil, 1)))
+	add("charger_mode_custom", must(ChargerModeStep(ChargerModeCustom, &ChargerCustomProfile{
+		ProfileID: 1, AutoExit: false, C1Watts: 65, C2Watts: 65, C3Watts: 30,
+	}, 1)))
+	add("charger_port_switch", must(ChargerPortSwitchStep(1, false, 1)))
+	add("charger_port_countdown", must(ChargerPortCountdownStep(0, 3600, 1)))
+	add("charger_orientation", must(ChargerOrientationStep(3, 1)))
+	add("charger_history_start", ChargerPortHistoryStep(false, 1))
+	add("charger_history_next", ChargerPortHistoryStep(true, 1))
+	add("charger_auto_rotate", ChargerAutoRotateStep(true, 1))
+	add("charger_delete_custom_mode", must(ChargerDeleteCustomModeStep(1, 1)))
+	add("charger_protocol_mask", ChargerProtocolMaskStep(0x003A, 0x003B, 0x003B))
+	add("charger_screensaver_display", ChargerScreensaverDisplayStep(false, 1))
+
+	// A110G power bank control vectors
+	add("powerbank_language", must(PowerBankLanguageStep(1, 1)))
+	add("powerbank_auto_lock", must(PowerBankAutoLockStep(2, 1)))
+	add("powerbank_always_on", PowerBankAlwaysOnStep(false, 1))
+	add("powerbank_brightness", must(PowerBankBrightnessStep(60, 1)))
+	add("powerbank_mode", must(PowerBankModeStep(PowerBankModeLongevity, nil, 1)))
+	add("powerbank_mode_custom", must(PowerBankModeStep(PowerBankModeCustom, &PowerBankCustomProfile{
+		ProfileID: 1, Flags: 0, C1Out: 104, C1In: 62, C2Out: 83, C2In: 38, AOut: 22,
+	}, 1)))
+	add("powerbank_pomodoro_switch", PowerBankPomodoroSwitchStep(false, 1))
+	add("powerbank_pomodoro_duration", must(PowerBankPomodoroDurationStep(1200, 1)))
+	add("powerbank_clock_switch", PowerBankClockSwitchStep(true, 1))
+	add("powerbank_clock_style", must(PowerBankClockStyleStep(2, 0, 1)))
+	add("powerbank_clock_custom_text", must(PowerBankClockCustomTextStep("ANKER", 1)))
+	add("powerbank_clock_effective", PowerBankClockEffectiveStep(true, 1))
+	add("powerbank_clock_format", PowerBankClockFormatStep(true, 1))
+	add("powerbank_protocol_mask", PowerBankProtocolMaskStep(0x0001, 0x0003, 1))
 
 	chunk := make([]byte, ChunkSize)
 	for i := range chunk {

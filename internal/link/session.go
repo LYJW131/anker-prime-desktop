@@ -13,12 +13,14 @@ import (
 // session is one connection: it owns the cipher, the reassembly buffer and
 // the decoder, and only its goroutine touches them.
 type session struct {
-	d   *Device
-	p   *ble.Peripheral
-	uid string
+	d       *Device
+	p       *ble.Peripheral
+	writeFn func(context.Context, []byte) error // test hook; nil uses p.WriteContext
+	uid     string
 
 	crypto *ff09.Crypto
 	asm    ff09.Assembler
+	frags  ff09.FragmentAssembler
 	notes  chan []byte
 
 	dec device.Decoder
@@ -170,13 +172,35 @@ func (s *session) handshake(ctx context.Context) error {
 			return err
 		}
 	}
+	// Best-effort dual-MCU firmware query (0x0030): older firmware may ignore it.
+	if len(s.uid) == 40 {
+		if fwStep, err := ff09.FirmwareInfoStep(s.uid, ff09.EpochOf(time.Now())); err == nil {
+			fwStep.Timeout = 2 * time.Second
+			if _, err := s.step(ctx, fwStep); err != nil {
+				s.d.cfg.Log.Debug("0x0030 dual-MCU query skipped", "err", err)
+			}
+		}
+	}
 	return nil
 }
 
 // arm asks for the stream: the status snapshot, and the charger's
 // realtime request.
 func (s *session) arm(ctx context.Context) error {
-	steps, err := ff09.ArmSteps(ff09.EpochOf(time.Now()), s.uid, s.d.cfg.Model.Realtime)
+	now := ff09.EpochOf(time.Now())
+	if !s.d.cfg.Model.Realtime && len(s.uid) == 40 {
+		if body, err := ff09.PowerBankStatusProbeBody(s.uid, "CN", now); err == nil {
+			st := ff09.Step{
+				Group:   ff09.GroupTelemetry,
+				Command: ff09.CmdStatus,
+				Body:    body,
+				Pause:   ff09.PauseStatus,
+			}
+			_, err = s.step(ctx, st)
+			return err
+		}
+	}
+	steps, err := ff09.ArmSteps(now, s.uid, s.d.cfg.Model.Realtime)
 	if err != nil {
 		return err
 	}
@@ -192,7 +216,12 @@ func (s *session) arm(ctx context.Context) error {
 // pauses, decoding whatever else arrives meanwhile. It returns the reply's
 // plaintext.
 func (s *session) step(ctx context.Context, st ff09.Step) ([]byte, error) {
-	if err := s.p.WriteContext(ctx, ff09.WriteCharUUID, st.Frame(s.crypto), false); err != nil {
+	wire := st.Frame(s.crypto)
+	if s.writeFn != nil {
+		if err := s.writeFn(ctx, wire); err != nil {
+			return nil, err
+		}
+	} else if err := s.p.WriteContext(ctx, ff09.WriteCharUUID, wire, false); err != nil {
 		return nil, err
 	}
 	var reply []byte
@@ -212,11 +241,15 @@ func (s *session) step(ctx context.Context, st ff09.Step) ([]byte, error) {
 func (s *session) await(ctx context.Context, cmd uint16, wait time.Duration) ([]byte, error) {
 	t := time.NewTimer(wait)
 	defer t.Stop()
+	var pDone <-chan struct{}
+	if s.p != nil {
+		pDone = s.p.Done()
+	}
 	for {
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-s.p.Done():
+		case <-pDone:
 			return nil, s.p.Err()
 		case <-t.C:
 			return nil, ErrNoResponse
@@ -234,11 +267,15 @@ func (s *session) await(ctx context.Context, cmd uint16, wait time.Duration) ([]
 func (s *session) drain(ctx context.Context, d time.Duration) {
 	t := time.NewTimer(d)
 	defer t.Stop()
+	var pDone <-chan struct{}
+	if s.p != nil {
+		pDone = s.p.Done()
+	}
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-s.p.Done():
+		case <-pDone:
 			return
 		case <-t.C:
 			return
@@ -257,6 +294,11 @@ func (s *session) feed(chunk []byte) []frame {
 		if !ok {
 			continue
 		}
+		body, ready := s.frags.Feed(f)
+		if !ready {
+			continue
+		}
+		f.Body = body
 		plain := f.Body
 		if f.Encrypted {
 			var err error
