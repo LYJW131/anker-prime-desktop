@@ -15,12 +15,13 @@ type Settings struct {
 
 // Device is one added device.
 type Device struct {
-	ID        string `json:"id"`         // the ble ID: the CoreBluetooth identifier on macOS, the address elsewhere
-	Model     string `json:"model"`      // a model.ID
-	Name      string `json:"name"`       // advertised name, which is the serial number
-	Nickname  string `json:"nickname"`   // the user's name for it; "" shows the model's name
-	Enabled   bool   `json:"enabled"`    // keep it connected
-	IdleSleep bool   `json:"idle_sleep"` // release it while idle so it can sleep, where the model allows
+	ID            string   `json:"id"`                       // the ble ID: the CoreBluetooth identifier on macOS, the address elsewhere
+	Model         string   `json:"model"`                    // a model.ID
+	Name          string   `json:"name"`                     // advertised name, which is the serial number
+	Nickname      string   `json:"nickname"`                 // the user's name for it; "" shows the model's name
+	Enabled       bool     `json:"enabled"`                  // keep it connected
+	IdleSleep     bool     `json:"idle_sleep"`               // release it while idle so it can sleep, where the model allows
+	ProtocolMasks []uint16 `json:"protocol_masks,omitempty"` // last-applied 0x021D masks (not echoed in telemetry)
 }
 
 // MenuBar is what the menu bar item shows.

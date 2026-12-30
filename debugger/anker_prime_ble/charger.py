@@ -24,6 +24,20 @@ DEVICE_NAME_PREFIX = "ASHDJW"
 # Commands whose payload is a status snapshot rather than live per-port data.
 SNAPSHOT_COMMANDS = frozenset({0x0200, 0x0A00, 0x0040, 0x0405})
 REALTIME_COMMANDS = frozenset({0x020A, 0x0207, 0x0206, 0x4300, 0x0300, 0x0303, 0x0410})
+
+CMD_SET_LANGUAGE = 0x0202
+CMD_SET_AUTO_LOCK = 0x0203
+CMD_SET_BRIGHTNESS = 0x0204
+CMD_SET_FIXED_ALLOC = 0x0205
+CMD_SET_CHARGING_MODE = 0x0206
+CMD_SET_PORT_SWITCH = 0x0207
+CMD_SET_PORT_COUNTDOWN = 0x0209
+CMD_SET_ORIENTATION = 0x020B
+CMD_PORT_HISTORY = 0x020C
+CMD_SET_AUTO_ROTATE = 0x020D
+CMD_DELETE_CUSTOM_MODE = 0x020E
+CMD_SET_PROTOCOL_MASK = 0x021D
+CMD_TELEMETRY_LOG = 0x021E
 CMD_SET_SCREENSAVER = 0x021F
 CMD_TRANSFER_START = 0x0220
 CMD_TRANSFER_DATA = 0x0221
@@ -31,6 +45,49 @@ SCREENSAVER_TYPE_CUSTOM = 3
 SCREENSAVER_CHUNK = 156
 SCREENSAVER_ACK_EVERY = 10
 _SCREENSAVER_URL_KEY = b"\x00SmallChargingUrl"
+
+# Confirmed A2687 control enums (verified on v1.6.1.0 / v0.0.5.2).
+LANGUAGE_EN = 0
+LANGUAGE_ZH = 1
+LANGUAGE_JA = 2
+LANGUAGE_DE = 3
+
+AUTO_LOCK_30S = 0
+AUTO_LOCK_1M = 1
+AUTO_LOCK_5M = 2
+AUTO_LOCK_30M = 3
+AUTO_LOCK_12H = 4
+
+ORIENTATION_UP = 0
+ORIENTATION_LEFT = 1
+ORIENTATION_DOWN = 2
+ORIENTATION_RIGHT = 3
+
+MODE_AI2 = 0
+MODE_STANDARD = 1
+MODE_CUSTOM = 2
+
+FIXED_ALLOC_C1_PRIORITY = 0
+FIXED_ALLOC_DUAL_LAPTOP = 1
+
+# Confirmed 0x021D per-port uint16le protocol bitmask (double-verified 0->1 & 1->0).
+PROTO_UFCS = 0x0001
+PROTO_SCP = 0x0002
+PROTO_PD_12V = 0x0004
+PROTO_PPS_5_11V = 0x0008
+PROTO_PPS_5_16V = 0x0010
+PROTO_PPS_4_5_21V = 0x0020
+PROTO_DEFAULT_MASK = 0x003B
+
+TLV_AUTO_LOCK = 0xA8
+TLV_BRIGHTNESS = 0xA9
+TLV_CHARGING_MODE = 0xAA
+TLV_CUSTOM_MODE = 0xAB
+TLV_ORIENTATION = 0xAF
+TLV_LANGUAGE = 0xB0
+TLV_FIXED_ALLOC = 0xB1
+TLV_AUTO_ROTATE = 0xB2
+TLV_CUSTOM_MODE_SLOT = 0xB3
 
 _PORT_STRUCT_TYPES = {0xA5: "C1", 0xA6: "C2", 0xA7: "C3"}
 _PORT_CABLE_TYPES = {0xAC: "C1", 0xAD: "C2", 0xAE: "C3"}
@@ -118,12 +175,46 @@ LEGACY_FIELD_NAMES = {
 
 
 @dataclass
+class CustomModeState:
+    """Decoded 0xAB 8-byte custom power-allocation block.
+
+    Bytes [2:5] hold per-port watt caps (sticky even after leaving/deleting
+    custom mode); byte [0] indicates whether custom mode is currently active.
+    """
+
+    active: bool = False
+    auto_exit: bool = False
+    c1_w: int = 0
+    c2_w: int = 0
+    c3_w: int = 0
+
+    def to_dict(self) -> dict:
+        return {
+            "active": self.active,
+            "auto_exit": self.auto_exit,
+            "c1_w": self.c1_w,
+            "c2_w": self.c2_w,
+            "c3_w": self.c3_w,
+        }
+
+
+@dataclass
 class ChargerState(DeviceState):
     product_code: Optional[str] = None
     firmware_tag: Optional[str] = None
+    auto_lock_index: Optional[int] = None
     screen_brightness: Optional[int] = None
+    charging_mode: Optional[int] = None
+    fixed_allocation: Optional[int] = None
+    screen_orientation: Optional[int] = None
+    language: Optional[int] = None
+    auto_rotate: Optional[bool] = None
+    custom_mode_slot: Optional[int] = None
+    custom_mode: Optional[CustomModeState] = None
+    screensaver_enabled: Optional[bool] = None
     screensaver_id: Optional[int] = None
     screensaver_flags: Optional[int] = None
+    board_temp_c: Optional[int] = None
     total_output_power_w: Optional[float] = None
     raw_status: dict[str, str] = None  # type: ignore[assignment]
 
@@ -139,9 +230,19 @@ class ChargerState(DeviceState):
             {
                 "product_code": self.product_code,
                 "firmware_tag": self.firmware_tag,
+                "auto_lock_index": self.auto_lock_index,
                 "screen_brightness": self.screen_brightness,
+                "charging_mode": self.charging_mode,
+                "fixed_allocation": self.fixed_allocation,
+                "screen_orientation": self.screen_orientation,
+                "language": self.language,
+                "auto_rotate": self.auto_rotate,
+                "custom_mode_slot": self.custom_mode_slot,
+                "custom_mode": self.custom_mode.to_dict() if self.custom_mode else None,
+                "screensaver_enabled": self.screensaver_enabled,
                 "screensaver_id": self.screensaver_id,
                 "screensaver_flags": self.screensaver_flags,
+                "board_temp_c": self.board_temp_c,
                 "total_output_power_w": self.total_output_power_w,
             }
         )
@@ -165,6 +266,242 @@ def screensaver_id_from_payload(payload: bytes) -> Optional[int]:
         if len(body) >= 4:
             return struct.unpack_from("<H", body, 2)[0]
     return None
+
+
+def set_language_tlv(lang: int) -> list[tuple[int, bytes]]:
+    """0x0202: 0=EN, 1=ZH, 2=JA, 3=DE (echoes in 0xB0 after ~4.3s)."""
+    if not 0 <= lang <= 3:
+        raise ValueError(f"language {lang} out of range 0..3")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, lang])), (0xFE, ff09.epoch_bytes())]
+
+
+def set_auto_lock_tlv(idx: int) -> list[tuple[int, bytes]]:
+    """0x0203: 0=30s, 1=1m, 2=5m, 3=30m, 4=12h (echoes in 0xA8)."""
+    if not 0 <= idx <= 4:
+        raise ValueError(f"auto-lock index {idx} out of range 0..4")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, idx])), (0xFE, ff09.epoch_bytes())]
+
+
+def set_brightness_tlv(percent: int) -> list[tuple[int, bytes]]:
+    """0x0204: screen brightness 0..100 (echoes in 0xA9)."""
+    if not 0 <= percent <= 100:
+        raise ValueError(f"brightness {percent} out of range 0..100")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, percent])), (0xFE, ff09.epoch_bytes())]
+
+
+def set_fixed_alloc_tlv(preset: int) -> list[tuple[int, bytes]]:
+    """0x0205: Standard-mode sub-preset (0=C1 priority, 1=dual laptop; echoes in 0xB1)."""
+    if preset not in (0, 1):
+        raise ValueError(f"fixed allocation preset {preset} must be 0 or 1")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, preset])), (0xFE, ff09.epoch_bytes())]
+
+
+def set_charging_mode_tlv(
+    mode: int,
+    *,
+    profile_id: int = 1,
+    auto_exit: bool = False,
+    c1_w: int = 0,
+    c2_w: int = 0,
+    c3_w: int = 0,
+) -> list[tuple[int, bytes]]:
+    """0x0206: 0=AI 2.0, 1=Standard, 2=Custom (echoes in 0xAA, 0xAB, 0xB3)."""
+    if mode not in (MODE_AI2, MODE_STANDARD, MODE_CUSTOM):
+        raise ValueError(f"charging mode {mode} out of range 0..2")
+    tlvs: list[tuple[int, bytes]] = [(0xA1, b"\x21"), (0xA2, bytes([0x01, mode]))]
+    if mode == MODE_CUSTOM:
+        if not 1 <= profile_id <= 254:
+            raise ValueError(f"profile_id {profile_id} out of range 1..254")
+        for name, w in (("c1_w", c1_w), ("c2_w", c2_w), ("c3_w", c3_w)):
+            if not (w == 0 or 15 <= w <= 140):
+                raise ValueError(f"{name}={w} must be 0 or 15..140")
+        if c1_w + c2_w + c3_w > 160:
+            raise ValueError(f"total custom power {c1_w + c2_w + c3_w}W exceeds 160W")
+        tlvs.append(
+            (0xA3, bytes([0x04, profile_id, int(auto_exit), c1_w, c2_w, c3_w]))
+        )
+    tlvs.append((0xFE, ff09.epoch_bytes()))
+    return tlvs
+
+
+def set_port_switch_tlv(port_idx: int, enabled: bool) -> list[tuple[int, bytes]]:
+    """0x0207: port output power switch (port_idx: 0=C1, 1=C2, 2=C3)."""
+    if not 0 <= port_idx <= 2:
+        raise ValueError(f"port_idx {port_idx} out of range 0..2")
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, bytes([0x01, port_idx])),
+        (0xA3, bytes([0x01, int(enabled)])),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def set_port_countdown_tlv(port_idx: int, seconds: int) -> list[tuple[int, bytes]]:
+    """0x0209: port auto-off countdown timer in seconds (0 cancels)."""
+    if not 0 <= port_idx <= 2:
+        raise ValueError(f"port_idx {port_idx} out of range 0..2")
+    if not 0 <= seconds <= 0xFFFFFFFF:
+        raise ValueError(f"seconds {seconds} out of u32 range")
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, bytes([0x01, port_idx])),
+        (0xA3, b"\x04" + struct.pack("<I", seconds)),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def set_orientation_tlv(orient: int) -> list[tuple[int, bytes]]:
+    """0x020B: screen orientation (0=Up, 1=Left, 2=Down, 3=Right; echoes in 0xAF)."""
+    if not 0 <= orient <= 3:
+        raise ValueError(f"orientation {orient} out of range 0..3")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, orient])), (0xFE, ff09.epoch_bytes())]
+
+
+def port_history_tlv(next_page: bool = False) -> list[tuple[int, bytes]]:
+    """0x020C: 6-hour port history pagination (0=start, 1=next page)."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, bytes([0x01, int(next_page)])),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def set_auto_rotate_tlv(enabled: bool) -> list[tuple[int, bytes]]:
+    """0x020D: gyroscope screen auto-rotate switch (echoes in 0xB2)."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, bytes([0x01, int(enabled)])),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def delete_custom_mode_tlv(profile_id: int) -> list[tuple[int, bytes]]:
+    """0x020E: delete stored custom power profile (clears 0xB3 to 0xFF)."""
+    if not 1 <= profile_id <= 254:
+        raise ValueError(f"profile_id {profile_id} out of range 1..254")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, profile_id])), (0xFE, ff09.epoch_bytes())]
+
+
+def set_protocol_mask_tlv(c1: int, c2: int, c3: int) -> list[tuple[int, bytes]]:
+    """0x021D (12B, NO FE): per-port u16le protocol enable masks for C1, C2, C3."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, b"\x04" + struct.pack("<HHH", c1 & 0xFFFF, c2 & 0xFFFF, c3 & 0xFFFF)),
+    ]
+
+
+def screensaver_display_tlv(enabled: bool) -> list[tuple[int, bytes]]:
+    """0x021F (14B, typed 5B FE): toggle screensaver display ON/OFF (echoes 0xE1 bit 7)."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, bytes([0x01, int(enabled)])),
+        (0xFE, b"\x03" + ff09.epoch_bytes()),
+    ]
+
+
+def parse_port_history_page(payload: bytes) -> dict:
+    """Decode one 0x0A0C (140B) 6-hour port history page.
+
+    Returns {eof: bool, count: int, span_minutes: int, samples: [[(mV, mA), ...]]}.
+    Slots past `count` contain stale ring-buffer entries and are truncated.
+    """
+    eof = False
+    count = 0
+    span_minutes = 0
+    raw_samples = b""
+    for tlv_type, value in ff09.parse_tlv(payload, ff09.tlv_offset(payload)):
+        decoded = ff09.read_typed_value(value)
+        if tlv_type == 0xA2 and decoded.u is not None:
+            eof = decoded.u != 0
+        elif tlv_type == 0xA3 and decoded.u is not None:
+            count = decoded.u
+        elif tlv_type == 0xA4 and decoded.u is not None:
+            span_minutes = decoded.u
+        elif tlv_type == 0xA5 and decoded.tag == 0x04:
+            raw_samples = decoded.payload
+    samples = []
+    limit = min(count, len(raw_samples) // 12)
+    for i in range(limit):
+        slot = raw_samples[i * 12 : (i + 1) * 12]
+        ports = []
+        for p in range(3):
+            mv, ma = struct.unpack_from("<HH", slot, p * 4)
+            if mv == 0xFFFF and ma == 0xFFFF:
+                ports.append(None)
+            else:
+                ports.append((mv / 1000.0, ma / 1000.0))
+        samples.append(ports)
+    return {"eof": eof, "count": count, "span_minutes": span_minutes, "samples": samples}
+
+
+def _read_varint(buf: bytes, pos: int) -> tuple[int, int]:
+    val = 0
+    shift = 0
+    while pos < len(buf):
+        b = buf[pos]
+        pos += 1
+        val |= (b & 0x7F) << shift
+        if not (b & 0x80):
+            return val, pos
+        shift += 7
+        if shift > 64:
+            break
+    return val, pos
+
+
+def parse_telemetry_log_021e(payload: bytes) -> list[dict]:
+    """Decode one 0x021E protobuf 2-second telemetry log batch.
+
+    Each non-zero packed 40-bit port word is (mV << 24) | (mA << 8) | temp_c_u8.
+    """
+    records = []
+    for tlv_type, value in ff09.parse_tlv(payload, ff09.tlv_offset(payload)):
+        if not (0xA2 <= tlv_type <= 0xAB):
+            continue
+        decoded = ff09.read_typed_value(value)
+        if decoded.tag != 0x04:
+            continue
+        msg = decoded.payload
+        pos = 0
+        ts = None
+        temp_c = None
+        ports: dict[str, tuple[float, float, int]] = {}
+        while pos < len(msg):
+            tag, pos = _read_varint(msg, pos)
+            field_no, wire = tag >> 3, tag & 0x07
+            if wire == 0:
+                _, pos = _read_varint(msg, pos)
+            elif wire == 5 and pos + 4 <= len(msg):
+                v = struct.unpack_from("<I", msg, pos)[0]
+                pos += 4
+                if field_no == 1:
+                    ts = v
+            elif wire == 2:
+                length, pos = _read_varint(msg, pos)
+                sub = msg[pos : pos + length]
+                pos += length
+                if field_no == 3:
+                    sp = 0
+                    while sp < len(sub):
+                        stag, sp = _read_varint(sub, sp)
+                        sf, sw = stag >> 3, stag & 0x07
+                        if sw != 0:
+                            break
+                        word, sp = _read_varint(sub, sp)
+                        if word > 0 and sf in (1, 2, 3):
+                            mv = (word >> 24) & 0xFFFF
+                            ma = (word >> 8) & 0xFFFF
+                            tc = word & 0xFF
+                            ports[f"C{sf}"] = (mv / 1000.0, ma / 1000.0, tc)
+                            if tc > 0:
+                                temp_c = tc
+            elif wire == 1 and pos + 8 <= len(msg):
+                pos += 8
+            else:
+                break
+        if ts is not None:
+            records.append({"timestamp": ts, "ports": ports, "board_temp_c": temp_c})
+    return records
 
 
 def screensaver_select_tlv(picture_id: int, hash_code: int, saver_type: int = SCREENSAVER_TYPE_CUSTOM) -> list[tuple[int, bytes]]:
@@ -253,6 +590,17 @@ def _apply_cable(port: PortReading, decoded: Optional[ff09.TypedValue]) -> None:
     code = None
     if decoded and decoded.tag == 0x04 and len(decoded.payload) >= 2:
         code = f"{decoded.payload[-2]:02X}{decoded.payload[-1]:02X}"
+    if decoded and decoded.tag == 0x04 and len(decoded.payload) >= 12:
+        b = decoded.payload
+        port.power_switch = b[0] != 0
+        cd_active = b[1] != 0
+        port.countdown_active = cd_active
+        if cd_active:
+            port.countdown_total_sec = struct.unpack_from("<I", b, 2)[0]
+            port.countdown_remaining_sec = struct.unpack_from("<I", b, 6)[0]
+        else:
+            port.countdown_total_sec = None
+            port.countdown_remaining_sec = None
     connected = port.active
     if not code:
         port.cable = "Connected" if connected else "N/A"
@@ -337,9 +685,37 @@ def parse_realtime(payload: bytes, state: ChargerState) -> ChargerState:
 
     _apply_identity(fields, state)
 
+    if (v := fields.get(TLV_AUTO_LOCK)) and v.u is not None:
+        state.auto_lock_index = v.u
+    if (v := fields.get(TLV_BRIGHTNESS)) and v.u is not None:
+        state.screen_brightness = v.u
+    if (v := fields.get(TLV_CHARGING_MODE)) and v.u is not None:
+        state.charging_mode = v.u
+    if (v := fields.get(TLV_CUSTOM_MODE)) and v.tag == 0x04 and len(v.payload) >= 5:
+        b = v.payload
+        state.custom_mode = CustomModeState(
+            active=b[0] != 0,
+            auto_exit=b[1] != 0,
+            c1_w=b[2],
+            c2_w=b[3],
+            c3_w=b[4],
+        )
+    if (v := fields.get(TLV_ORIENTATION)) and v.u is not None:
+        state.screen_orientation = v.u
+    if (v := fields.get(TLV_LANGUAGE)) and v.u is not None:
+        state.language = v.u
+    if (v := fields.get(TLV_FIXED_ALLOC)) and v.u is not None:
+        state.fixed_allocation = v.u
+    if (v := fields.get(TLV_AUTO_ROTATE)) and v.u is not None:
+        state.auto_rotate = v.u != 0
+    if (v := fields.get(TLV_CUSTOM_MODE_SLOT)) and v.u is not None:
+        state.custom_mode_slot = None if v.u == 0xFF else v.u
+
     e1 = fields.get(0xE1)
     if e1 and len(e1.payload) >= 4:
-        state.screensaver_flags = struct.unpack_from("<H", e1.payload, 0)[0]
+        flags = struct.unpack_from("<H", e1.payload, 0)[0]
+        state.screensaver_flags = flags
+        state.screensaver_enabled = bool(flags & 0x0080)
         state.screensaver_id = struct.unpack_from("<H", e1.payload, 2)[0]
     return state
 

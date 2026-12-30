@@ -56,10 +56,19 @@ func (b *Backend) seedCharger(id, name string) {
 		d.Charger = &device.Charger{}
 	}
 	ch := d.Charger
-	ch.Serial, ch.Firmware, ch.MACAddress, ch.Label = sp(name), sp("v0.0.5.1"), sp("7C:E9:13:77:C3:64"), sp("Charging")
-	ch.ScreenBrightness, ch.ScreensaverFlags = ip(100), ip(896)
+	ch.Serial, ch.Firmware, ch.ESP32Firmware, ch.MACAddress, ch.Label = sp(name), sp("v0.0.5.2"), sp("v1.6.1.0"), sp("7C:E9:13:77:C3:64"), sp("Charging")
+	ch.AutoLockIndex, ch.ScreenBrightness = ip(1), ip(100)
+	ch.ChargingMode, ch.FixedAllocation = ip(0), ip(0)
+	ch.ScreenOrientation, ch.Language = ip(0), ip(1)
+	ch.AutoRotate, ch.ScreensaverEnabled = bp(true), bp(true)
+	ch.ScreensaverFlags = ip(0x0380)
+	ch.BoardTempC = ip(52)
+	ch.CustomMode = &device.ChargerCustomMode{Active: false, AutoExit: false, C1W: 65, C2W: 65, C3W: 30}
 	if ch.ScreensaverID == nil && len(b.s.Covers) > 0 {
 		ch.ScreensaverID = ip(b.s.Covers[0].ID & 0xffff)
+	}
+	if d.PortHistory == nil {
+		d.PortHistory = demoPortHistory(b.now())
 	}
 }
 
@@ -79,10 +88,34 @@ func (b *Backend) chargerAt(id string, dd *demoDev, at time.Time) {
 	ports := []device.Port{
 		port("C1", 20.07, mac, "EPR-240W MAX", "Apple PD Fast Charging", "MacBook Pro series", "Apple"),
 		port("C2", 9.01, phone, "USB-C 60W", "USB PD 3.0", "iPhone", "Apple"),
-		{Name: "C3", Sampled: true, Cable: sp("N/A"), ChargingInfo: sp("N/A")},
+		{Name: "C3", Sampled: true, Cable: sp("N/A"), ChargingInfo: sp("N/A"), PowerSwitch: bp(true), CountdownActive: bp(false)},
 	}
 	if c3On {
 		ports[2] = port("C3", 9.02, c3, "USB-C 100W", "USB PD 3.0 PPS", "Galaxy S24", "Samsung")
+	}
+	// Preserve user-toggled demo port switch and countdown state across ticks.
+	for i := range ports {
+		if i < len(ch.Ports) {
+			prev := ch.Ports[i]
+			if prev.PowerSwitch != nil && !*prev.PowerSwitch {
+				ports[i] = device.Port{
+					Name: ports[i].Name, Sampled: true,
+					Cable: sp("N/A"), ChargingInfo: sp("N/A"),
+					PowerSwitch: bp(false), CountdownActive: bp(false),
+				}
+				continue
+			}
+			if prev.CountdownActive != nil && *prev.CountdownActive {
+				ports[i].CountdownActive = bp(true)
+				if prev.CountdownTotalSec != nil {
+					ports[i].CountdownTotalSec = ip(*prev.CountdownTotalSec)
+				}
+				if prev.CountdownRemainSec != nil {
+					rem := max(0, *prev.CountdownRemainSec-1)
+					ports[i].CountdownRemainSec = ip(rem)
+				}
+			}
+		}
 	}
 	ch.Ports = ports
 	total := 0.0
@@ -98,7 +131,8 @@ func port(name string, v, w float64, cable, info, dev, vendor string) device.Por
 	out := "out"
 	return device.Port{Name: name, Mode: 1, Direction: &out, Active: true, Attached: true, Energized: true, Sampled: true,
 		VoltageV: v, CurrentA: round(w/v, 0.001), PowerW: round(w, 0.01),
-		Cable: sp(cable), ChargingInfo: sp(info), DeviceName: sp(dev), Vendor: sp(vendor)}
+		Cable: sp(cable), ChargingInfo: sp(info), DeviceName: sp(dev), Vendor: sp(vendor),
+		PowerSwitch: bp(true), CountdownActive: bp(false)}
 }
 
 // seedPowerBank fills what a power bank's handshake and snapshot tell.
@@ -108,10 +142,13 @@ func (b *Backend) seedPowerBank(id, name string) {
 		d.PowerBank = &device.PowerBank{}
 	}
 	pb := d.PowerBank
-	pb.Serial, pb.Firmware, pb.MACAddress, pb.Label = sp(name), sp("v0.0.5.1"), sp("7C:E9:13:78:CA:DA"), sp("Charging")
+	pb.Serial, pb.Firmware, pb.ESP32Firmware, pb.MACAddress, pb.Label = sp(name), sp("v0.0.5.2"), sp("v1.7.0.7"), sp("7C:E9:13:78:CA:DA"), sp("Charging")
 	pb.BatteryHealthPercent, pb.ScreenBrightness = ip(100), ip(100)
+	pb.AutoLockIndex, pb.AlwaysOnActive = ip(0), bp(true)
+	pb.Language, pb.ChargingMode = ip(1), ip(0)
+	pb.ClockEnabled, pb.ClockAlways, pb.ClockFormat12h, pb.ClockStyle = bp(true), bp(false), bp(false), ip(2)
 	pb.PomodoroSeconds, pb.PomodoroEnabled = ip(1500), bp(true)
-	pb.ThermalState = ip(1)
+	pb.ThermalState, pb.FaultMask = ip(1), ip(0)
 }
 
 // powerBankAt is a power bank at time at: on its dock taking about
@@ -148,7 +185,8 @@ func (b *Backend) powerBankAt(id string, dd *demoDev, at time.Time, advance bool
 	if c2On {
 		out := "out"
 		c2 = device.Port{Name: "C2", Mode: 1, Direction: &out, Active: true, Attached: true, Energized: true,
-			VoltageV: 5.02, CurrentA: round(deref(pb.OutputPowerW)/5.02, 0.001), PowerW: deref(pb.OutputPowerW)}
+			VoltageV: 5.02, CurrentA: round(deref(pb.OutputPowerW)/5.02, 0.001), PowerW: deref(pb.OutputPowerW),
+			Cable: sp("EPR-240W MAX"), ChargingInfo: sp("PD")}
 	}
 	pb.Ports = []device.Port{idle("C1"), c2, idle("A")}
 	dirIn := "in"

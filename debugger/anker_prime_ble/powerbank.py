@@ -13,11 +13,55 @@ Two encodings are in play and mixing them up is the main trap:
 
 from __future__ import annotations
 
+import struct
 from dataclasses import dataclass
 from typing import Optional
 
 from . import ff09
 from .device import DeviceProfile, DeviceState, PortReading, decimal_pair, tenths
+
+# --- Control commands (verified on v1.7.0.7 / v0.0.5.2) --------------------
+
+CMD_SET_LANGUAGE = 0x0202
+CMD_SET_AUTO_LOCK = 0x0203
+CMD_SET_BRIGHTNESS = 0x0204
+CMD_SET_CHARGING_MODE = 0x0205
+CMD_SET_POMODORO = 0x0206
+CMD_SET_CLOCK = 0x0207
+CMD_SET_PROTOCOL_MASK = 0x021D
+CMD_HEARTBEAT = 0x0223
+
+LANGUAGE_EN = 0
+LANGUAGE_ZH = 1
+
+AUTO_LOCK_30S = 0
+AUTO_LOCK_1M = 1
+AUTO_LOCK_5M = 2
+AUTO_LOCK_30M = 3
+
+MODE_SMART = 0
+MODE_CUSTOM = 1
+MODE_LONGEVITY = 2
+
+CLOCK_STYLE_THEME_1 = 0
+CLOCK_STYLE_THEME_2 = 1
+CLOCK_STYLE_THEME_3 = 2
+
+PROTO_UFCS = 0x0001
+PROTO_SCP = 0x0002
+PROTO_DEFAULT_MASK = 0x0003
+
+# Cable e-Marker capability (port block byte 7) and protocol code (byte 8),
+# verified against the official app's 端口信息 page ("EPR-240W" / "PD") and
+# C2 PD renegotiation.
+CABLE_CAPABILITY_LABELS = {
+    0x00: "3A-60W MAX",
+    0x01: "5A-100W MAX",
+    0x02: "EPR-240W MAX",
+}
+PROTOCOL_LABELS = {
+    0x07: "PD",
+}
 
 # --- 0x0300 realtime stream ------------------------------------------------
 
@@ -61,6 +105,7 @@ TLV_TEMP_2 = 0xB0
 # (0x0300 0xA5 is 0x0200 0xB2). Shifting it back lets one decoder serve both.
 SNAPSHOT_SHIFT = 0x0D
 SNAPSHOT_STATE = 0xA1
+SNAPSHOT_FAULT_MASK = 0xA4
 SNAPSHOT_BATTERY = 0xA6
 SNAPSHOT_TIME_LEFT = 0xA7
 # Settings that appear only in the snapshot. The Pomodoro timer is plain
@@ -75,6 +120,12 @@ SNAPSHOT_POMODORO_ENABLE = 0xE2
 SNAPSHOT_BATTERY_HEALTH = 0xA9
 # Screen brightness, 0-100, matching the app's slider.
 SNAPSHOT_SCREEN_BRIGHTNESS = 0xAA
+# Packed screen timeout & always-on: bit 7 = always-on while active, bits [6:0] = timeout idx 0..3.
+SNAPSHOT_AUTO_LOCK_PACKED = 0xAB
+SNAPSHOT_LANGUAGE = 0xAD
+SNAPSHOT_CLOCK_STATE = 0xAE
+SNAPSHOT_CHARGING_MODE = 0xAF
+SNAPSHOT_CLOCK_MIRROR = 0xE1
 
 DIRECTION = {1: "out", 2: "in"}
 
@@ -101,9 +152,18 @@ class PowerBankState(DeviceState):
 
     pomodoro_seconds: Optional[int] = None
     pomodoro_enabled: Optional[bool] = None
-    # Snapshot-only settings. They arrive once per connection, not every frame.
+    # Snapshot-only settings. They arrive on 0x0200, not 0x0300.
+    fault_mask: Optional[int] = None
     battery_health_percent: Optional[int] = None
     screen_brightness: Optional[int] = None
+    auto_lock_index: Optional[int] = None
+    always_on_active: Optional[bool] = None
+    language: Optional[int] = None
+    charging_mode: Optional[int] = None
+    clock_enabled: Optional[bool] = None
+    clock_always: Optional[bool] = None
+    clock_format_12h: Optional[bool] = None
+    clock_style: Optional[int] = None
 
     def to_dict(self) -> dict:
         data = super().to_dict()
@@ -112,6 +172,7 @@ class PowerBankState(DeviceState):
                 "state_code": self.state_code,
                 "thermal_state": self.thermal_state,
                 "thermal_limited": self.thermal_limited,
+                "fault_mask": self.fault_mask,
                 "battery_percent": self.battery_percent,
                 "charging": self.charging,
                 "time_left_hours": self.time_left_hours,
@@ -125,6 +186,14 @@ class PowerBankState(DeviceState):
                 "pomodoro_enabled": self.pomodoro_enabled,
                 "battery_health_percent": self.battery_health_percent,
                 "screen_brightness": self.screen_brightness,
+                "auto_lock_index": self.auto_lock_index,
+                "always_on_active": self.always_on_active,
+                "language": self.language,
+                "charging_mode": self.charging_mode,
+                "clock_enabled": self.clock_enabled,
+                "clock_always": self.clock_always,
+                "clock_format_12h": self.clock_format_12h,
+                "clock_style": self.clock_style,
             }
         )
         return data
@@ -141,6 +210,111 @@ class PowerBankState(DeviceState):
         return f"{self.time_left_hours}h{self.time_left_minutes:02d}m"
 
 
+def set_language_tlv(lang: int) -> list[tuple[int, bytes]]:
+    """0x0202: 0=English, 1=简体中文 (echoes in 0x0200 0xAD)."""
+    if lang not in (LANGUAGE_EN, LANGUAGE_ZH):
+        raise ValueError(f"language {lang} must be 0 or 1")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, lang])), (0xFE, ff09.epoch_bytes())]
+
+
+def set_auto_lock_tlv(idx: int) -> list[tuple[int, bytes]]:
+    """0x0203 A2: 0=30s, 1=1m, 2=5m, 3=30m (echoes in 0x0200 0xAB[6:0])."""
+    if not 0 <= idx <= 3:
+        raise ValueError(f"auto-lock index {idx} out of range 0..3")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, idx])), (0xFE, ff09.epoch_bytes())]
+
+
+def set_always_on_active_tlv(enabled: bool) -> list[tuple[int, bytes]]:
+    """0x0203 A3: keep screen on while active (echoes in 0x0200 0xAB bit 7)."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA3, bytes([0x01, int(enabled)])),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def set_brightness_tlv(percent: int) -> list[tuple[int, bytes]]:
+    """0x0204: screen brightness 0..100 (echoes in 0x0200 0xAA)."""
+    if not 0 <= percent <= 100:
+        raise ValueError(f"brightness {percent} out of range 0..100")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, percent])), (0xFE, ff09.epoch_bytes())]
+
+
+def set_charging_mode_tlv(mode: int) -> list[tuple[int, bytes]]:
+    """0x0205: 0=Smart dynamic allocation, 2=Longevity (echoes in 0x0200 0xAF)."""
+    if mode not in (MODE_SMART, MODE_CUSTOM, MODE_LONGEVITY):
+        raise ValueError(f"charging mode {mode} out of range 0..2")
+    return [(0xA1, b"\x21"), (0xA2, bytes([0x01, mode])), (0xFE, ff09.epoch_bytes())]
+
+
+def set_pomodoro_switch_tlv(enabled: bool) -> list[tuple[int, bytes]]:
+    """0x0206 A3 (14B, typed 5B FE): toggle Pomodoro shake-to-start."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA3, bytes([0x01, int(enabled)])),
+        (0xFE, b"\x03" + ff09.epoch_bytes()),
+    ]
+
+
+def set_pomodoro_duration_tlv(seconds: int) -> list[tuple[int, bytes]]:
+    """0x0206 A2 (15B, typed 5B FE): Pomodoro duration in seconds (300..7200)."""
+    if not 60 <= seconds <= 7200:
+        raise ValueError(f"pomodoro seconds {seconds} out of range 60..7200")
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, b"\x02" + struct.pack("<H", seconds)),
+        (0xFE, b"\x03" + ff09.epoch_bytes()),
+    ]
+
+
+def set_clock_switch_tlv(enabled: bool) -> list[tuple[int, bytes]]:
+    """0x0207 A2: clock screensaver ON/OFF (echoes 0xAE/0xE1 bit 7)."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, bytes([0x01, int(enabled)])),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def set_clock_style_tlv(style_idx: int, category: int = 0) -> list[tuple[int, bytes]]:
+    """0x0207 A3+A4: standard clock theme (0=Theme 1, 1=Theme 2, 2=Theme 3)."""
+    if not 0 <= style_idx <= 2 and category == 0:
+        raise ValueError(f"standard clock style {style_idx} out of range 0..2")
+    return [
+        (0xA1, b"\x21"),
+        (0xA3, bytes([0x01, category & 0xFF])),
+        (0xA4, b"\x04" + struct.pack("<I", style_idx & 0xFFFFFFFF)),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def set_clock_effective_tlv(always: bool) -> list[tuple[int, bytes]]:
+    """0x0207 A5: effective time (False=self-charging only, True=always)."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA5, bytes([0x01, int(always)])),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def set_clock_format_tlv(use_12h: bool) -> list[tuple[int, bytes]]:
+    """0x0207 A9: clock format (False=24h, True=12h)."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA9, bytes([0x01, int(use_12h)])),
+        (0xFE, ff09.epoch_bytes()),
+    ]
+
+
+def set_protocol_mask_tlv(c1: int, c2: int) -> list[tuple[int, bytes]]:
+    """0x021D (17B, typed 5B FE): C1/C2 protocol mask (bit0=UFCS, bit1=SCP)."""
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, b"\x04" + struct.pack("<HH", c1 & 0xFFFF, c2 & 0xFFFF)),
+        (0xFE, b"\x03" + ff09.epoch_bytes()),
+    ]
+
+
 def _port(name: str, body: bytes) -> PortReading:
     """Decode a port block: [mode, V, A, W] then, on the C ports, a tail."""
     reading = PortReading(name=name, raw=body.hex().upper())
@@ -155,11 +329,13 @@ def _port(name: str, body: bytes) -> PortReading:
     # reboot — a firmware update cleared every port's value.)
     reading.power_w = tenths(body, 5)
     if len(body) >= 9:
-        # [7] tracks the source role: 02 while outputting, FF while drawing in or
-        # attached but idle. [8] is an attach flag: 07 with a cable in the port,
-        # 00 empty — the only way to tell "cable attached, nothing negotiated"
-        # from "nothing plugged in". The A port's 8-byte block has neither.
-        reading.attached = body[8] == 0x07
+        # [7] is cable e-Marker capability (0x02=EPR-240W, 0xFF=none or sink).
+        # [8] is charging protocol code (0x07=PD, 0x00=none).
+        reading.cable = CABLE_CAPABILITY_LABELS.get(body[7])
+        proto = body[8]
+        reading.attached = proto != 0
+        if proto != 0:
+            reading.charging_info = PROTOCOL_LABELS.get(proto) or f"0x{proto:02X}"
     return reading
 
 
@@ -240,6 +416,11 @@ def parse_snapshot(payload: bytes, state: PowerBankState) -> PowerBankState:
                 state.pomodoro_enabled = bool(decoded.payload[0])
                 state.pomodoro_seconds = int.from_bytes(decoded.payload[1:3], "little")
             continue
+        elif tlv_type == SNAPSHOT_FAULT_MASK:
+            decoded = ff09.read_typed_value(value)
+            if decoded.u is not None:
+                state.fault_mask = decoded.u
+            continue
         elif tlv_type == SNAPSHOT_BATTERY_HEALTH:
             decoded = ff09.read_typed_value(value)
             if decoded.u is not None:
@@ -250,10 +431,44 @@ def parse_snapshot(payload: bytes, state: PowerBankState) -> PowerBankState:
             if decoded.u is not None:
                 state.screen_brightness = decoded.u
             continue
+        elif tlv_type == SNAPSHOT_AUTO_LOCK_PACKED:
+            decoded = ff09.read_typed_value(value)
+            if decoded.u is not None:
+                state.always_on_active = bool(decoded.u & 0x80)
+                state.auto_lock_index = decoded.u & 0x7F
+            continue
         elif tlv_type == SNAPSHOT_POMODORO_SECONDS:
             decoded = ff09.read_typed_value(value)
             if decoded.u is not None:
                 state.pomodoro_seconds = decoded.u
+            continue
+        elif tlv_type == SNAPSHOT_LANGUAGE:
+            decoded = ff09.read_typed_value(value)
+            if decoded.u is not None:
+                state.language = decoded.u
+            continue
+        elif tlv_type == SNAPSHOT_CLOCK_STATE:
+            decoded = ff09.read_typed_value(value)
+            if decoded.tag == 0x04 and len(decoded.payload) >= 2:
+                flags = decoded.payload[0]
+                state.clock_enabled = bool(flags & 0x80)
+                state.clock_always = bool(flags & 0x40)
+                state.clock_format_12h = bool(flags & 0x08)
+                state.clock_style = decoded.payload[1]
+            continue
+        elif tlv_type == SNAPSHOT_CHARGING_MODE:
+            decoded = ff09.read_typed_value(value)
+            if decoded.u is not None:
+                state.charging_mode = decoded.u
+            continue
+        elif tlv_type == SNAPSHOT_CLOCK_MIRROR:
+            decoded = ff09.read_typed_value(value)
+            if decoded.tag == 0x04 and len(decoded.payload) >= 3:
+                flags = decoded.payload[0]
+                state.clock_enabled = bool(flags & 0x80)
+                state.clock_always = bool(flags & 0x40)
+                state.clock_format_12h = bool(flags & 0x08)
+                state.clock_style = decoded.payload[2]
             continue
         elif 0xB2 <= tlv_type <= 0xBE:
             mapped = tlv_type - SNAPSHOT_SHIFT

@@ -86,3 +86,13 @@ type CoverRejectedError struct {
 func (e *CoverRejectedError) Error() string {
 	return fmt.Sprintf("the charger refused 0x%04X with result 0x%02X", e.Command, e.Result)
 }
+
+// CommandRejectedError is a control command the device refused.
+type CommandRejectedError struct {
+	Command uint16
+	Result  byte
+}
+
+func (e *CommandRejectedError) Error() string {
+	return fmt.Sprintf("the device refused 0x%04X with result 0x%02X", e.Command, e.Result)
+}

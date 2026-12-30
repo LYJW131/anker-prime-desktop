@@ -2,13 +2,28 @@ package ff09
 
 import "strings"
 
-// Identity is what the 0x0029 reply tells about the device. Empty strings are
-// unset.
+// Identity is what the 0x0029 and 0x0030 replies tell about the device. Empty
+// strings are unset.
 type Identity struct {
-	Serial   string
-	Firmware string
-	MAC      string
-	Label    string // a fixed product label ("Charging"), not live state
+	Serial        string
+	Firmware      string
+	ESP32Firmware string
+	MAC           string
+	Label         string // a fixed product label ("Charging"), not live state
+}
+
+// Apply0030 merges a 0x0030 dual-MCU firmware reply into id.
+// A1 = BLE/power MCU firmware ("v0.0.5.2"), A2 = ESP32 firmware ("v1.6.1.0"/"v1.7.0.7").
+func (id *Identity) Apply0030(plain []byte) {
+	for _, t := range ParseTLV(plain, TLVOffset(plain)) {
+		text := printableASCII(t.Value)
+		switch {
+		case t.Type == 0xA1 && looksLikeFirmware(text):
+			id.Firmware = text
+		case t.Type == 0xA2 && looksLikeFirmware(text):
+			id.ESP32Firmware = text
+		}
+	}
 }
 
 // Apply0029 merges a 0x0029 reply into id. Fields are matched on content as

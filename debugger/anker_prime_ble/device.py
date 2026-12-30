@@ -81,6 +81,11 @@ class PortReading:
     # Charger: what is plugged in, when the firmware reports it.
     device_name: Optional[str] = None
     vendor: Optional[str] = None
+    # Charger: per-port output switch & countdown state from 0xAC/AD/AE[0..9].
+    power_switch: Optional[bool] = None
+    countdown_active: Optional[bool] = None
+    countdown_total_sec: Optional[int] = None
+    countdown_remaining_sec: Optional[int] = None
 
     raw: str = ""
 
@@ -119,6 +124,10 @@ class PortReading:
             "charging_info": self.charging_info,
             "device_name": self.device_name,
             "vendor": self.vendor,
+            "power_switch": self.power_switch,
+            "countdown_active": self.countdown_active,
+            "countdown_total_sec": self.countdown_total_sec,
+            "countdown_remaining_sec": self.countdown_remaining_sec,
         }
 
     def summary(self) -> str:
@@ -147,6 +156,7 @@ class DeviceState:
 
     serial: Optional[str] = None
     firmware: Optional[str] = None
+    esp32_firmware: Optional[str] = None
     mac_address: Optional[str] = None
     # The 0x0029 string. On the power bank it reads "Charging" even mid-discharge,
     # so treat it as a fixed product label, never as live state.
@@ -161,6 +171,7 @@ class DeviceState:
         return {
             "serial": self.serial,
             "firmware": self.firmware,
+            "esp32_firmware": self.esp32_firmware,
             "mac_address": self.mac_address,
             "label": self.label,
             "ports": [p.to_dict() for p in self.ports],
@@ -168,7 +179,11 @@ class DeviceState:
 
     def header(self) -> str:
         text = self.serial or "(unknown device)"
-        if self.firmware:
+        if self.esp32_firmware:
+            text += f"  fw {self.esp32_firmware}"
+            if self.firmware and self.firmware != self.esp32_firmware:
+                text += f" (mcu {self.firmware})"
+        elif self.firmware:
             text += f"  fw {self.firmware}"
         if self.label:
             text += f"  [{self.label}]"
@@ -233,6 +248,22 @@ def parse_identity_0029(payload: bytes, state: DeviceState, tlv_iter) -> None:
             state.firmware = text
         if not state.serial and _looks_like_serial(text):
             state.serial = text
+
+
+def parse_firmware_0030(payload: bytes, state: DeviceState, tlv_iter) -> None:
+    """Pull dual-MCU firmware versions out of the 0x0030 reply.
+
+    A1 = BLE/power MCU firmware (e.g. "v0.0.5.2"),
+    A2 = ESP32/display firmware (e.g. "v1.6.1.0" on A2687, "v1.7.0.7" on A110G).
+    """
+    for tlv_type, value in tlv_iter(payload):
+        text = "".join(
+            c for c in value.decode("ascii", errors="ignore") if c.isprintable()
+        ).strip()
+        if tlv_type == 0xA1 and _looks_like_firmware(text):
+            state.firmware = text
+        elif tlv_type == 0xA2 and _looks_like_firmware(text):
+            state.esp32_firmware = text
 
 
 def _looks_like_firmware(text: str) -> bool:

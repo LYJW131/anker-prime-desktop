@@ -25,10 +25,13 @@ func (d *ChargerDecoder) Reset() { d.State = NewCharger() }
 // Snapshot returns a deep copy of the state.
 func (d *ChargerDecoder) Snapshot() Charger { return d.State.Clone() }
 
-// Handles reports whether Apply decodes the command: the 0x0029 identity reply
-// and the snapshot and realtime sets.
+// Handles reports whether Apply decodes the command: the 0x0029 identity reply,
+// the 0x0030 dual-MCU firmware reply, 0x021E telemetry log, and the snapshot
+// and realtime sets.
 func (d *ChargerDecoder) Handles(command uint16) bool {
-	return command == ff09.CmdIdentity || contains(chargerSnapshotCommands, command) ||
+	return command == ff09.CmdIdentity || command == ff09.CmdFirmwareInfo ||
+		command == ff09.CmdTelemetryLog ||
+		contains(chargerSnapshotCommands, command) ||
 		contains(chargerRealtimeCommands, command)
 }
 
@@ -46,12 +49,26 @@ func (d *ChargerDecoder) Apply(command uint16, plain []byte) (changed bool) {
 	switch {
 	case command == ff09.CmdIdentity:
 		applyIdentity(&d.State.Identity, plain, true)
+	case command == ff09.CmdFirmwareInfo:
+		applyFirmwareInfo(&d.State.Identity, plain)
+	case command == ff09.CmdTelemetryLog:
+		d.applyTelemetryLog(plain)
 	case contains(chargerSnapshotCommands, command):
 		d.applySnapshot(plain)
 	default:
 		d.applyRealtime(plain)
 	}
 	return !reflect.DeepEqual(before, d.State)
+}
+
+func (d *ChargerDecoder) applyTelemetryLog(plain []byte) {
+	recs := ff09.ParseChargerTelemetryLog(plain)
+	for i := len(recs) - 1; i >= 0; i-- {
+		if recs[i].BoardTempC > 0 {
+			d.State.BoardTempC = ptr(recs[i].BoardTempC)
+			return
+		}
+	}
 }
 
 func (d *ChargerDecoder) port(i int) *Port { return &d.State.Ports[i] }
@@ -95,8 +112,49 @@ func (d *ChargerDecoder) applyRealtime(plain []byte) {
 	}
 	d.applyIdentityBlocks(fields)
 
+	if v, ok := fields[chargerTLVAutoLock]; ok && v.HasInt {
+		s.AutoLockIndex = intPtr(v.U)
+	}
+	if v, ok := fields[chargerTLVBrightness]; ok && v.HasInt {
+		s.ScreenBrightness = intPtr(v.U)
+	}
+	if v, ok := fields[chargerTLVChargingMode]; ok && v.HasInt {
+		s.ChargingMode = intPtr(v.U)
+	}
+	if v, ok := fields[chargerTLVCustomMode]; ok && v.Tag == 0x04 && len(v.Payload) >= 5 {
+		b := v.Payload
+		s.CustomMode = &ChargerCustomMode{
+			Active:   b[0] != 0,
+			AutoExit: b[1] != 0,
+			C1W:      int(b[2]),
+			C2W:      int(b[3]),
+			C3W:      int(b[4]),
+		}
+	}
+	if v, ok := fields[chargerTLVOrientation]; ok && v.HasInt {
+		s.ScreenOrientation = intPtr(v.U)
+	}
+	if v, ok := fields[chargerTLVLanguage]; ok && v.HasInt {
+		s.Language = intPtr(v.U)
+	}
+	if v, ok := fields[chargerTLVFixedAlloc]; ok && v.HasInt {
+		s.FixedAllocation = intPtr(v.U)
+	}
+	if v, ok := fields[chargerTLVAutoRotate]; ok && v.HasInt {
+		s.AutoRotate = ptr(v.U != 0)
+	}
+	if v, ok := fields[chargerTLVCustomModeSlot]; ok && v.HasInt {
+		if v.U == 0xFF {
+			s.CustomModeSlot = nil
+		} else {
+			s.CustomModeSlot = intPtr(v.U)
+		}
+	}
+
 	if e1, ok := fields[chargerTLVScreensave]; ok && len(e1.Payload) >= 4 {
-		s.ScreensaverFlags = ptr(int(binary.LittleEndian.Uint16(e1.Payload)))
+		flags := int(binary.LittleEndian.Uint16(e1.Payload))
+		s.ScreensaverFlags = ptr(flags)
+		s.ScreensaverEnabled = ptr(flags&0x0080 != 0)
 		s.ScreensaverID = ptr(int(binary.LittleEndian.Uint16(e1.Payload[2:])))
 	}
 	for i := range s.Ports {
@@ -196,12 +254,26 @@ func cableProfile(code string) (label, info string, ok bool) {
 	return label, chargingInfoLabels[n[2:4]], true
 }
 
-// applyCable decodes a cable descriptor: the code is its last two bytes.
+// applyCable decodes a cable descriptor: the code is its last two bytes, and on
+// full 12-byte structs bytes [0..9] carry power switch and countdown state.
 func applyCable(p *Port, v ff09.TypedValue) {
 	code := ""
 	if v.Tag == 0x04 && len(v.Payload) >= 2 {
 		n := len(v.Payload)
 		code = fmt.Sprintf("%02X%02X", v.Payload[n-2], v.Payload[n-1])
+	}
+	if v.Tag == 0x04 && len(v.Payload) >= 12 {
+		b := v.Payload
+		p.PowerSwitch = ptr(b[0] != 0)
+		cdActive := b[1] != 0
+		p.CountdownActive = ptr(cdActive)
+		if cdActive {
+			p.CountdownTotalSec = ptr(int(binary.LittleEndian.Uint32(b[2:6])))
+			p.CountdownRemainSec = ptr(int(binary.LittleEndian.Uint32(b[6:10])))
+		} else {
+			p.CountdownTotalSec = nil
+			p.CountdownRemainSec = nil
+		}
 	}
 	connected := p.Mode != 0
 	label, info, found := cableProfile(code)

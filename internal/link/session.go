@@ -19,6 +19,7 @@ type session struct {
 
 	crypto *ff09.Crypto
 	asm    ff09.Assembler
+	frags  ff09.FragmentAssembler
 	notes  chan []byte
 
 	dec device.Decoder
@@ -170,13 +171,35 @@ func (s *session) handshake(ctx context.Context) error {
 			return err
 		}
 	}
+	// Best-effort dual-MCU firmware query (0x0030): older firmware may ignore it.
+	if len(s.uid) == 40 {
+		if fwStep, err := ff09.FirmwareInfoStep(s.uid, ff09.EpochOf(time.Now())); err == nil {
+			fwStep.Timeout = 2 * time.Second
+			if _, err := s.step(ctx, fwStep); err != nil {
+				s.d.cfg.Log.Debug("0x0030 dual-MCU query skipped", "err", err)
+			}
+		}
+	}
 	return nil
 }
 
 // arm asks for the stream: the status snapshot, and the charger's
 // realtime request.
 func (s *session) arm(ctx context.Context) error {
-	steps, err := ff09.ArmSteps(ff09.EpochOf(time.Now()), s.uid, s.d.cfg.Model.Realtime)
+	now := ff09.EpochOf(time.Now())
+	if !s.d.cfg.Model.Realtime && len(s.uid) == 40 {
+		if body, err := ff09.PowerBankStatusProbeBody(s.uid, "CN", now); err == nil {
+			st := ff09.Step{
+				Group:   ff09.GroupTelemetry,
+				Command: ff09.CmdStatus,
+				Body:    body,
+				Pause:   ff09.PauseStatus,
+			}
+			_, err = s.step(ctx, st)
+			return err
+		}
+	}
+	steps, err := ff09.ArmSteps(now, s.uid, s.d.cfg.Model.Realtime)
 	if err != nil {
 		return err
 	}
@@ -257,6 +280,11 @@ func (s *session) feed(chunk []byte) []frame {
 		if !ok {
 			continue
 		}
+		body, ready := s.frags.Feed(f)
+		if !ready {
+			continue
+		}
+		f.Body = body
 		plain := f.Body
 		if f.Encrypted {
 			var err error

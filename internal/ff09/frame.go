@@ -37,6 +37,7 @@ func BuildFrame(group uint8, command uint16, ciphertext []byte) []byte {
 type Frame struct {
 	Command    uint16
 	Group      uint8
+	Fragmented bool
 	Encrypted  bool
 	Ack        bool
 	Body       []byte // ciphertext when Encrypted, else the plaintext payload
@@ -45,7 +46,7 @@ type Frame struct {
 }
 
 // ParseFrame decodes one complete frame. It reports false when raw is too
-// short to classify. Only the command and the two flags are interpreted.
+// short to classify. Only the command and the three flags are interpreted.
 func ParseFrame(raw []byte) (Frame, bool) {
 	if len(raw) < frameFixedLen {
 		return Frame{}, false
@@ -56,8 +57,9 @@ func ParseFrame(raw []byte) (Frame, bool) {
 	}
 	hi, lo := payload[3], payload[4]
 	return Frame{
-		Command:    uint16(hi&^(FlagEncrypted|FlagAck))<<8 | uint16(lo),
+		Command:    uint16(hi&^(FlagFragmented|FlagEncrypted|FlagAck))<<8 | uint16(lo),
 		Group:      payload[2],
+		Fragmented: hi&FlagFragmented != 0,
 		Encrypted:  hi&FlagEncrypted != 0,
 		Ack:        hi&FlagAck != 0,
 		Body:       payload[5:],
@@ -65,6 +67,68 @@ func ParseFrame(raw []byte) (Frame, bool) {
 		Raw:        raw,
 	}, true
 }
+
+// FragmentAssembler reassembles FF09 transport-fragmented frames
+// (Frame.Fragmented == true), where Body[0] is `(part<<4)|total` (1-based)
+// followed by raw ciphertext+tag bytes.
+type FragmentAssembler struct {
+	buf map[uint16]fragState
+}
+
+type fragState struct {
+	lastPart byte
+	total    byte
+	data     []byte
+}
+
+// Feed returns the reassembled body when complete, or (nil, false) while more
+// fragments are pending or on malformed input. Unfragmented frames pass right
+// through.
+func (a *FragmentAssembler) Feed(f Frame) ([]byte, bool) {
+	if !f.Fragmented {
+		return f.Body, true
+	}
+	if len(f.Body) < 2 {
+		return nil, false
+	}
+	hdr := f.Body[0]
+	part, total := hdr>>4, hdr&0x0F
+	if part < 1 || total < 1 || part > total {
+		return nil, false
+	}
+	chunk := f.Body[1:]
+	if part == 1 {
+		if total == 1 {
+			delete(a.buf, f.Command)
+			return append([]byte(nil), chunk...), true
+		}
+		if a.buf == nil {
+			a.buf = map[uint16]fragState{}
+		}
+		a.buf[f.Command] = fragState{
+			lastPart: 1,
+			total:    total,
+			data:     append([]byte(nil), chunk...),
+		}
+		return nil, false
+	}
+	st, ok := a.buf[f.Command]
+	if !ok || st.total != total || part != st.lastPart+1 {
+		delete(a.buf, f.Command)
+		return nil, false
+	}
+	st.data = append(st.data, chunk...)
+	if part == total {
+		delete(a.buf, f.Command)
+		return st.data, true
+	}
+	st.lastPart = part
+	a.buf[f.Command] = st
+	return nil, false
+}
+
+// Reset drops any partial reassembly state.
+func (a *FragmentAssembler) Reset() { a.buf = nil }
 
 // Assembler rebuilds frames from BLE notification chunks. CoreBluetooth may
 // split a frame across notifications or deliver several in one, so it cuts on

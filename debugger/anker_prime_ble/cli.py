@@ -31,7 +31,7 @@ from typing import Optional
 from bleak import BleakClient, BleakScanner
 from bleak.backends.device import BLEDevice
 
-from . import charger, cloud, cover, decode, ff09, powerbank, session as ble
+from . import charger, cloud, cover, decode, device as devmod, ff09, powerbank, session as ble
 from .device import DeviceProfile
 
 log = logging.getLogger("anker")
@@ -119,6 +119,16 @@ async def _run(args: argparse.Namespace, mode: str) -> None:
 
         if command == 0x0029:
             profile.parse_identity(payload, state)
+        elif command == ff09.CMD_FIRMWARE_INFO:
+            devmod.parse_firmware_0030(
+                payload, state, lambda p: ff09.parse_tlv(p, ff09.tlv_offset(p))
+            )
+        elif command == charger.CMD_TELEMETRY_LOG and isinstance(state, charger.ChargerState):
+            recs = charger.parse_telemetry_log_021e(payload)
+            for rec in reversed(recs):
+                if rec.get("board_temp_c"):
+                    state.board_temp_c = rec["board_temp_c"]
+                    break
         elif command in profile.snapshot_commands:
             profile.parse_snapshot(payload, state)
         elif command in profile.realtime_commands:

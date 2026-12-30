@@ -56,25 +56,78 @@ const (
 
 // Frame flags in the high byte of the command.
 const (
-	FlagEncrypted uint8 = 0x40 // the body is AES-GCM ciphertext
-	FlagAck       uint8 = 0x08 // a reply
+	FlagFragmented uint8 = 0x80 // ciphertext+tag split across N frames with 1-byte header
+	FlagEncrypted  uint8 = 0x40 // the body is AES-GCM ciphertext
+	FlagAck        uint8 = 0x08 // a reply
 )
 
 // Commands.
 const (
-	CmdHello         uint16 = 0x0001
-	CmdParams        uint16 = 0x0003
-	CmdSetup         uint16 = 0x0005
-	CmdKeyExchange   uint16 = 0x0021
-	CmdTimezone      uint16 = 0x0022
-	CmdAuth          uint16 = 0x0027
-	CmdIdentity      uint16 = 0x0029
+	CmdHello        uint16 = 0x0001
+	CmdParams       uint16 = 0x0003
+	CmdSetup        uint16 = 0x0005
+	CmdKeyExchange  uint16 = 0x0021
+	CmdTimezone     uint16 = 0x0022
+	CmdAuth         uint16 = 0x0027
+	CmdIdentity     uint16 = 0x0029
+	CmdFirmwareInfo uint16 = 0x0030 // grp 0x0F: dual-MCU firmware versions
+
 	CmdStatus        uint16 = 0x0200
-	CmdRealtime      uint16 = 0x020A
-	CmdSelectCover   uint16 = 0x021F
-	CmdTransferStart uint16 = 0x0220
-	CmdTransferData  uint16 = 0x0221
-	CmdPush          uint16 = 0x0300 // pushed by the device about once a second
+	CmdSetLanguage   uint16 = 0x0202
+	CmdSetAutoLock   uint16 = 0x0203
+	CmdSetBrightness uint16 = 0x0204
+
+	// Charger (A2687) control & query commands.
+	CmdChargerFixedAlloc       uint16 = 0x0205
+	CmdChargerMode             uint16 = 0x0206
+	CmdChargerPortSwitch       uint16 = 0x0207
+	CmdChargerPortCountdown    uint16 = 0x0209
+	CmdRealtime                uint16 = 0x020A
+	CmdChargerOrientation      uint16 = 0x020B
+	CmdChargerPortHistory      uint16 = 0x020C
+	CmdChargerAutoRotate       uint16 = 0x020D
+	CmdChargerDeleteCustomMode uint16 = 0x020E
+
+	// Power bank (A110G) control commands (opcode numbers shared with different semantics).
+	CmdPowerBankMode      uint16 = 0x0205
+	CmdPowerBankPomodoro  uint16 = 0x0206
+	CmdPowerBankClock     uint16 = 0x0207
+	CmdPowerBankHeartbeat uint16 = 0x0223
+
+	// Shared/advanced commands.
+	CmdSetProtocolMask uint16 = 0x021D
+	CmdTelemetryLog    uint16 = 0x021E // unsolicited 2s protobuf backfill (charger)
+	CmdSelectCover     uint16 = 0x021F // 47B cover select OR 14B display on/off
+	CmdTransferStart   uint16 = 0x0220
+	CmdTransferData    uint16 = 0x0221
+	CmdPush            uint16 = 0x0300 // pushed by the device about once a second
+)
+
+// Verified 0x021D per-port protocol bitmasks (double-confirmed on A2687 & A110G).
+const (
+	ProtoUFCS      uint16 = 0x0001
+	ProtoSCP       uint16 = 0x0002
+	ProtoPD12V     uint16 = 0x0004
+	ProtoPPS5_11V  uint16 = 0x0008
+	ProtoPPS5_16V  uint16 = 0x0010
+	ProtoPPS4_5_21 uint16 = 0x0020
+
+	ChargerDefaultProtocolMask   uint16 = 0x003B // all except PD 12V
+	PowerBankDefaultProtocolMask uint16 = 0x0003 // UFCS + SCP
+)
+
+// Charging mode enums.
+const (
+	ChargerModeAI2      uint8 = 0
+	ChargerModeStandard uint8 = 1
+	ChargerModeCustom   uint8 = 2
+
+	ChargerFixedC1Priority uint8 = 0
+	ChargerFixedDualLaptop uint8 = 1
+
+	PowerBankModeSmart     uint8 = 0
+	PowerBankModeCustom    uint8 = 1
+	PowerBankModeLongevity uint8 = 2
 )
 
 // Cover transfer parameters.

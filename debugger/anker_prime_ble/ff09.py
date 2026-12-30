@@ -58,9 +58,17 @@ CMD_020A_A2 = bytes.fromhex("045553")
 GROUP_SESSION = 0x01
 GROUP_TELEMETRY = 0x0F
 
+CMD_FIRMWARE_INFO = 0x0030
 CMD_STATUS = 0x0200
+CMD_SET_LANGUAGE = 0x0202
+CMD_SET_AUTO_LOCK = 0x0203
+CMD_SET_BRIGHTNESS = 0x0204
+CMD_SET_PROTOCOL_MASK = 0x021D
+CMD_TELEMETRY_LOG = 0x021E
 CMD_REALTIME = 0x020A
+CMD_HEARTBEAT = 0x0223
 
+FLAG_FRAGMENTED = 0x80
 FLAG_ENCRYPTED = 0x40
 FLAG_ACK = 0x08
 
@@ -162,6 +170,7 @@ class Frame:
     ack: bool
     body: bytes  # ciphertext when encrypted, else the raw remainder
     raw: bytes
+    fragmented: bool = False
 
 
 def parse_frame(raw: bytes) -> Optional[Frame]:
@@ -173,14 +182,63 @@ def parse_frame(raw: bytes) -> Optional[Frame]:
         return None
     cmd_high = payload[3]
     cmd_low = payload[4]
-    command = ((cmd_high & ~(FLAG_ENCRYPTED | FLAG_ACK)) << 8) | cmd_low
+    command = (
+        (cmd_high & ~(FLAG_FRAGMENTED | FLAG_ENCRYPTED | FLAG_ACK)) << 8
+    ) | cmd_low
     return Frame(
         command=command,
         encrypted=bool(cmd_high & FLAG_ENCRYPTED),
         ack=bool(cmd_high & FLAG_ACK),
         body=payload[5:],
         raw=raw,
+        fragmented=bool(cmd_high & FLAG_FRAGMENTED),
     )
+
+
+class FragmentAssembler:
+    """Reassembles FF09 transport-fragmented frames (cmd_hi bit 7 = 0x80).
+
+    When an encrypted payload+tag exceeds the single-frame ceiling (~286 B),
+    the firmware splits the raw ciphertext+tag across N frames with bit 7 set
+    and prepends a 1-byte plaintext header `(part << 4) | total` (e.g. 0x12
+    for 1/2, 0x22 for 2/2) to each slice.
+    """
+
+    def __init__(self) -> None:
+        self._buf: dict[int, tuple[int, int, bytearray]] = {}
+
+    def feed(self, frame: Frame) -> Optional[bytes]:
+        if not frame.fragmented:
+            return frame.body
+        if len(frame.body) < 2:
+            return None
+        hdr = frame.body[0]
+        part, total = hdr >> 4, hdr & 0x0F
+        if part < 1 or total < 1 or part > total:
+            return None
+        chunk = frame.body[1:]
+        if part == 1:
+            if total == 1:
+                self._buf.pop(frame.command, None)
+                return chunk
+            self._buf[frame.command] = (1, total, bytearray(chunk))
+            return None
+        entry = self._buf.get(frame.command)
+        if entry is None:
+            return None
+        last_part, exp_total, buf = entry
+        if exp_total != total or part != last_part + 1:
+            self._buf.pop(frame.command, None)
+            return None
+        buf += chunk
+        if part == total:
+            self._buf.pop(frame.command, None)
+            return bytes(buf)
+        self._buf[frame.command] = (part, total, buf)
+        return None
+
+    def reset(self) -> None:
+        self._buf.clear()
 
 
 class FrameAssembler:
@@ -288,18 +346,63 @@ def status_probe_tlv() -> list[tuple[int, bytes]]:
     return [(0xA1, b"\x21"), (0xFE, epoch_bytes())]
 
 
+def firmware_info_tlv(user_id: str) -> list[tuple[int, bytes]]:
+    """0x0030 (grp 0x0F): dual-MCU firmware & component query.
+
+    Same 48-byte body schema as 0x0027. Reply carries A1=mcu_fw, A2=esp32_fw,
+    A3=model, A4=component1, A5=component2.
+    """
+    encoded_user_id = _check_user_id(user_id)
+    return [(0xA1, epoch_bytes()), (0xA2, encoded_user_id)]
+
+
+def charger_status_probe_v2_tlv() -> list[tuple[int, bytes]]:
+    """Official v1.6.1.0 16-byte 0x0200 request with F0=1."""
+    return [
+        (0xA1, b"\x21"),
+        (0xF0, b"\x03\x01\x00\x00\x00"),
+        (0xFE, epoch_bytes()),
+    ]
+
+
+def powerbank_status_probe_tlv(
+    user_id: str, country: str = "CN"
+) -> list[tuple[int, bytes]]:
+    """Official v1.7.0.7 64-byte authenticated 0x0200 request for A110G.
+
+    Folds region and 40-char account ID directly into 0x0200 (A110G never sends
+    0x020A) and switches the snapshot/telemetry stream to encrypted mode.
+    """
+    encoded_user_id = _check_user_id(user_id)
+    cc = country.encode("ascii")
+    if len(cc) != 2:
+        raise ValueError("country must be 2 ASCII characters")
+    return [
+        (0xA1, b"\x21"),
+        (0xA2, b"\x04" + cc),
+        (0xA3, b"\x04" + encoded_user_id),
+        (0xF0, b"\x03\x00\x00\x00\x00"),
+        (0xFE, epoch_bytes()),
+    ]
+
+
+def _check_user_id(user_id: str) -> bytes:
+    try:
+        encoded = user_id.encode("ascii")
+    except UnicodeEncodeError as exc:
+        raise ValueError("user ID must contain ASCII characters only") from exc
+    if len(encoded) != 40:
+        raise ValueError("user ID must be exactly 40 ASCII characters")
+    return encoded
+
+
 def realtime_probe_tlv(user_id: str) -> list[tuple[int, bytes]]:
     """The app's 0x020A request, which needs an Anker account ID.
 
     The power bank never needs this — it streams 0x0300 unprompted. Kept because
     the charger does, and because a device that stays silent is worth probing.
     """
-    try:
-        encoded_user_id = user_id.encode("ascii")
-    except UnicodeEncodeError as exc:
-        raise ValueError("user ID must contain ASCII characters only") from exc
-    if len(encoded_user_id) != 40:
-        raise ValueError("user ID must be exactly 40 ASCII characters")
+    encoded_user_id = _check_user_id(user_id)
     return [
         (0xA1, b"\x21"),
         (0xA2, CMD_020A_A2),

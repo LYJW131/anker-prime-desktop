@@ -9,6 +9,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -25,7 +26,11 @@
        "cable": "EPR-240W MAX",
        "charging_info": "Apple PD Fast Charging",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -40,7 +45,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -55,14 +64,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 89.35
     }
    },
@@ -72,6 +95,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -88,7 +112,11 @@
        "cable": "EPR-240W MAX",
        "charging_info": "Apple PD Fast Charging",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -103,7 +131,11 @@
        "cable": "N/A",
        "charging_info": "N/A",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -118,14 +150,28 @@
        "cable": "5A-100W MAX",
        "charging_info": "N/A",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 89.35
     }
    },
@@ -135,6 +181,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -151,7 +198,11 @@
        "cable": "EPR-240W MAX",
        "charging_info": "N/A",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -166,7 +217,11 @@
        "cable": "UNKNOWN (ABCD)",
        "charging_info": "N/A",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -181,14 +236,28 @@
        "cable": "N/A",
        "charging_info": "N/A",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 89.35
     }
    },
@@ -198,6 +267,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -214,7 +284,11 @@
        "cable": "EPR-240W MAX",
        "charging_info": "N/A",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -229,7 +303,11 @@
        "cable": "5A-100W MAX",
        "charging_info": "Samsung Fast Charging",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -244,14 +322,28 @@
        "cable": "3A-60W MAX",
        "charging_info": "N/A",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 27.0
     }
    },
@@ -261,6 +353,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -277,7 +370,11 @@
        "cable": "Connected",
        "charging_info": "N/A",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -292,7 +389,11 @@
        "cable": "EPR-240W MAX",
        "charging_info": "Samsung Super Fast Charging",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -307,14 +408,28 @@
        "cable": "3A-60W MAX",
        "charging_info": "N/A",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 27.0
     }
    }
@@ -330,6 +445,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -346,7 +462,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -361,7 +481,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -376,14 +500,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 0.03
     }
    },
@@ -393,6 +531,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -409,7 +548,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -424,7 +567,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -439,14 +586,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 0.87
     }
    },
@@ -456,6 +617,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -472,7 +634,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -487,7 +653,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -502,14 +672,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 0.0
     }
    },
@@ -519,6 +703,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -535,7 +720,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -550,7 +739,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -565,14 +758,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 0.0
     }
    },
@@ -582,6 +789,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -598,7 +806,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -613,7 +825,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -628,14 +844,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": 0.0
     }
    }
@@ -651,6 +881,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -667,7 +898,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": "iPhone 17 series",
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -682,7 +917,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": "VID FAFF"
+       "vendor": "VID FAFF",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -697,14 +936,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    },
@@ -714,6 +967,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -730,7 +984,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": "iPhone 17 series",
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -745,7 +1003,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": "VID FAFF"
+       "vendor": "VID FAFF",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -760,14 +1022,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    },
@@ -777,6 +1053,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -793,7 +1070,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": "20K Prime Power Bank",
-       "vendor": "Anker"
+       "vendor": "Anker",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -808,7 +1089,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -823,14 +1108,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": "VID 1234"
+       "vendor": "VID 1234",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    },
@@ -840,6 +1139,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -856,7 +1156,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": "20K Prime Power Bank",
-       "vendor": "Anker"
+       "vendor": "Anker",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -871,7 +1175,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": "Samsung"
+       "vendor": "Samsung",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -886,14 +1194,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": "VID 1234"
+       "vendor": "VID 1234",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    },
@@ -903,6 +1225,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -919,7 +1242,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": "iPhone 17 series",
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -934,7 +1261,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -949,14 +1280,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": "iPad Pro series",
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    },
@@ -966,6 +1311,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -982,7 +1328,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": "iPhone 17 series",
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -997,7 +1347,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -1012,14 +1366,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": "iPad Pro series",
-       "vendor": "Apple"
+       "vendor": "Apple",
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    }
@@ -1035,6 +1403,7 @@
     "state": {
      "serial": "ASHDJW7CF49200487",
      "firmware": "v0.0.5.1",
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1051,7 +1420,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -1066,7 +1439,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -1081,14 +1458,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": null,
      "firmware_tag": null,
+     "auto_lock_index": null,
      "screen_brightness": null,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": null,
      "screensaver_id": null,
      "screensaver_flags": null,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    },
@@ -1098,6 +1489,7 @@
     "state": {
      "serial": "ASHDJW7CF49200487",
      "firmware": "v0.0.5.1",
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1114,7 +1506,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -1129,7 +1525,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -1144,14 +1544,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": "A2687",
      "firmware_tag": "tag",
+     "auto_lock_index": null,
      "screen_brightness": 55,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": true,
      "screensaver_id": 24327,
      "screensaver_flags": 896,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    },
@@ -1161,6 +1575,7 @@
     "state": {
      "serial": "ASHDJW7CF49200487",
      "firmware": "v0.0.5.1",
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1177,7 +1592,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -1192,7 +1611,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -1207,14 +1630,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": "A2687",
      "firmware_tag": "tag",
+     "auto_lock_index": null,
      "screen_brightness": 100,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": true,
      "screensaver_id": 24327,
      "screensaver_flags": 896,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    },
@@ -1224,6 +1661,7 @@
     "state": {
      "serial": "ASHDJW7CF49200487",
      "firmware": "v0.0.5.1",
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1240,7 +1678,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -1255,7 +1697,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -1270,14 +1716,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": "A2687",
      "firmware_tag": "tag",
+     "auto_lock_index": null,
      "screen_brightness": 100,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": true,
      "screensaver_id": 24327,
      "screensaver_flags": 896,
+     "board_temp_c": null,
      "total_output_power_w": null
     }
    },
@@ -1287,6 +1747,7 @@
     "state": {
      "serial": "ASHDJW7CF49200487",
      "firmware": "v0.0.5.1",
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1303,7 +1764,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -1318,7 +1783,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -1333,14 +1802,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": "A2687",
      "firmware_tag": "tag",
+     "auto_lock_index": null,
      "screen_brightness": 100,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": true,
      "screensaver_id": 24327,
      "screensaver_flags": 896,
+     "board_temp_c": null,
      "total_output_power_w": 24.0
     }
    },
@@ -1350,6 +1833,7 @@
     "state": {
      "serial": "ASHDJW7CF49200487",
      "firmware": "v0.0.5.1",
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1366,7 +1850,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -1381,7 +1869,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C3",
@@ -1396,14 +1888,28 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "product_code": "A2687",
      "firmware_tag": "tag",
+     "auto_lock_index": null,
      "screen_brightness": 100,
+     "charging_mode": null,
+     "fixed_allocation": null,
+     "screen_orientation": null,
+     "language": null,
+     "auto_rotate": null,
+     "custom_mode_slot": null,
+     "custom_mode": null,
+     "screensaver_enabled": true,
      "screensaver_id": 24327,
      "screensaver_flags": 896,
+     "board_temp_c": null,
      "total_output_power_w": 0.0
     }
    }
@@ -1419,6 +1925,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1433,9 +1940,13 @@
        "current_a": 3.4,
        "power_w": 68.8,
        "cable": null,
-       "charging_info": null,
+       "charging_info": "PD",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -1450,7 +1961,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "A",
@@ -1465,12 +1980,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": null,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": null,
      "charging": false,
      "time_left_hours": null,
@@ -1490,14 +2010,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": null,
      "temperature_2_c": null,
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -1506,6 +2038,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1522,12 +2055,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": null,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": null,
      "charging": false,
      "time_left_hours": null,
@@ -1547,14 +2085,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": null,
      "temperature_2_c": null,
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -1563,6 +2113,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1579,12 +2130,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": null,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": null,
      "charging": false,
      "time_left_hours": null,
@@ -1604,14 +2160,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": null,
      "temperature_2_c": null,
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -1620,6 +2188,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1636,12 +2205,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": null,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": null,
      "charging": false,
      "time_left_hours": null,
@@ -1661,14 +2235,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": null,
      "temperature_2_c": null,
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -1677,6 +2263,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1693,12 +2280,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": null,
      "thermal_state": 2,
      "thermal_limited": true,
+     "fault_mask": null,
      "battery_percent": 54.43,
      "charging": false,
      "time_left_hours": 9,
@@ -1718,14 +2310,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": 45,
      "temperature_2_c": null,
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -1734,6 +2338,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1750,12 +2355,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": null,
      "thermal_state": 2,
      "thermal_limited": true,
+     "fault_mask": null,
      "battery_percent": null,
      "charging": false,
      "time_left_hours": 9,
@@ -1775,14 +2385,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": 45,
      "temperature_2_c": null,
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -1791,6 +2413,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1807,12 +2430,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": 42,
      "thermal_state": 1,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": 100.0,
      "charging": false,
      "time_left_hours": 9,
@@ -1832,14 +2460,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": 45,
      "temperature_2_c": null,
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -1848,6 +2488,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1864,12 +2505,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": 42,
      "thermal_state": 1,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": null,
      "charging": false,
      "time_left_hours": 9,
@@ -1889,14 +2535,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": 45,
      "temperature_2_c": null,
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    }
   ]
@@ -1911,6 +2569,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -1925,9 +2584,13 @@
        "current_a": 3.5,
        "power_w": 70.0,
        "cable": null,
-       "charging_info": null,
+       "charging_info": "PD",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -1942,7 +2605,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "A",
@@ -1957,12 +2624,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": 1,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": 81.07,
      "charging": true,
      "time_left_hours": 0,
@@ -1982,14 +2654,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": 44,
      "temperature_2_c": 45,
      "pomodoro_seconds": 1500,
      "pomodoro_enabled": true,
      "battery_health_percent": 95,
-     "screen_brightness": 30
+     "screen_brightness": 30,
+     "auto_lock_index": 0,
+     "always_on_active": false,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -1998,6 +2682,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -2012,9 +2697,13 @@
        "current_a": 3.5,
        "power_w": 70.0,
        "cable": null,
-       "charging_info": null,
+       "charging_info": "PD",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -2029,7 +2718,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "A",
@@ -2044,12 +2737,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": 1,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": 81.07,
      "charging": true,
      "time_left_hours": 0,
@@ -2069,14 +2767,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": 44,
      "temperature_2_c": 45,
      "pomodoro_seconds": 1500,
      "pomodoro_enabled": true,
      "battery_health_percent": 95,
-     "screen_brightness": 30
+     "screen_brightness": 30,
+     "auto_lock_index": 0,
+     "always_on_active": false,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -2085,6 +2795,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -2099,9 +2810,13 @@
        "current_a": 3.5,
        "power_w": 70.0,
        "cable": null,
-       "charging_info": null,
+       "charging_info": "PD",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -2116,7 +2831,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "A",
@@ -2131,12 +2850,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": 1,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": 81.07,
      "charging": true,
      "time_left_hours": 0,
@@ -2156,14 +2880,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": 44,
      "temperature_2_c": 45,
      "pomodoro_seconds": 20,
      "pomodoro_enabled": true,
      "battery_health_percent": 77,
-     "screen_brightness": 65
+     "screen_brightness": 65,
+     "auto_lock_index": 0,
+     "always_on_active": false,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -2172,6 +2908,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -2186,9 +2923,13 @@
        "current_a": 3.5,
        "power_w": 70.0,
        "cable": null,
-       "charging_info": null,
+       "charging_info": "PD",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -2203,7 +2944,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "A",
@@ -2218,12 +2963,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": 1,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": 81.07,
      "charging": true,
      "time_left_hours": 0,
@@ -2243,14 +2993,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": 44,
      "temperature_2_c": 45,
      "pomodoro_seconds": 20,
      "pomodoro_enabled": true,
      "battery_health_percent": 77,
-     "screen_brightness": 65
+     "screen_brightness": 65,
+     "auto_lock_index": 0,
+     "always_on_active": false,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -2259,6 +3021,7 @@
     "state": {
      "serial": null,
      "firmware": null,
+     "esp32_firmware": null,
      "mac_address": null,
      "label": null,
      "ports": [
@@ -2273,9 +3036,13 @@
        "current_a": 3.5,
        "power_w": 70.0,
        "cable": null,
-       "charging_info": null,
+       "charging_info": "PD",
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "C2",
@@ -2290,7 +3057,11 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       },
       {
        "name": "A",
@@ -2305,12 +3076,17 @@
        "cable": null,
        "charging_info": null,
        "device_name": null,
-       "vendor": null
+       "vendor": null,
+       "power_switch": null,
+       "countdown_active": null,
+       "countdown_total_sec": null,
+       "countdown_remaining_sec": null
       }
      ],
      "state_code": 1,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": 81.07,
      "charging": false,
      "time_left_hours": 0,
@@ -2330,14 +3106,26 @@
       "cable": null,
       "charging_info": null,
       "device_name": null,
-      "vendor": null
+      "vendor": null,
+      "power_switch": null,
+      "countdown_active": null,
+      "countdown_total_sec": null,
+      "countdown_remaining_sec": null
      },
      "temperature_1_c": 44,
      "temperature_2_c": 45,
      "pomodoro_seconds": 20,
      "pomodoro_enabled": true,
      "battery_health_percent": 77,
-     "screen_brightness": 65
+     "screen_brightness": 65,
+     "auto_lock_index": 0,
+     "always_on_active": false,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    }
   ]
@@ -2352,12 +3140,14 @@
     "state": {
      "serial": "AJ7DLCH0F49600286",
      "firmware": "v0.0.5.2",
+     "esp32_firmware": null,
      "mac_address": "7C:E9:13:78:CA:DA",
      "label": "Charging",
      "ports": [],
      "state_code": null,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": null,
      "charging": null,
      "time_left_hours": null,
@@ -2370,7 +3160,15 @@
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -2379,12 +3177,14 @@
     "state": {
      "serial": "AJ7DLCH0F49600286",
      "firmware": "v0.0.5.2",
+     "esp32_firmware": null,
      "mac_address": "7C:E9:13:78:CA:DA",
      "label": "Charging",
      "ports": [],
      "state_code": null,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": null,
      "charging": null,
      "time_left_hours": null,
@@ -2397,7 +3197,15 @@
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    },
    {
@@ -2406,12 +3214,14 @@
     "state": {
      "serial": "AJ7DLCH0F49600286",
      "firmware": "v0.0.5.2",
+     "esp32_firmware": null,
      "mac_address": "7C:E9:13:78:CA:DA",
      "label": "Charging",
      "ports": [],
      "state_code": null,
      "thermal_state": null,
      "thermal_limited": false,
+     "fault_mask": null,
      "battery_percent": null,
      "charging": null,
      "time_left_hours": null,
@@ -2424,7 +3234,15 @@
      "pomodoro_seconds": null,
      "pomodoro_enabled": null,
      "battery_health_percent": null,
-     "screen_brightness": null
+     "screen_brightness": null,
+     "auto_lock_index": null,
+     "always_on_active": null,
+     "language": null,
+     "charging_mode": null,
+     "clock_enabled": null,
+     "clock_always": null,
+     "clock_format_12h": null,
+     "clock_style": null
     }
    }
   ]

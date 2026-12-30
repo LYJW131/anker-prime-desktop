@@ -8,6 +8,7 @@
     "initial_key": "b8ff7422955d4eb6d554a2c470280559",
     "initial_iv": "6ba3e3f2f3a60f2971ce5d1f",
     "gcm_aad": "3322110077665544bbaa9988ffeeddcc",
+    "flag_fragmented": 128,
     "flag_encrypted": 64,
     "flag_ack": 8,
     "group_session": 1,
@@ -105,6 +106,13 @@
         "body": "a10401000000a22830313233343536373839616263646566303132333435363738396162636465663031323334353637"
       },
       {
+        "name": "firmware_info",
+        "group": 15,
+        "command": 48,
+        "expects_response": true,
+        "body": "a10401000000a22830313233343536373839616263646566303132333435363738396162636465663031323334353637"
+      },
+      {
         "name": "status_probe",
         "group": 15,
         "command": 512,
@@ -112,11 +120,221 @@
         "body": "a10121fe0401000000"
       },
       {
+        "name": "charger_status_probe_v2",
+        "group": 15,
+        "command": 512,
+        "expects_response": null,
+        "body": "a10121f0050301000000fe0401000000"
+      },
+      {
+        "name": "powerbank_status_probe",
+        "group": 15,
+        "command": 512,
+        "expects_response": null,
+        "body": "a10121a20304434ea3290430313233343536373839616263646566303132333435363738396162636465663031323334353637f0050300000000fe0401000000"
+      },
+      {
         "name": "realtime_probe",
         "group": 15,
         "command": 522,
         "expects_response": null,
         "body": "a10121a203045553a3290430313233343536373839616263646566303132333435363738396162636465663031323334353637a5020101fe0401000000"
+      },
+      {
+        "name": "charger_language",
+        "group": 15,
+        "command": 514,
+        "expects_response": null,
+        "body": "a10121a2020102fe0401000000"
+      },
+      {
+        "name": "charger_auto_lock",
+        "group": 15,
+        "command": 515,
+        "expects_response": null,
+        "body": "a10121a2020102fe0401000000"
+      },
+      {
+        "name": "charger_brightness",
+        "group": 15,
+        "command": 516,
+        "expects_response": null,
+        "body": "a10121a202013cfe0401000000"
+      },
+      {
+        "name": "charger_fixed_alloc",
+        "group": 15,
+        "command": 517,
+        "expects_response": null,
+        "body": "a10121a2020101fe0401000000"
+      },
+      {
+        "name": "charger_mode_ai2",
+        "group": 15,
+        "command": 518,
+        "expects_response": null,
+        "body": "a10121a2020100fe0401000000"
+      },
+      {
+        "name": "charger_mode_standard",
+        "group": 15,
+        "command": 518,
+        "expects_response": null,
+        "body": "a10121a2020101fe0401000000"
+      },
+      {
+        "name": "charger_mode_custom",
+        "group": 15,
+        "command": 518,
+        "expects_response": null,
+        "body": "a10121a2020102a30604010041411efe0401000000"
+      },
+      {
+        "name": "charger_port_switch",
+        "group": 15,
+        "command": 519,
+        "expects_response": null,
+        "body": "a10121a2020101a3020100fe0401000000"
+      },
+      {
+        "name": "charger_port_countdown",
+        "group": 15,
+        "command": 521,
+        "expects_response": null,
+        "body": "a10121a2020100a30504100e0000fe0401000000"
+      },
+      {
+        "name": "charger_orientation",
+        "group": 15,
+        "command": 523,
+        "expects_response": null,
+        "body": "a10121a2020103fe0401000000"
+      },
+      {
+        "name": "charger_history_start",
+        "group": 15,
+        "command": 524,
+        "expects_response": null,
+        "body": "a10121a2020100fe0401000000"
+      },
+      {
+        "name": "charger_history_next",
+        "group": 15,
+        "command": 524,
+        "expects_response": null,
+        "body": "a10121a2020101fe0401000000"
+      },
+      {
+        "name": "charger_auto_rotate",
+        "group": 15,
+        "command": 525,
+        "expects_response": null,
+        "body": "a10121a2020101fe0401000000"
+      },
+      {
+        "name": "charger_delete_custom_mode",
+        "group": 15,
+        "command": 526,
+        "expects_response": null,
+        "body": "a10121a2020101fe0401000000"
+      },
+      {
+        "name": "charger_protocol_mask",
+        "group": 15,
+        "command": 541,
+        "expects_response": null,
+        "body": "a10121a207043a003b003b00"
+      },
+      {
+        "name": "charger_screensaver_display",
+        "group": 15,
+        "command": 543,
+        "expects_response": null,
+        "body": "a10121a2020100fe050301000000"
+      },
+      {
+        "name": "powerbank_language",
+        "group": 15,
+        "command": 514,
+        "expects_response": null,
+        "body": "a10121a2020101fe0401000000"
+      },
+      {
+        "name": "powerbank_auto_lock",
+        "group": 15,
+        "command": 515,
+        "expects_response": null,
+        "body": "a10121a2020102fe0401000000"
+      },
+      {
+        "name": "powerbank_always_on",
+        "group": 15,
+        "command": 515,
+        "expects_response": null,
+        "body": "a10121a3020100fe0401000000"
+      },
+      {
+        "name": "powerbank_brightness",
+        "group": 15,
+        "command": 516,
+        "expects_response": null,
+        "body": "a10121a202013cfe0401000000"
+      },
+      {
+        "name": "powerbank_mode",
+        "group": 15,
+        "command": 517,
+        "expects_response": null,
+        "body": "a10121a2020102fe0401000000"
+      },
+      {
+        "name": "powerbank_pomodoro_switch",
+        "group": 15,
+        "command": 518,
+        "expects_response": null,
+        "body": "a10121a3020100fe050301000000"
+      },
+      {
+        "name": "powerbank_pomodoro_duration",
+        "group": 15,
+        "command": 518,
+        "expects_response": null,
+        "body": "a10121a20302b004fe050301000000"
+      },
+      {
+        "name": "powerbank_clock_switch",
+        "group": 15,
+        "command": 519,
+        "expects_response": null,
+        "body": "a10121a2020101fe0401000000"
+      },
+      {
+        "name": "powerbank_clock_style",
+        "group": 15,
+        "command": 519,
+        "expects_response": null,
+        "body": "a10121a3020100a4050402000000fe0401000000"
+      },
+      {
+        "name": "powerbank_clock_effective",
+        "group": 15,
+        "command": 519,
+        "expects_response": null,
+        "body": "a10121a5020101fe0401000000"
+      },
+      {
+        "name": "powerbank_clock_format",
+        "group": 15,
+        "command": 519,
+        "expects_response": null,
+        "body": "a10121a9020101fe0401000000"
+      },
+      {
+        "name": "powerbank_protocol_mask",
+        "group": 15,
+        "command": 541,
+        "expects_response": null,
+        "body": "a10121a2050401000300fe050301000000"
       },
       {
         "name": "cover_select",
