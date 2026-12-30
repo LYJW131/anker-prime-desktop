@@ -96,7 +96,10 @@ is stale.
 
 New requests or writes (anything besides the handshake, `0x0200` and
 `0x020A`) go in `internal/ff09` as step builders with byte-level test
-vectors taken from a capture.
+vectors taken from a capture. See
+[docs/reverse-engineering.md](reverse-engineering.md) for the automated
+iPhone PacketLogger + Pinky capture and same-session keystream decryption
+workflow used to map every writable control command on A2687 and A110G.
 
 ## 5. Model
 

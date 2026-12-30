@@ -217,7 +217,7 @@ func (a *App) renderChargerLive(c *ui.Context, d dev) {
 							}
 							uikit.FactRow(nil, locales.FactBrightness(), fmtInt(ch.ScreenBrightness, "%"), true, nil)
 							if ch.BoardTempC != nil {
-								uikit.FactRow(nil, locales.FactTemperature(), fmtInt(ch.BoardTempC, "°"), true, nil)
+								uikit.FactRow(nil, locales.FactTemperature(), fmtInt(ch.BoardTempC, "°C"), true, nil)
 							}
 							serial := cleanStr(ch.Serial)
 							if serial == "" {

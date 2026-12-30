@@ -32,11 +32,11 @@ func bankModeName(pb *device.PowerBank) string {
 func formatBankTemps(t1, t2 *int) string {
 	switch {
 	case t1 != nil && t2 != nil:
-		return fmt.Sprintf("%d° · %d°", *t1, *t2)
+		return fmt.Sprintf("%d°C · %d°C", *t1, *t2)
 	case t1 != nil:
-		return fmt.Sprintf("%d°", *t1)
+		return fmt.Sprintf("%d°C", *t1)
 	case t2 != nil:
-		return fmt.Sprintf("%d°", *t2)
+		return fmt.Sprintf("%d°C", *t2)
 	default:
 		return dashNone
 	}

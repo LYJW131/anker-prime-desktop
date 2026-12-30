@@ -10,12 +10,14 @@ Supported models today:
 
 | model | device | what the app does |
 |---|---|---|
-| A2687 | Anker Prime Charger (160W) | per-port V/A/W, cable rating, charging protocol, attached device, custom screen covers |
-| A110G | Anker Prime Power Bank (20K, 220W) | battery, flow in and out, time to full, temperatures, health, per-port V/A/W, idle sleep |
+| A2687 | Anker Prime Charger (160W) | per-port V/A/W, 6-hour port history, cable rating, charging protocol, attached device, per-port power switch & countdown timer, charging modes (AI 2.0 / Standard / Custom), display/rotation/language, protocol management, custom screen covers & screensaver toggle |
+| A110G | Anker Prime Power Bank (20K, 220W) | battery, flow in and out, time to full, temperatures, health, per-port V/A/W & cable/protocol info, idle sleep, charging modes (Smart / Longevity / Custom bidirectional budgets), display & always-on, clock screensaver (themes & custom text), Pomodoro timer, protocol management |
 
 Other Anker Prime devices show up in the add-device list as not supported
 yet. [docs/adding-a-device.md](docs/adding-a-device.md) is the path from such
-a device to a supported model.
+a device to a supported model, and
+[docs/reverse-engineering.md](docs/reverse-engineering.md) documents the
+PacketLogger + Pinky capture, decryption, and hardware verification workflow.
 
 The app speaks English, Simplified Chinese and Japanese. It runs on macOS
 13 and later, Windows 10 and later, and Linux with BlueZ.
