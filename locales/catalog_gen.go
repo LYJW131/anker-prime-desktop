@@ -3241,3 +3241,1237 @@ func PanelReconnect() string {
 func (msgs Messages) PanelReconnect() string {
 	return Catalog.Format(msgs.locale, "panelReconnect", nil)
 }
+
+// NoticeControlFailed says "Setting wasn't applied"
+// in the language the app shows.
+//
+// Toast shown when a device control BLE command fails.
+func NoticeControlFailed() string {
+	return Catalog.Say("noticeControlFailed", nil)
+}
+
+// NoticeControlFailed says "Setting wasn't applied"
+// in the language of msgs.
+//
+// Toast shown when a device control BLE command fails.
+func (msgs Messages) NoticeControlFailed() string {
+	return Catalog.Format(msgs.locale, "noticeControlFailed", nil)
+}
+
+// ErrCommandRejected says "The device refused command {command} (result {result})"
+// in the language the app shows.
+//
+// Error when a device rejects a control command.
+func ErrCommandRejected(command string, result string) string {
+	return Catalog.Say("errCommandRejected", map[string]any{"command": command, "result": result})
+}
+
+// ErrCommandRejected says "The device refused command {command} (result {result})"
+// in the language of msgs.
+//
+// Error when a device rejects a control command.
+func (msgs Messages) ErrCommandRejected(command string, result string) string {
+	return Catalog.Format(msgs.locale, "errCommandRejected", map[string]any{"command": command, "result": result})
+}
+
+// FactChargingMode says "Charging Mode"
+// in the language the app shows.
+//
+// Device facts row showing the active charging mode.
+func FactChargingMode() string {
+	return Catalog.Say("factChargingMode", nil)
+}
+
+// FactChargingMode says "Charging Mode"
+// in the language of msgs.
+//
+// Device facts row showing the active charging mode.
+func (msgs Messages) FactChargingMode() string {
+	return Catalog.Format(msgs.locale, "factChargingMode", nil)
+}
+
+// FactFirmwareMCU says "MCU Firmware"
+// in the language the app shows.
+//
+// Device about row showing the MCU firmware version.
+func FactFirmwareMCU() string {
+	return Catalog.Say("factFirmwareMCU", nil)
+}
+
+// FactFirmwareMCU says "MCU Firmware"
+// in the language of msgs.
+//
+// Device about row showing the MCU firmware version.
+func (msgs Messages) FactFirmwareMCU() string {
+	return Catalog.Format(msgs.locale, "factFirmwareMCU", nil)
+}
+
+// History6h says "6 hr"
+// in the language the app shows.
+//
+// 6-hour port history range toggle label.
+func History6h() string {
+	return Catalog.Say("history6h", nil)
+}
+
+// History6h says "6 hr"
+// in the language of msgs.
+//
+// 6-hour port history range toggle label.
+func (msgs Messages) History6h() string {
+	return Catalog.Format(msgs.locale, "history6h", nil)
+}
+
+// HistoryLoading says "Loading 6-hour history…"
+// in the language the app shows.
+//
+// Placeholder text while fetching 6-hour port history.
+func HistoryLoading() string {
+	return Catalog.Say("historyLoading", nil)
+}
+
+// HistoryLoading says "Loading 6-hour history…"
+// in the language of msgs.
+//
+// Placeholder text while fetching 6-hour port history.
+func (msgs Messages) HistoryLoading() string {
+	return Catalog.Format(msgs.locale, "historyLoading", nil)
+}
+
+// HistoryEmpty says "No 6-hour history yet"
+// in the language the app shows.
+//
+// Placeholder text when 6-hour port history has no samples.
+func HistoryEmpty() string {
+	return Catalog.Say("historyEmpty", nil)
+}
+
+// HistoryEmpty says "No 6-hour history yet"
+// in the language of msgs.
+//
+// Placeholder text when 6-hour port history has no samples.
+func (msgs Messages) HistoryEmpty() string {
+	return Catalog.Format(msgs.locale, "historyEmpty", nil)
+}
+
+// PortPowerLabel says "{port} output"
+// in the language the app shows.
+//
+// Accessible label for a port output power switch.
+func PortPowerLabel(port string) string {
+	return Catalog.Say("portPowerLabel", map[string]any{"port": port})
+}
+
+// PortPowerLabel says "{port} output"
+// in the language of msgs.
+//
+// Accessible label for a port output power switch.
+func (msgs Messages) PortPowerLabel(port string) string {
+	return Catalog.Format(msgs.locale, "portPowerLabel", map[string]any{"port": port})
+}
+
+// PortStateOff says "Output turned off"
+// in the language the app shows.
+//
+// Port card message when its output switch is turned off.
+func PortStateOff() string {
+	return Catalog.Say("portStateOff", nil)
+}
+
+// PortStateOff says "Output turned off"
+// in the language of msgs.
+//
+// Port card message when its output switch is turned off.
+func (msgs Messages) PortStateOff() string {
+	return Catalog.Format(msgs.locale, "portStateOff", nil)
+}
+
+// PortTimer says "Timer"
+// in the language the app shows.
+//
+// Compact label for a port auto-off countdown button when idle.
+func PortTimer() string {
+	return Catalog.Say("portTimer", nil)
+}
+
+// PortTimer says "Timer"
+// in the language of msgs.
+//
+// Compact label for a port auto-off countdown button when idle.
+func (msgs Messages) PortTimer() string {
+	return Catalog.Format(msgs.locale, "portTimer", nil)
+}
+
+// PortTimerLabel says "{port} auto-off timer"
+// in the language the app shows.
+//
+// Accessible label for a port countdown timer button.
+func PortTimerLabel(port string) string {
+	return Catalog.Say("portTimerLabel", map[string]any{"port": port})
+}
+
+// PortTimerLabel says "{port} auto-off timer"
+// in the language of msgs.
+//
+// Accessible label for a port countdown timer button.
+func (msgs Messages) PortTimerLabel(port string) string {
+	return Catalog.Format(msgs.locale, "portTimerLabel", map[string]any{"port": port})
+}
+
+// TimerOff says "Off"
+// in the language the app shows.
+//
+// Menu item that disables a port auto-off countdown.
+func TimerOff() string {
+	return Catalog.Say("timerOff", nil)
+}
+
+// TimerOff says "Off"
+// in the language of msgs.
+//
+// Menu item that disables a port auto-off countdown.
+func (msgs Messages) TimerOff() string {
+	return Catalog.Format(msgs.locale, "timerOff", nil)
+}
+
+// Timer30m says "30 min"
+// in the language the app shows.
+//
+// Port auto-off countdown preset.
+func Timer30m() string {
+	return Catalog.Say("timer30m", nil)
+}
+
+// Timer30m says "30 min"
+// in the language of msgs.
+//
+// Port auto-off countdown preset.
+func (msgs Messages) Timer30m() string {
+	return Catalog.Format(msgs.locale, "timer30m", nil)
+}
+
+// Timer1h says "1 hour"
+// in the language the app shows.
+//
+// Port auto-off countdown preset.
+func Timer1h() string {
+	return Catalog.Say("timer1h", nil)
+}
+
+// Timer1h says "1 hour"
+// in the language of msgs.
+//
+// Port auto-off countdown preset.
+func (msgs Messages) Timer1h() string {
+	return Catalog.Format(msgs.locale, "timer1h", nil)
+}
+
+// Timer2h says "2 hours"
+// in the language the app shows.
+//
+// Port auto-off countdown preset.
+func Timer2h() string {
+	return Catalog.Say("timer2h", nil)
+}
+
+// Timer2h says "2 hours"
+// in the language of msgs.
+//
+// Port auto-off countdown preset.
+func (msgs Messages) Timer2h() string {
+	return Catalog.Format(msgs.locale, "timer2h", nil)
+}
+
+// Timer3h says "3 hours"
+// in the language the app shows.
+//
+// Port auto-off countdown preset.
+func Timer3h() string {
+	return Catalog.Say("timer3h", nil)
+}
+
+// Timer3h says "3 hours"
+// in the language of msgs.
+//
+// Port auto-off countdown preset.
+func (msgs Messages) Timer3h() string {
+	return Catalog.Format(msgs.locale, "timer3h", nil)
+}
+
+// CoversDisplay says "Screensaver Display"
+// in the language the app shows.
+//
+// Toggle enabling or disabling screensaver display on the charger.
+func CoversDisplay() string {
+	return Catalog.Say("coversDisplay", nil)
+}
+
+// CoversDisplay says "Screensaver Display"
+// in the language of msgs.
+//
+// Toggle enabling or disabling screensaver display on the charger.
+func (msgs Messages) CoversDisplay() string {
+	return Catalog.Format(msgs.locale, "coversDisplay", nil)
+}
+
+// DevCharging says "Charging"
+// in the language the app shows.
+//
+// Device settings section for charging mode controls.
+func DevCharging() string {
+	return Catalog.Say("devCharging", nil)
+}
+
+// DevCharging says "Charging"
+// in the language of msgs.
+//
+// Device settings section for charging mode controls.
+func (msgs Messages) DevCharging() string {
+	return Catalog.Format(msgs.locale, "devCharging", nil)
+}
+
+// DevChargingMode says "Charging Mode"
+// in the language the app shows.
+//
+// Device settings row for selecting charging mode.
+func DevChargingMode() string {
+	return Catalog.Say("devChargingMode", nil)
+}
+
+// DevChargingMode says "Charging Mode"
+// in the language of msgs.
+//
+// Device settings row for selecting charging mode.
+func (msgs Messages) DevChargingMode() string {
+	return Catalog.Format(msgs.locale, "devChargingMode", nil)
+}
+
+// ModeAI2 says "AI 2.0"
+// in the language the app shows.
+//
+// Charger AI 2.0 charging mode.
+func ModeAI2() string {
+	return Catalog.Say("modeAI2", nil)
+}
+
+// ModeAI2 says "AI 2.0"
+// in the language of msgs.
+//
+// Charger AI 2.0 charging mode.
+func (msgs Messages) ModeAI2() string {
+	return Catalog.Format(msgs.locale, "modeAI2", nil)
+}
+
+// ModeStandard says "Standard"
+// in the language the app shows.
+//
+// Charger standard fixed allocation mode.
+func ModeStandard() string {
+	return Catalog.Say("modeStandard", nil)
+}
+
+// ModeStandard says "Standard"
+// in the language of msgs.
+//
+// Charger standard fixed allocation mode.
+func (msgs Messages) ModeStandard() string {
+	return Catalog.Format(msgs.locale, "modeStandard", nil)
+}
+
+// ModeCustom says "Custom"
+// in the language the app shows.
+//
+// Custom power distribution mode.
+func ModeCustom() string {
+	return Catalog.Say("modeCustom", nil)
+}
+
+// ModeCustom says "Custom"
+// in the language of msgs.
+//
+// Custom power distribution mode.
+func (msgs Messages) ModeCustom() string {
+	return Catalog.Format(msgs.locale, "modeCustom", nil)
+}
+
+// ModeSmart says "Smart"
+// in the language the app shows.
+//
+// Power bank smart dynamic charging mode.
+func ModeSmart() string {
+	return Catalog.Say("modeSmart", nil)
+}
+
+// ModeSmart says "Smart"
+// in the language of msgs.
+//
+// Power bank smart dynamic charging mode.
+func (msgs Messages) ModeSmart() string {
+	return Catalog.Format(msgs.locale, "modeSmart", nil)
+}
+
+// ModeLongevity says "Longevity"
+// in the language the app shows.
+//
+// Power bank battery longevity charging mode.
+func ModeLongevity() string {
+	return Catalog.Say("modeLongevity", nil)
+}
+
+// ModeLongevity says "Longevity"
+// in the language of msgs.
+//
+// Power bank battery longevity charging mode.
+func (msgs Messages) ModeLongevity() string {
+	return Catalog.Format(msgs.locale, "modeLongevity", nil)
+}
+
+// DevPowerPriority says "Fixed Allocation"
+// in the language the app shows.
+//
+// Standard mode sub-row for choosing fixed port allocation preset.
+func DevPowerPriority() string {
+	return Catalog.Say("devPowerPriority", nil)
+}
+
+// DevPowerPriority says "Fixed Allocation"
+// in the language of msgs.
+//
+// Standard mode sub-row for choosing fixed port allocation preset.
+func (msgs Messages) DevPowerPriority() string {
+	return Catalog.Format(msgs.locale, "devPowerPriority", nil)
+}
+
+// AllocC1Priority says "C1 Priority"
+// in the language the app shows.
+//
+// Charger standard allocation preset prioritizing USB-C1.
+func AllocC1Priority() string {
+	return Catalog.Say("allocC1Priority", nil)
+}
+
+// AllocC1Priority says "C1 Priority"
+// in the language of msgs.
+//
+// Charger standard allocation preset prioritizing USB-C1.
+func (msgs Messages) AllocC1Priority() string {
+	return Catalog.Format(msgs.locale, "allocC1Priority", nil)
+}
+
+// AllocDualLaptop says "Dual Laptop"
+// in the language the app shows.
+//
+// Charger standard allocation preset for two laptops.
+func AllocDualLaptop() string {
+	return Catalog.Say("allocDualLaptop", nil)
+}
+
+// AllocDualLaptop says "Dual Laptop"
+// in the language of msgs.
+//
+// Charger standard allocation preset for two laptops.
+func (msgs Messages) AllocDualLaptop() string {
+	return Catalog.Format(msgs.locale, "allocDualLaptop", nil)
+}
+
+// DevAutoExit says "Auto-Exit"
+// in the language the app shows.
+//
+// Toggle in custom charging mode to exit automatically.
+func DevAutoExit() string {
+	return Catalog.Say("devAutoExit", nil)
+}
+
+// DevAutoExit says "Auto-Exit"
+// in the language of msgs.
+//
+// Toggle in custom charging mode to exit automatically.
+func (msgs Messages) DevAutoExit() string {
+	return Catalog.Format(msgs.locale, "devAutoExit", nil)
+}
+
+// CustomTotal says "Total {sum} / {max} W"
+// in the language the app shows.
+//
+// Total wattage budget summary in custom charging mode.
+func CustomTotal(sum int, max int) string {
+	return Catalog.Say("customTotal", map[string]any{"sum": sum, "max": max})
+}
+
+// CustomTotal says "Total {sum} / {max} W"
+// in the language of msgs.
+//
+// Total wattage budget summary in custom charging mode.
+func (msgs Messages) CustomTotal(sum int, max int) string {
+	return Catalog.Format(msgs.locale, "customTotal", map[string]any{"sum": sum, "max": max})
+}
+
+// CustomApply says "Apply"
+// in the language the app shows.
+//
+// Button applying custom charging mode wattage caps.
+func CustomApply() string {
+	return Catalog.Say("customApply", nil)
+}
+
+// CustomApply says "Apply"
+// in the language of msgs.
+//
+// Button applying custom charging mode wattage caps.
+func (msgs Messages) CustomApply() string {
+	return Catalog.Format(msgs.locale, "customApply", nil)
+}
+
+// CustomDelete says "Delete"
+// in the language the app shows.
+//
+// Button deleting the saved custom charging mode profile.
+func CustomDelete() string {
+	return Catalog.Say("customDelete", nil)
+}
+
+// CustomDelete says "Delete"
+// in the language of msgs.
+//
+// Button deleting the saved custom charging mode profile.
+func (msgs Messages) CustomDelete() string {
+	return Catalog.Format(msgs.locale, "customDelete", nil)
+}
+
+// DevDisplay says "Display"
+// in the language the app shows.
+//
+// Device settings section for screen and language controls.
+func DevDisplay() string {
+	return Catalog.Say("devDisplay", nil)
+}
+
+// DevDisplay says "Display"
+// in the language of msgs.
+//
+// Device settings section for screen and language controls.
+func (msgs Messages) DevDisplay() string {
+	return Catalog.Format(msgs.locale, "devDisplay", nil)
+}
+
+// DevAutoLock says "Auto-Lock"
+// in the language the app shows.
+//
+// Device settings row for screen auto-lock timeout.
+func DevAutoLock() string {
+	return Catalog.Say("devAutoLock", nil)
+}
+
+// DevAutoLock says "Auto-Lock"
+// in the language of msgs.
+//
+// Device settings row for screen auto-lock timeout.
+func (msgs Messages) DevAutoLock() string {
+	return Catalog.Format(msgs.locale, "devAutoLock", nil)
+}
+
+// Lock30s says "30s"
+// in the language the app shows.
+//
+// 30-second auto-lock option.
+func Lock30s() string {
+	return Catalog.Say("lock30s", nil)
+}
+
+// Lock30s says "30s"
+// in the language of msgs.
+//
+// 30-second auto-lock option.
+func (msgs Messages) Lock30s() string {
+	return Catalog.Format(msgs.locale, "lock30s", nil)
+}
+
+// Lock1m says "1m"
+// in the language the app shows.
+//
+// 1-minute auto-lock option.
+func Lock1m() string {
+	return Catalog.Say("lock1m", nil)
+}
+
+// Lock1m says "1m"
+// in the language of msgs.
+//
+// 1-minute auto-lock option.
+func (msgs Messages) Lock1m() string {
+	return Catalog.Format(msgs.locale, "lock1m", nil)
+}
+
+// Lock5m says "5m"
+// in the language the app shows.
+//
+// 5-minute auto-lock option.
+func Lock5m() string {
+	return Catalog.Say("lock5m", nil)
+}
+
+// Lock5m says "5m"
+// in the language of msgs.
+//
+// 5-minute auto-lock option.
+func (msgs Messages) Lock5m() string {
+	return Catalog.Format(msgs.locale, "lock5m", nil)
+}
+
+// Lock30m says "30m"
+// in the language the app shows.
+//
+// 30-minute auto-lock option.
+func Lock30m() string {
+	return Catalog.Say("lock30m", nil)
+}
+
+// Lock30m says "30m"
+// in the language of msgs.
+//
+// 30-minute auto-lock option.
+func (msgs Messages) Lock30m() string {
+	return Catalog.Format(msgs.locale, "lock30m", nil)
+}
+
+// Lock12h says "12h"
+// in the language the app shows.
+//
+// 12-hour auto-lock option.
+func Lock12h() string {
+	return Catalog.Say("lock12h", nil)
+}
+
+// Lock12h says "12h"
+// in the language of msgs.
+//
+// 12-hour auto-lock option.
+func (msgs Messages) Lock12h() string {
+	return Catalog.Format(msgs.locale, "lock12h", nil)
+}
+
+// DevAlwaysOnActive says "Keep On While Active"
+// in the language the app shows.
+//
+// Power bank display toggle to stay awake while charging or discharging.
+func DevAlwaysOnActive() string {
+	return Catalog.Say("devAlwaysOnActive", nil)
+}
+
+// DevAlwaysOnActive says "Keep On While Active"
+// in the language of msgs.
+//
+// Power bank display toggle to stay awake while charging or discharging.
+func (msgs Messages) DevAlwaysOnActive() string {
+	return Catalog.Format(msgs.locale, "devAlwaysOnActive", nil)
+}
+
+// DevAutoRotate says "Auto-Rotate"
+// in the language the app shows.
+//
+// Charger screen auto-rotation toggle.
+func DevAutoRotate() string {
+	return Catalog.Say("devAutoRotate", nil)
+}
+
+// DevAutoRotate says "Auto-Rotate"
+// in the language of msgs.
+//
+// Charger screen auto-rotation toggle.
+func (msgs Messages) DevAutoRotate() string {
+	return Catalog.Format(msgs.locale, "devAutoRotate", nil)
+}
+
+// DevOrientation says "Screen Orientation"
+// in the language the app shows.
+//
+// Charger manual screen orientation selector.
+func DevOrientation() string {
+	return Catalog.Say("devOrientation", nil)
+}
+
+// DevOrientation says "Screen Orientation"
+// in the language of msgs.
+//
+// Charger manual screen orientation selector.
+func (msgs Messages) DevOrientation() string {
+	return Catalog.Format(msgs.locale, "devOrientation", nil)
+}
+
+// OrientUp says "Up"
+// in the language the app shows.
+//
+// 0-degree upright screen orientation.
+func OrientUp() string {
+	return Catalog.Say("orientUp", nil)
+}
+
+// OrientUp says "Up"
+// in the language of msgs.
+//
+// 0-degree upright screen orientation.
+func (msgs Messages) OrientUp() string {
+	return Catalog.Format(msgs.locale, "orientUp", nil)
+}
+
+// OrientLeft says "Left"
+// in the language the app shows.
+//
+// 90-degree CCW screen orientation.
+func OrientLeft() string {
+	return Catalog.Say("orientLeft", nil)
+}
+
+// OrientLeft says "Left"
+// in the language of msgs.
+//
+// 90-degree CCW screen orientation.
+func (msgs Messages) OrientLeft() string {
+	return Catalog.Format(msgs.locale, "orientLeft", nil)
+}
+
+// OrientDown says "Down"
+// in the language the app shows.
+//
+// 180-degree upside-down screen orientation.
+func OrientDown() string {
+	return Catalog.Say("orientDown", nil)
+}
+
+// OrientDown says "Down"
+// in the language of msgs.
+//
+// 180-degree upside-down screen orientation.
+func (msgs Messages) OrientDown() string {
+	return Catalog.Format(msgs.locale, "orientDown", nil)
+}
+
+// OrientRight says "Right"
+// in the language the app shows.
+//
+// 90-degree CW screen orientation.
+func OrientRight() string {
+	return Catalog.Say("orientRight", nil)
+}
+
+// OrientRight says "Right"
+// in the language of msgs.
+//
+// 90-degree CW screen orientation.
+func (msgs Messages) OrientRight() string {
+	return Catalog.Format(msgs.locale, "orientRight", nil)
+}
+
+// DevLanguage says "Device Language"
+// in the language the app shows.
+//
+// Device on-screen UI language selector.
+func DevLanguage() string {
+	return Catalog.Say("devLanguage", nil)
+}
+
+// DevLanguage says "Device Language"
+// in the language of msgs.
+//
+// Device on-screen UI language selector.
+func (msgs Messages) DevLanguage() string {
+	return Catalog.Format(msgs.locale, "devLanguage", nil)
+}
+
+// DevClockTimer says "Clock & Timer"
+// in the language the app shows.
+//
+// Power bank settings section grouping clock screensaver and Pomodoro
+// timer.
+func DevClockTimer() string {
+	return Catalog.Say("devClockTimer", nil)
+}
+
+// DevClockTimer says "Clock & Timer"
+// in the language of msgs.
+//
+// Power bank settings section grouping clock screensaver and Pomodoro
+// timer.
+func (msgs Messages) DevClockTimer() string {
+	return Catalog.Format(msgs.locale, "devClockTimer", nil)
+}
+
+// DevClock says "Clock Screensaver"
+// in the language the app shows.
+//
+// Power bank settings section for the clock screensaver.
+func DevClock() string {
+	return Catalog.Say("devClock", nil)
+}
+
+// DevClock says "Clock Screensaver"
+// in the language of msgs.
+//
+// Power bank settings section for the clock screensaver.
+func (msgs Messages) DevClock() string {
+	return Catalog.Format(msgs.locale, "devClock", nil)
+}
+
+// ClockStyle says "Clock Style"
+// in the language the app shows.
+//
+// Power bank clock screensaver style row.
+func ClockStyle() string {
+	return Catalog.Say("clockStyle", nil)
+}
+
+// ClockStyle says "Clock Style"
+// in the language of msgs.
+//
+// Power bank clock screensaver style row.
+func (msgs Messages) ClockStyle() string {
+	return Catalog.Format(msgs.locale, "clockStyle", nil)
+}
+
+// ClockTheme1 says "Theme 1"
+// in the language the app shows.
+//
+// Clock theme 1.
+func ClockTheme1() string {
+	return Catalog.Say("clockTheme1", nil)
+}
+
+// ClockTheme1 says "Theme 1"
+// in the language of msgs.
+//
+// Clock theme 1.
+func (msgs Messages) ClockTheme1() string {
+	return Catalog.Format(msgs.locale, "clockTheme1", nil)
+}
+
+// ClockTheme2 says "Theme 2"
+// in the language the app shows.
+//
+// Clock theme 2.
+func ClockTheme2() string {
+	return Catalog.Say("clockTheme2", nil)
+}
+
+// ClockTheme2 says "Theme 2"
+// in the language of msgs.
+//
+// Clock theme 2.
+func (msgs Messages) ClockTheme2() string {
+	return Catalog.Format(msgs.locale, "clockTheme2", nil)
+}
+
+// ClockTheme3 says "Theme 3"
+// in the language the app shows.
+//
+// Clock theme 3.
+func ClockTheme3() string {
+	return Catalog.Say("clockTheme3", nil)
+}
+
+// ClockTheme3 says "Theme 3"
+// in the language of msgs.
+//
+// Clock theme 3.
+func (msgs Messages) ClockTheme3() string {
+	return Catalog.Format(msgs.locale, "clockTheme3", nil)
+}
+
+// ClockCustom says "Custom Text"
+// in the language the app shows.
+//
+// Custom clock display text theme.
+func ClockCustom() string {
+	return Catalog.Say("clockCustom", nil)
+}
+
+// ClockCustom says "Custom Text"
+// in the language of msgs.
+//
+// Custom clock display text theme.
+func (msgs Messages) ClockCustom() string {
+	return Catalog.Format(msgs.locale, "clockCustom", nil)
+}
+
+// ClockFormat says "Time Format"
+// in the language the app shows.
+//
+// Power bank clock 12/24-hour format row.
+func ClockFormat() string {
+	return Catalog.Say("clockFormat", nil)
+}
+
+// ClockFormat says "Time Format"
+// in the language of msgs.
+//
+// Power bank clock 12/24-hour format row.
+func (msgs Messages) ClockFormat() string {
+	return Catalog.Format(msgs.locale, "clockFormat", nil)
+}
+
+// Clock24h says "24-Hour"
+// in the language the app shows.
+//
+// 24-hour clock format.
+func Clock24h() string {
+	return Catalog.Say("clock24h", nil)
+}
+
+// Clock24h says "24-Hour"
+// in the language of msgs.
+//
+// 24-hour clock format.
+func (msgs Messages) Clock24h() string {
+	return Catalog.Format(msgs.locale, "clock24h", nil)
+}
+
+// Clock12h says "12-Hour"
+// in the language the app shows.
+//
+// 12-hour clock format.
+func Clock12h() string {
+	return Catalog.Say("clock12h", nil)
+}
+
+// Clock12h says "12-Hour"
+// in the language of msgs.
+//
+// 12-hour clock format.
+func (msgs Messages) Clock12h() string {
+	return Catalog.Format(msgs.locale, "clock12h", nil)
+}
+
+// ClockEffective says "Active When"
+// in the language the app shows.
+//
+// Power bank clock effective-time row.
+func ClockEffective() string {
+	return Catalog.Say("clockEffective", nil)
+}
+
+// ClockEffective says "Active When"
+// in the language of msgs.
+//
+// Power bank clock effective-time row.
+func (msgs Messages) ClockEffective() string {
+	return Catalog.Format(msgs.locale, "clockEffective", nil)
+}
+
+// ClockSelfCharge says "Charging Only"
+// in the language the app shows.
+//
+// Show clock screensaver only while self-charging.
+func ClockSelfCharge() string {
+	return Catalog.Say("clockSelfCharge", nil)
+}
+
+// ClockSelfCharge says "Charging Only"
+// in the language of msgs.
+//
+// Show clock screensaver only while self-charging.
+func (msgs Messages) ClockSelfCharge() string {
+	return Catalog.Format(msgs.locale, "clockSelfCharge", nil)
+}
+
+// ClockAlways says "Always"
+// in the language the app shows.
+//
+// Show clock screensaver always.
+func ClockAlways() string {
+	return Catalog.Say("clockAlways", nil)
+}
+
+// ClockAlways says "Always"
+// in the language of msgs.
+//
+// Show clock screensaver always.
+func (msgs Messages) ClockAlways() string {
+	return Catalog.Format(msgs.locale, "clockAlways", nil)
+}
+
+// DevPomodoro says "Pomodoro Timer"
+// in the language the app shows.
+//
+// Power bank settings section for the Pomodoro countdown.
+func DevPomodoro() string {
+	return Catalog.Say("devPomodoro", nil)
+}
+
+// DevPomodoro says "Pomodoro Timer"
+// in the language of msgs.
+//
+// Power bank settings section for the Pomodoro countdown.
+func (msgs Messages) DevPomodoro() string {
+	return Catalog.Format(msgs.locale, "devPomodoro", nil)
+}
+
+// PomoDuration says "Duration"
+// in the language the app shows.
+//
+// Pomodoro countdown duration row.
+func PomoDuration() string {
+	return Catalog.Say("pomoDuration", nil)
+}
+
+// PomoDuration says "Duration"
+// in the language of msgs.
+//
+// Pomodoro countdown duration row.
+func (msgs Messages) PomoDuration() string {
+	return Catalog.Format(msgs.locale, "pomoDuration", nil)
+}
+
+// PomoMinutes says "{min} min"
+// in the language the app shows.
+//
+// Pomodoro duration readout in minutes.
+func PomoMinutes(min int) string {
+	return Catalog.Say("pomoMinutes", map[string]any{"min": min})
+}
+
+// PomoMinutes says "{min} min"
+// in the language of msgs.
+//
+// Pomodoro duration readout in minutes.
+func (msgs Messages) PomoMinutes(min int) string {
+	return Catalog.Format(msgs.locale, "pomoMinutes", map[string]any{"min": min})
+}
+
+// DevProtocols says "Charging Protocols"
+// in the language the app shows.
+//
+// Device settings section for per-port fast-charge protocol toggles.
+func DevProtocols() string {
+	return Catalog.Say("devProtocols", nil)
+}
+
+// DevProtocols says "Charging Protocols"
+// in the language of msgs.
+//
+// Device settings section for per-port fast-charge protocol toggles.
+func (msgs Messages) DevProtocols() string {
+	return Catalog.Format(msgs.locale, "devProtocols", nil)
+}
+
+// ProtoPort says "Port"
+// in the language the app shows.
+//
+// Port selector row inside charging protocols.
+func ProtoPort() string {
+	return Catalog.Say("protoPort", nil)
+}
+
+// ProtoPort says "Port"
+// in the language of msgs.
+//
+// Port selector row inside charging protocols.
+func (msgs Messages) ProtoPort() string {
+	return Catalog.Format(msgs.locale, "protoPort", nil)
+}
+
+// ProtoPPSLimit says "PD 12V and PPS allow up to 3 active per port."
+// in the language the app shows.
+//
+// One-line note explaining the firmware 3-of-4 PD/PPS cap.
+func ProtoPPSLimit() string {
+	return Catalog.Say("protoPPSLimit", nil)
+}
+
+// ProtoPPSLimit says "PD 12V and PPS allow up to 3 active per port."
+// in the language of msgs.
+//
+// One-line note explaining the firmware 3-of-4 PD/PPS cap.
+func (msgs Messages) ProtoPPSLimit() string {
+	return Catalog.Format(msgs.locale, "protoPPSLimit", nil)
+}
+
+// ProtoApply says "Save Protocols"
+// in the language the app shows.
+//
+// Button writing the protocol masks to the device.
+func ProtoApply() string {
+	return Catalog.Say("protoApply", nil)
+}
+
+// ProtoApply says "Save Protocols"
+// in the language of msgs.
+//
+// Button writing the protocol masks to the device.
+func (msgs Messages) ProtoApply() string {
+	return Catalog.Format(msgs.locale, "protoApply", nil)
+}
+
+// ProtoPD12V says "PD 12V"
+// in the language the app shows.
+//
+// USB PD 12V protocol toggle.
+func ProtoPD12V() string {
+	return Catalog.Say("protoPD12V", nil)
+}
+
+// ProtoPD12V says "PD 12V"
+// in the language of msgs.
+//
+// USB PD 12V protocol toggle.
+func (msgs Messages) ProtoPD12V() string {
+	return Catalog.Format(msgs.locale, "protoPD12V", nil)
+}
+
+// ProtoPPS511 says "5–11V PPS"
+// in the language the app shows.
+//
+// 5-11V PPS protocol toggle.
+func ProtoPPS511() string {
+	return Catalog.Say("protoPPS511", nil)
+}
+
+// ProtoPPS511 says "5–11V PPS"
+// in the language of msgs.
+//
+// 5-11V PPS protocol toggle.
+func (msgs Messages) ProtoPPS511() string {
+	return Catalog.Format(msgs.locale, "protoPPS511", nil)
+}
+
+// ProtoPPS516 says "5–16V PPS"
+// in the language the app shows.
+//
+// 5-16V PPS protocol toggle.
+func ProtoPPS516() string {
+	return Catalog.Say("protoPPS516", nil)
+}
+
+// ProtoPPS516 says "5–16V PPS"
+// in the language of msgs.
+//
+// 5-16V PPS protocol toggle.
+func (msgs Messages) ProtoPPS516() string {
+	return Catalog.Format(msgs.locale, "protoPPS516", nil)
+}
+
+// ProtoPPS4521 says "4.5–21V PPS"
+// in the language the app shows.
+//
+// 4.5-21V PPS protocol toggle.
+func ProtoPPS4521() string {
+	return Catalog.Say("protoPPS4521", nil)
+}
+
+// ProtoPPS4521 says "4.5–21V PPS"
+// in the language of msgs.
+//
+// 4.5-21V PPS protocol toggle.
+func (msgs Messages) ProtoPPS4521() string {
+	return Catalog.Format(msgs.locale, "protoPPS4521", nil)
+}
+
+// CustomOutputBudget says "Output {sum} / {max} W"
+// in the language the app shows.
+//
+// Output wattage budget summary in power bank custom mode.
+func CustomOutputBudget(sum int, max int) string {
+	return Catalog.Say("customOutputBudget", map[string]any{"sum": sum, "max": max})
+}
+
+// CustomOutputBudget says "Output {sum} / {max} W"
+// in the language of msgs.
+//
+// Output wattage budget summary in power bank custom mode.
+func (msgs Messages) CustomOutputBudget(sum int, max int) string {
+	return Catalog.Format(msgs.locale, "customOutputBudget", map[string]any{"sum": sum, "max": max})
+}
+
+// CustomInputBudget says "Input {sum} / {max} W"
+// in the language the app shows.
+//
+// Input wattage budget summary in power bank custom mode.
+func CustomInputBudget(sum int, max int) string {
+	return Catalog.Say("customInputBudget", map[string]any{"sum": sum, "max": max})
+}
+
+// CustomInputBudget says "Input {sum} / {max} W"
+// in the language of msgs.
+//
+// Input wattage budget summary in power bank custom mode.
+func (msgs Messages) CustomInputBudget(sum int, max int) string {
+	return Catalog.Format(msgs.locale, "customInputBudget", map[string]any{"sum": sum, "max": max})
+}
+
+// PortOutputLabel says "{port} Output"
+// in the language the app shows.
+//
+// Slider label for a port's custom output limit.
+func PortOutputLabel(port string) string {
+	return Catalog.Say("portOutputLabel", map[string]any{"port": port})
+}
+
+// PortOutputLabel says "{port} Output"
+// in the language of msgs.
+//
+// Slider label for a port's custom output limit.
+func (msgs Messages) PortOutputLabel(port string) string {
+	return Catalog.Format(msgs.locale, "portOutputLabel", map[string]any{"port": port})
+}
+
+// PortInputLabel says "{port} Input"
+// in the language the app shows.
+//
+// Slider label for a port's custom input limit.
+func PortInputLabel(port string) string {
+	return Catalog.Say("portInputLabel", map[string]any{"port": port})
+}
+
+// PortInputLabel says "{port} Input"
+// in the language of msgs.
+//
+// Slider label for a port's custom input limit.
+func (msgs Messages) PortInputLabel(port string) string {
+	return Catalog.Format(msgs.locale, "portInputLabel", map[string]any{"port": port})
+}
+
+// ClockCustomText says "Display Text"
+// in the language the app shows.
+//
+// Row label for the power bank custom clock screensaver text.
+func ClockCustomText() string {
+	return Catalog.Say("clockCustomText", nil)
+}
+
+// ClockCustomText says "Display Text"
+// in the language of msgs.
+//
+// Row label for the power bank custom clock screensaver text.
+func (msgs Messages) ClockCustomText() string {
+	return Catalog.Format(msgs.locale, "clockCustomText", nil)
+}
+
+// ClockCustomPlaceholder says "Up to 8 letters"
+// in the language the app shows.
+//
+// Placeholder inside the custom display text input.
+func ClockCustomPlaceholder() string {
+	return Catalog.Say("clockCustomPlaceholder", nil)
+}
+
+// ClockCustomPlaceholder says "Up to 8 letters"
+// in the language of msgs.
+//
+// Placeholder inside the custom display text input.
+func (msgs Messages) ClockCustomPlaceholder() string {
+	return Catalog.Format(msgs.locale, "clockCustomPlaceholder", nil)
+}
+
+// ClockCustomHelp says "Letters and spaces only, up to 8 characters."
+// in the language the app shows.
+//
+// One-line validation note for power bank custom display text.
+func ClockCustomHelp() string {
+	return Catalog.Say("clockCustomHelp", nil)
+}
+
+// ClockCustomHelp says "Letters and spaces only, up to 8 characters."
+// in the language of msgs.
+//
+// One-line validation note for power bank custom display text.
+func (msgs Messages) ClockCustomHelp() string {
+	return Catalog.Format(msgs.locale, "clockCustomHelp", nil)
+}

@@ -161,12 +161,27 @@ func (a *App) renderDeviceSettings(c *ui.Context, d dev) {
 			})
 		})
 
-		// Section 2: About.
+		// Capability-driven hardware control sections (Charging, Display, Clock, Pomodoro, Protocols).
+		a.renderDeviceControlSections(c, d, stacked)
+
+		// Section: About.
 		uikit.SettingsSection(locales.DevAbout(), func() {
 			ui.Column().Style(s.Width(s.Fill), s.Padding(10, 16), s.Gap(2)).Children(func() {
 				uikit.FactRow(nil, locales.FactProduct(), ModelName(d.m.ID), false, nil)
 				uikit.FactRow(nil, locales.FactModel(), string(d.m.ID), true, nil)
 				uikit.FactRow(nil, locales.FactSerial(), orDash(d.set.Name), true, nil)
+				ui.Dynamic(func() {
+					d.st.Ver.Get()
+					esp32, mcu := aboutFirmwareRows(d)
+					if esp32 != "" {
+						uikit.FactRow(nil, locales.FactFirmware(), esp32, true, nil)
+						if mcu != "" && mcu != esp32 {
+							uikit.FactRow(nil, locales.FactFirmwareMCU(), mcu, true, nil)
+						}
+					} else if mcu != "" {
+						uikit.FactRow(nil, locales.FactFirmware(), mcu, true, nil)
+					}
+				})
 			})
 		})
 

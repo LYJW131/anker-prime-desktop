@@ -209,7 +209,7 @@ func TestAddDeviceListsWhatTheScanFinds(t *testing.T) {
 
 func TestRemovingADeviceDropsItsMenuBarValues(t *testing.T) {
 	ui.TakeTurn(t)
-	r := newRig(t, "dark", 1280, 800, false)
+	r := newRig(t, "dark", 1280, 1600, false)
 	r.a.apply(func(n *settings.Settings) {
 		n.MenuBar.Fields = []string{ref(demo.ChargerID, "total"), ref(demo.PowerBankID, "battery")}
 	})
@@ -471,5 +471,276 @@ func TestMenuBarFieldsAddAndThemeLanguageSwitch(t *testing.T) {
 	}
 	if r.a.Store.Settings.Language != "ja" {
 		t.Errorf("language %q", r.a.Store.Settings.Language)
+	}
+}
+
+func TestChargerControlsEndToEnd(t *testing.T) {
+	ui.TakeTurn(t)
+	r := newRig(t, "dark", 1280, 1600, false)
+	r.a.GoDevice(demo.ChargerID, TabLive)
+	r.tt.Advance(400 * time.Millisecond)
+	r.tt.Frame()
+
+	// Live tab: ESP32 firmware, charging mode fact, 6-hour history silent switch.
+	r.want(t, "v1.6.1.0", locales.FactChargingMode(), locales.ModeAI2(), locales.History6h())
+	r.a.Store.Device(demo.ChargerID).PortHistory = nil
+	if err := r.tt.Click(locales.History6h()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if r.a.Store.Device(demo.ChargerID).PortHistory == nil {
+		t.Error("switching to 6-hour history did not silently fetch port history")
+	}
+
+	// Port switch toggle disables C1 output and updates card state cleanly.
+	if err := r.tt.Click(locales.PortPowerLabel("USB-C1")); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	ch := r.a.Store.Device(demo.ChargerID).Charger
+	if ch.Ports[0].PowerSwitch == nil || *ch.Ports[0].PowerSwitch {
+		t.Error("USB-C1 power switch did not turn off")
+	}
+	r.want(t, locales.PortStateOff())
+
+	// Turn C1 back on, then set 1-hour countdown via popover menu.
+	if err := r.tt.Click(locales.PortPowerLabel("USB-C1")); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if err := r.tt.Click(locales.PortTimerLabel("USB-C1")); err != nil {
+		t.Fatal(err)
+	}
+	r.tt.Frame()
+	if err := r.tt.Click(locales.Timer1h()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if ch.Ports[0].CountdownActive == nil || !*ch.Ports[0].CountdownActive {
+		t.Error("USB-C1 countdown did not activate")
+	}
+
+	// Covers tab: Screensaver display toggle.
+	r.a.GoDevice(demo.ChargerID, TabCovers)
+	r.tt.Advance(400 * time.Millisecond)
+	r.tt.Frame()
+	if err := r.tt.Click(locales.CoversDisplay()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if ch.ScreensaverEnabled == nil || *ch.ScreensaverEnabled {
+		t.Error("screensaver display toggle did not turn off")
+	}
+
+	// Device Settings tab: charging modes, display, rotation, language, protocols.
+	r.a.GoDevice(demo.ChargerID, TabSettings)
+	r.tt.Advance(400 * time.Millisecond)
+	r.tt.Frame()
+	r.want(t, locales.DevCharging(), locales.DevDisplay(), locales.DevProtocols(), "v1.6.1.0", "v0.0.5.2")
+
+	// Standard mode reveals Fixed Allocation.
+	if err := r.tt.Click(locales.ModeStandard()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Advance(300 * time.Millisecond)
+	r.tt.Frame()
+	r.want(t, locales.AllocDualLaptop())
+	if err := r.tt.Click(locales.AllocDualLaptop()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if ch.FixedAllocation == nil || *ch.FixedAllocation != 1 {
+		t.Errorf("fixed allocation = %v, want 1", ch.FixedAllocation)
+	}
+
+	// Custom mode reveals sliders + Apply + Delete.
+	if err := r.tt.Click(locales.ModeCustom()); err != nil {
+		t.Fatal(err)
+	}
+	r.tt.Advance(300 * time.Millisecond)
+	r.tt.Frame()
+	if err := r.tt.Click(locales.CustomApply()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Advance(300 * time.Millisecond)
+	r.tt.Frame()
+	if ch.ChargingMode == nil || *ch.ChargingMode != 2 || ch.CustomModeSlot == nil {
+		t.Errorf("custom mode not applied: mode=%v slot=%v", ch.ChargingMode, ch.CustomModeSlot)
+	}
+	if err := r.tt.Click(locales.CustomDelete()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Advance(300 * time.Millisecond)
+	r.tt.Frame()
+	if ch.CustomModeSlot != nil || ch.ChargingMode == nil || *ch.ChargingMode != 0 {
+		t.Errorf("custom mode delete did not restore AI 2.0: mode=%v slot=%v", ch.ChargingMode, ch.CustomModeSlot)
+	}
+
+	// Selecting manual orientation automatically turns off Auto-Rotate (U-06).
+	if err := r.tt.Click(locales.OrientLeft()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if ch.AutoRotate == nil || *ch.AutoRotate {
+		t.Error("manual orientation did not disable auto-rotate")
+	}
+	if ch.ScreenOrientation == nil || *ch.ScreenOrientation != 1 {
+		t.Errorf("orientation = %v, want 1", ch.ScreenOrientation)
+	}
+
+	// Auto-Lock + Device Language.
+	if err := r.tt.Click(locales.Lock5m()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if ch.AutoLockIndex == nil || *ch.AutoLockIndex != 2 {
+		t.Errorf("auto-lock = %v, want 2", ch.AutoLockIndex)
+	}
+	if err := r.tt.Click("Deutsch"); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if ch.Language == nil || *ch.Language != 3 {
+		t.Errorf("language = %v, want 3", ch.Language)
+	}
+
+	// Protocol mask toggle + Save persists to settings.Device.ProtocolMasks.
+	if err := r.tt.Click("USB-C1 UFCS"); err != nil {
+		t.Fatal(err)
+	}
+	r.tt.Frame()
+	if err := r.tt.Click(locales.ProtoApply()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	sd, ok := r.a.Store.Settings.Device(demo.ChargerID)
+	if !ok || !slices.Equal(sd.ProtocolMasks, []uint16{0x003A, 0x003B, 0x003B}) {
+		t.Errorf("saved protocol masks = %#x, want [0x3a 0x3b 0x3b]", sd.ProtocolMasks)
+	}
+}
+
+func TestPowerBankControlsEndToEnd(t *testing.T) {
+	ui.TakeTurn(t)
+	r := newRig(t, "dark", 1280, 1900, false)
+	r.a.GoDevice(demo.PowerBankID, TabLive)
+	r.tt.Advance(400 * time.Millisecond)
+	r.tt.Frame()
+
+	// Live tab shows ESP32 firmware, charging mode, and decoded C2 protocol/cable.
+	r.want(t, "v1.7.0.7", locales.FactChargingMode(), locales.ModeSmart(), "PD · EPR-240W MAX")
+
+	// Clicking Charging Mode fact jumps directly to Settings tab.
+	if err := r.tt.Click(locales.ModeSmart()); err != nil {
+		t.Fatal(err)
+	}
+	r.tt.Advance(400 * time.Millisecond)
+	r.tt.Frame()
+	if got := r.a.tabSignal(demo.PowerBankID).Peek(); got != TabSettings {
+		t.Fatalf("clicking mode fact opened tab %v, want TabSettings", got)
+	}
+
+	pb := r.a.Store.Device(demo.PowerBankID).PowerBank
+
+	// Charging mode: Longevity -> Custom (mode=3) with persisted budget.
+	if err := r.tt.Click(locales.ModeLongevity()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if pb.ChargingMode == nil || *pb.ChargingMode != 2 {
+		t.Errorf("powerbank mode = %v, want 2", pb.ChargingMode)
+	}
+
+	if err := r.tt.Click(locales.ModeCustom()); err != nil {
+		t.Fatal(err)
+	}
+	r.tt.Advance(300 * time.Millisecond)
+	r.tt.Frame()
+	if err := r.tt.Click(locales.CustomApply()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if pb.ChargingMode == nil || *pb.ChargingMode != 3 || pb.CustomModeSlot == nil || *pb.CustomModeSlot != 1 {
+		t.Errorf("powerbank custom mode not applied: mode=%v slot=%v", pb.ChargingMode, pb.CustomModeSlot)
+	}
+	if sd, ok := r.a.Store.Settings.Device(demo.PowerBankID); !ok || sd.CustomPowerBank == nil || sd.CustomPowerBank.C1OutW != 100 {
+		t.Errorf("powerbank custom budget not persisted: %+v", sd.CustomPowerBank)
+	}
+
+	// Display: Always-on while active toggle.
+	if err := r.tt.Click(locales.DevAlwaysOnActive()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if pb.AlwaysOnActive == nil || *pb.AlwaysOnActive {
+		t.Error("always-on while active did not turn off")
+	}
+
+	// Clock screensaver: switch to Custom Display text, 12-Hour, Always.
+	if err := r.tt.Click(locales.ClockCustom()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Advance(300 * time.Millisecond)
+	r.tt.Frame()
+	if pb.ClockCustom == nil || !*pb.ClockCustom {
+		t.Error("clock custom display did not activate")
+	}
+	r.want(t, locales.ClockCustomText(), locales.ClockCustomHelp())
+	if err := r.tt.Click(locales.Clock12h()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if pb.ClockFormat12h == nil || !*pb.ClockFormat12h {
+		t.Error("clock 12h format did not activate")
+	}
+	if err := r.tt.Click(locales.ClockAlways()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if pb.ClockAlways == nil || !*pb.ClockAlways {
+		t.Error("clock always-active did not activate")
+	}
+
+	// Pomodoro switch toggle.
+	if err := r.tt.Click(locales.DevPomodoro()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	if pb.PomodoroEnabled == nil || *pb.PomodoroEnabled {
+		t.Error("pomodoro did not turn off")
+	}
+
+	// Protocol mask save.
+	if err := r.tt.Click("USB-C1 SCP"); err != nil {
+		t.Fatal(err)
+	}
+	r.tt.Frame()
+	if err := r.tt.Click(locales.ProtoApply()); err != nil {
+		t.Fatal(err)
+	}
+	r.flush()
+	r.tt.Frame()
+	sd, ok := r.a.Store.Settings.Device(demo.PowerBankID)
+	if !ok || !slices.Equal(sd.ProtocolMasks, []uint16{0x0001, 0x0003}) {
+		t.Errorf("powerbank protocol masks = %#x, want [0x1 0x3]", sd.ProtocolMasks)
 	}
 }

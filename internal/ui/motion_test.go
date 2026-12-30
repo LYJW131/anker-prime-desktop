@@ -130,4 +130,49 @@ func TestTransitionsSettleCleanly(t *testing.T) {
 	if !r2.a.SidebarShown() {
 		t.Error("narrow overlay drawer did not open")
 	}
+
+	// 3. In-flow reveal of Charger Custom Charging Mode editor on Settings tab (real 1280x800 window).
+	r3 := newRig(t, "dark", 1280, 800, false)
+	defer r3.tt.SetLocale("en")
+	r3.tt.SetLocale("zh-Hans")
+	r3.a.NotifyLocale()
+	r3.a.GoDevice(demo.ChargerID, TabSettings)
+	r3.tt.Frame()
+	r3.tt.Advance(400 * time.Millisecond)
+	r3.tt.Frame()
+
+	customLabel := locales.In("zh-Hans").ModeCustom()
+	if outRoot != "" {
+		captureFrames(t, filepath.Join(outRoot, "custom-reveal"), r3.tt, customLabel, 4, 32)
+	} else {
+		if err := r3.tt.Click(customLabel); err != nil {
+			t.Fatal(err)
+		}
+		r3.tt.Advance(uikit.RevealInDuration + 100*time.Millisecond)
+		r3.tt.Frame()
+	}
+	if !r3.tt.HasText(locales.In("zh-Hans").DevAutoExit()) {
+		t.Error("custom mode editor did not reveal")
+	}
+
+	// 4. Charger 6-hour port history switch on Live tab (0px height jump).
+	r4 := newRig(t, "dark", 1280, 800, false)
+	defer r4.tt.SetLocale("en")
+	r4.tt.SetLocale("zh-Hans")
+	r4.a.NotifyLocale()
+	r4.a.GoDevice(demo.ChargerID, TabLive)
+	r4.tt.Frame()
+	r4.tt.Advance(400 * time.Millisecond)
+	r4.tt.Frame()
+
+	h6Label := locales.In("zh-Hans").History6h()
+	if outRoot != "" {
+		captureFrames(t, filepath.Join(outRoot, "history-6h"), r4.tt, h6Label, 4, 24)
+	} else {
+		if err := r4.tt.Click(h6Label); err != nil {
+			t.Fatal(err)
+		}
+		r4.flush()
+		r4.tt.Frame()
+	}
 }

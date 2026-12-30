@@ -13,6 +13,22 @@ import (
 	"github.com/LYJW131/anker-prime-desktop/locales"
 )
 
+func bankModeName(pb *device.PowerBank) string {
+	if pb == nil || pb.ChargingMode == nil {
+		return dashNone
+	}
+	switch *pb.ChargingMode {
+	case 0:
+		return locales.ModeSmart()
+	case 2:
+		return locales.ModeLongevity()
+	case 3:
+		return locales.ModeCustom()
+	default:
+		return dashNone
+	}
+}
+
 func formatBankTemps(t1, t2 *int) string {
 	switch {
 	case t1 != nil && t2 != nil:
@@ -171,13 +187,18 @@ func (a *App) renderPowerBankLive(c *ui.Context, d dev) {
 					uikit.FactRow(theme.IcThermo, locales.FactTemperature(), formatBankTemps(pb.Temperature1C, pb.Temperature2C), true, nil)
 					uikit.FactRow(theme.IcHeart, locales.FactHealth(), fmtInt(pb.BatteryHealthPercent, "%"), true, nil)
 					uikit.FactRow(theme.IcSun, locales.FactBrightness(), fmtInt(pb.ScreenBrightness, "%"), true, nil)
+					if cur.m.ChargingModes {
+						uikit.FactRow(theme.IcBolt, locales.FactChargingMode(), bankModeName(pb), false, func() {
+							a.tabSignal(cur.ID()).Set(TabSettings)
+						})
+					}
 
 					serial := cleanStr(pb.Serial)
 					if serial == "" {
 						serial = cur.set.Name
 					}
 					uikit.FactRow(nil, locales.FactSerial(), orDash(serial), true, nil)
-					uikit.FactRow(nil, locales.FactFirmware(), orDash(cleanStr(pb.Firmware)), true, nil)
+					uikit.FactRow(nil, locales.FactFirmware(), displayFirmware(pb.ESP32Firmware, pb.Firmware), true, nil)
 					uikit.FactRow(nil, locales.FactMAC(), orDash(cleanStr(pb.MACAddress)), true, nil)
 				})
 			}
@@ -315,8 +336,21 @@ func bankPortCard(p device.Port) {
 
 		uikit.Hairline()
 
-		// Concise live state line.
-		ui.Text(stateLine).Style(
+		// Concise live state line (preferring decoded protocol / cable info when active).
+		footLine := stateLine
+		if p.Active {
+			proto := cleanStr(p.ChargingInfo)
+			cable := cleanStr(p.Cable)
+			switch {
+			case proto != "" && cable != "":
+				footLine = proto + " · " + cable
+			case proto != "":
+				footLine = proto
+			case cable != "":
+				footLine = cable
+			}
+		}
+		ui.Text(footLine).Style(
 			s.FontSize(12),
 			s.FontWeight(theme.WeightRegular),
 			s.TextColor(stateColor),

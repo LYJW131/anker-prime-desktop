@@ -25,7 +25,7 @@ func ErrText(err error) string {
 	case errors.As(err, &rej):
 		return locales.ErrCoverRejected(fmt.Sprintf("0x%04X", rej.Command), fmt.Sprintf("0x%02X", rej.Result))
 	case errors.As(err, &cmdRej):
-		return locales.ErrCoverRejected(fmt.Sprintf("0x%04X", cmdRej.Command), fmt.Sprintf("0x%02X", cmdRej.Result))
+		return locales.ErrCommandRejected(fmt.Sprintf("0x%04X", cmdRej.Command), fmt.Sprintf("0x%02X", cmdRej.Result))
 	case errors.Is(err, link.ErrManual):
 		return locales.ErrManual()
 	case errors.Is(err, link.ErrNoUserID):
@@ -87,6 +87,8 @@ func NoticeText(n *store.Notice) string {
 		what = locales.NoticeDeviceAdded(n.Subject)
 	case store.NoticeUserIDSaved:
 		what = locales.NoticeUserIDSaved()
+	case store.NoticeControlFailed:
+		what = locales.NoticeControlFailed()
 	}
 	if n.Err == nil {
 		return what

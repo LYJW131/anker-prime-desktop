@@ -3,11 +3,13 @@ package ui
 import (
 	"fmt"
 	"math"
+	"time"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/LYJW131/anker-prime-desktop/internal/cover"
+	"github.com/LYJW131/anker-prime-desktop/internal/link"
 	"github.com/LYJW131/anker-prime-desktop/internal/ui/theme"
 	"github.com/LYJW131/anker-prime-desktop/internal/ui/uikit"
 	"github.com/LYJW131/anker-prime-desktop/locales"
@@ -35,7 +37,36 @@ func (a *App) coverGridCols(c *ui.Context) int {
 
 // renderCoversTab renders the charger's 240x240 screen cover gallery and transfer progress.
 func (a *App) renderCoversTab(c *ui.Context, d dev) {
+	deviceID := d.ID()
 	dropOver := ui.NewSignal(false)
+
+	ssEnabled := func() bool {
+		if ch := d.charger(); ch.ScreensaverEnabled != nil {
+			return *ch.ScreensaverEnabled
+		}
+		return true
+	}
+	ssSig := ui.NewSignal(ssEnabled())
+	var ssHoldUntil time.Time
+	ui.Watch(func() uint64 { return d.st.Ver.Get() }, func(_, _ uint64) {
+		ch := d.charger()
+		if ch.ScreensaverEnabled == nil {
+			return
+		}
+		want := *ch.ScreensaverEnabled
+		if ssSig.Peek() == want {
+			ssHoldUntil = time.Time{}
+			return
+		}
+		if a.nowOf(c).Before(ssHoldUntil) {
+			return
+		}
+		ssSig.Set(want)
+	})
+	ssDisabled := func() bool {
+		d.st.Ver.Get()
+		return d.st.Status.Phase != link.PhaseConnected
+	}
 
 	container := ui.Box().Style(
 		s.Position(s.Relative),
@@ -57,58 +88,86 @@ func (a *App) renderCoversTab(c *ui.Context, d dev) {
 	})
 
 	container.Children(func() {
-		// Gallery / empty state rebuilds only when the library or locale changes
-		// (never on per-second telemetry ticks so open menus and hover states stay intact).
-		ui.Dynamic(func() {
-			a.Store.CoversVer.Get()
-			a.LocaleVer.Get()
-			items := a.Store.Covers
-			if len(items) == 0 {
-				ui.Column().Style(
+		ui.Column().Style(s.Width(s.Fill), s.Gap(16)).Children(func() {
+			if d.m.ScreensaverToggle {
+				ui.Row().Style(
+					uikit.StCard,
 					s.Width(s.Fill),
-					s.Padding(56, 24),
-					s.Gap(12),
+					s.Height(50),
+					s.PaddingX(theme.PadCard),
 					s.Align(s.Center),
-					s.Justify(s.Center),
+					s.Justify(s.SpaceBetween),
+					s.Gap(16),
 				).Children(func() {
-					ui.Box().Style(
-						s.Size(44, 44),
-						s.Radius(14),
-						s.Background(theme.Ink.Surface),
-						s.BorderColor(theme.Ink.Border),
-						s.BorderWidth(1),
-						s.Align(s.Center),
-						s.Justify(s.Center),
-						s.MarginBottom(2),
-					).Children(func() {
-						ui.Icon(theme.IcCover).Style(s.Size(20, 20), s.TextColor(theme.Ink.TextSecondary))
-					})
-					ui.Text(locales.CoversEmpty()).Style(
-						theme.DisplayStyleFor(locales.CoversEmpty(), 16),
-						s.TextColor(theme.Ink.Text),
-						s.TextAlign(s.Center),
-					)
-					ui.Box().Style(s.MarginTop(4)).Children(func() {
-						uikit.Button(locales.CoversAdd(), uikit.BtnPrimary, theme.IcPlus, func() {
-							if a.Act != nil && a.Dev != nil {
-								a.Act.ChooseImage(a.Dev.AddCover)
-							}
-						})
-					})
+					ui.Text(func() string {
+						a.LocaleVer.Get()
+						return locales.CoversDisplay()
+					}).Style(uikit.StRowTitle, s.SingleLine(true))
+					uikit.Toggle(ssSig, "", func(on bool) {
+						ssHoldUntil = a.nowOf(c).Add(1500 * time.Millisecond)
+						if a.Dev != nil {
+							a.Dev.SetScreensaverEnabled(deviceID, on)
+						}
+					}).Label(func() string {
+						a.LocaleVer.Get()
+						return locales.CoversDisplay()
+					}).Disabled(ssDisabled)
 				})
-				return
 			}
 
-			ui.Box().Style(
-				s.Width(s.Fill),
-				s.Gap(16),
-				s.Columns(func() s.TrackList {
-					return s.Repeat(a.coverGridCols(c), s.Fr(1))
-				}),
-			).Children(func() {
-				for _, it := range items {
-					a.renderCoverTile(c, d, it)
+			// Gallery / empty state rebuilds only when the library or locale changes
+			// (never on per-second telemetry ticks so open menus and hover states stay intact).
+			ui.Dynamic(func() {
+				a.Store.CoversVer.Get()
+				a.LocaleVer.Get()
+				items := a.Store.Covers
+				if len(items) == 0 {
+					ui.Column().Style(
+						s.Width(s.Fill),
+						s.Padding(56, 24),
+						s.Gap(12),
+						s.Align(s.Center),
+						s.Justify(s.Center),
+					).Children(func() {
+						ui.Box().Style(
+							s.Size(44, 44),
+							s.Radius(14),
+							s.Background(theme.Ink.Surface),
+							s.BorderColor(theme.Ink.Border),
+							s.BorderWidth(1),
+							s.Align(s.Center),
+							s.Justify(s.Center),
+							s.MarginBottom(2),
+						).Children(func() {
+							ui.Icon(theme.IcCover).Style(s.Size(20, 20), s.TextColor(theme.Ink.TextSecondary))
+						})
+						ui.Text(locales.CoversEmpty()).Style(
+							theme.DisplayStyleFor(locales.CoversEmpty(), 16),
+							s.TextColor(theme.Ink.Text),
+							s.TextAlign(s.Center),
+						)
+						ui.Box().Style(s.MarginTop(4)).Children(func() {
+							uikit.Button(locales.CoversAdd(), uikit.BtnPrimary, theme.IcPlus, func() {
+								if a.Act != nil && a.Dev != nil {
+									a.Act.ChooseImage(a.Dev.AddCover)
+								}
+							})
+						})
+					})
+					return
 				}
+
+				ui.Box().Style(
+					s.Width(s.Fill),
+					s.Gap(16),
+					s.Columns(func() s.TrackList {
+						return s.Repeat(a.coverGridCols(c), s.Fr(1))
+					}),
+				).Children(func() {
+					for _, it := range items {
+						a.renderCoverTile(c, d, it)
+					}
+				})
 			})
 		})
 
