@@ -25,6 +25,7 @@ const (
 	sleepLongest  = 30 * time.Minute
 	selectSettle  = 4 * time.Second // a select of pixels already on the charger
 	pushSettle    = 6 * time.Second // the screen switching after a push
+	confirmReply  = 2 * time.Second // the answer to asking for the button again
 	busyThreshold = 0.05            // watts that count as flowing
 )
 
@@ -125,7 +126,7 @@ func (d *Device) setStatus(fn func(*Status)) {
 }
 
 func (d *Device) phase(p Phase, err error) {
-	d.setStatus(func(s *Status) { s.Phase, s.Err = p, err })
+	d.setStatus(func(s *Status) { s.Phase, s.Err, s.Confirm = p, err, false })
 }
 
 // Run keeps the device connected until ctx ends.
@@ -235,7 +236,7 @@ func (d *Device) connectOnce(ctx context.Context, changed <-chan struct{}, want 
 		}
 	}()
 
-	d.setStatus(func(s *Status) { s.Phase, s.Name = PhaseConnecting, want.Name })
+	d.setStatus(func(s *Status) { s.Phase, s.Name, s.Confirm = PhaseConnecting, want.Name, false })
 	p, err := d.cfg.Central.Connect(cctx, want.ID)
 	if errors.Is(err, ble.ErrUnknownPeripheral) {
 		// The system forgot it (bluetoothd restarted, another Mac):

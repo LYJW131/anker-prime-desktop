@@ -2,6 +2,7 @@ package link
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -29,6 +30,7 @@ type session struct {
 	rearmed   bool      // re-armed once in the current silence
 	idleSince time.Time // power bank: when flow last stopped
 	coverID   int       // charger: E1, -1 until reported
+	confirmBy time.Time // when the time to press the device's button is up, zero when it asks for none
 }
 
 // frame is one decrypted frame.
@@ -74,6 +76,9 @@ func (s *session) run(ctx context.Context, probing bool) error {
 		case j := <-s.d.jobs:
 			j.done <- s.runJob(ctx, j)
 		case now := <-tick.C:
+			if err := s.renewConfirm(ctx, now); err != nil {
+				return err
+			}
 			silent := now.Sub(s.lastFrame)
 			switch {
 			case silent >= stallAfter:
@@ -310,9 +315,52 @@ func (s *session) feed(chunk []byte) []frame {
 		now := time.Now()
 		s.lastFrame, s.rearmed = now, false
 		out = append(out, frame{cmd: f.Command, plain: plain})
+		if f.Command == ff09.CmdAuth {
+			s.authReply(plain, now)
+		}
 		s.decode(f.Command, plain, now)
 	}
 	return out
+}
+
+// authReply follows the 0x0027 replies. A power bank that does not know the
+// account ID asks for a press of its button and streams meanwhile; after the
+// press it sends 0x0027 again, with an OK.
+func (s *session) authReply(plain []byte, now time.Time) {
+	window, ok := ff09.AuthConfirmWindow(plain)
+	if !ok {
+		s.setConfirm(time.Time{})
+		return
+	}
+	s.d.cfg.Log.Info("press the device's button to accept the account ID", "within", window)
+	s.setConfirm(now.Add(window))
+}
+
+// renewConfirm asks again once the time to press the button is up, so that a
+// later press still counts.
+func (s *session) renewConfirm(ctx context.Context, now time.Time) error {
+	if s.confirmBy.IsZero() || now.Before(s.confirmBy) {
+		return nil
+	}
+	steps, err := ff09.SessionSteps(ff09.EpochOf(now), s.uid)
+	if err != nil {
+		return err
+	}
+	auth := steps[len(steps)-1]
+	auth.ExpectReply, auth.Timeout = true, confirmReply
+	if _, err = s.step(ctx, auth); errors.Is(err, ErrNoResponse) {
+		s.setConfirm(time.Time{})
+		return nil
+	}
+	return err
+}
+
+func (s *session) setConfirm(by time.Time) {
+	changed := by.IsZero() != s.confirmBy.IsZero()
+	s.confirmBy = by
+	if changed {
+		s.d.setStatus(func(st *Status) { st.Confirm = !by.IsZero() })
+	}
 }
 
 func (s *session) decode(cmd uint16, plain []byte, now time.Time) {

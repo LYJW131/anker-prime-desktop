@@ -80,6 +80,10 @@ func BuildPhaseView(enabled bool, phase link.Phase, st link.Status, stale bool, 
 			v.Word, v.Tone, v.Icon, v.Pulse = locales.StateWaiting(), ToneAccent, nil, true
 			v.Title, v.Subtitle = locales.DeadWaitingTitle(), serial
 		}
+		if st.Confirm {
+			v.Word, v.Tone, v.Icon, v.Pulse = locales.StateConfirm(), ToneWarning, nil, true
+			v.Title, v.Subtitle = locales.StateConfirm(), locales.DeadConfirmLine()
+		}
 	case link.PhaseDisconnected:
 		v.Word, v.Tone, v.Icon = locales.StateDisconnected(), ToneWarning, theme.IcSync
 		v.Title, v.Subtitle = locales.StateDisconnected(), locales.DeadDisconnectedLine()

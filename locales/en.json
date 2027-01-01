@@ -138,6 +138,10 @@
   "@stateWaiting": {
     "description": "Connected, before the first numbers."
   },
+  "stateConfirm": "Press Its Button",
+  "@stateConfirm": {
+    "description": "Connected, but the device wants its own button pressed before it accepts the account ID."
+  },
   "stateDisconnected": "Disconnected",
   "@stateDisconnected": {
     "description": "Lost or dropped; a retry may follow."
@@ -191,6 +195,10 @@
   "deadWaitingTitle": "Connected, waiting for data",
   "@deadWaitingTitle": {
     "description": "A device's page while it shows nothing but its state."
+  },
+  "deadConfirmLine": "Press the button on the device to accept this account ID",
+  "@deadConfirmLine": {
+    "description": "Under stateConfirm on a device's page that has no data yet."
   },
   "tabLive": "Status",
   "@tabLive": {

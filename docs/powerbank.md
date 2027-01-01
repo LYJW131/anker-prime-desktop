@@ -179,6 +179,23 @@ than 26 seconds**, so both "no account ID needed" and "account ID needed" predic
 exactly the same recording. That is the failure mode this repository's own notes
 warn about, walked into anyway.
 
+### A new account ID needs the button
+
+An A110B answers `0x0027` with a 40-character ID it has not seen with
+
+    09 A1 02 1E 00
+
+Result code `0x09`, then `A1` as a bare u16: `0x001E` = 30, the seconds to press
+its button. What recordings of it showed:
+
+- telemetry streams in the meantime, in plaintext even after the authenticated
+  `0x0200`; sessions with an accepted ID are encrypted;
+- on the press it sends `0x0027` again by itself, with `00`, and it remembers the
+  ID: later sessions get `00` at once;
+- sending `0x0027` again gets the same `09` reply. A press 43 s after the first
+  request and 7 s after the last was accepted;
+- without a press the link was still up after 50 s.
+
 `0x020A` remains charger-only: the bank has never been sent one and streams
 without it.
 

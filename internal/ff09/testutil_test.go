@@ -92,6 +92,7 @@ type specJSON struct {
 		Cmd020AA2       string `json:"cmd_020a_a2"`
 		AccountIDLength int    `json:"account_id_length"`
 		PublicKeyLength int    `json:"public_key_length"`
+		AuthConfirm     byte   `json:"auth_confirm"`
 	} `json:"handshake"`
 	Cover struct {
 		CommandSelect        uint16         `json:"command_select"`

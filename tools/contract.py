@@ -221,6 +221,7 @@ def build_spec() -> dict:
             "cmd_0022_a5": ff09.CMD_0022_A5.decode("ascii"),
             "cmd_020a_a2": ff09.CMD_020A_A2.hex(),
             "account_id_length": 40,
+            "auth_confirm": ff09.AUTH_CONFIRM,
             "public_key_length": 64,
         },
         "cover": {

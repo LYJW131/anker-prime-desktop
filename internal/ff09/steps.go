@@ -1,6 +1,7 @@
 package ff09
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"time"
@@ -106,6 +107,22 @@ func SessionSteps(epoch uint32, accountID string) ([]Step, error) {
 		steps = append(steps, s27)
 	}
 	return steps, nil
+}
+
+// AuthConfirmWindow reads a 0x0027 reply. ok is true when the device wants its
+// button pressed before it accepts the account ID, within the returned time.
+// A1 is a bare u16le of seconds, without a type tag.
+func AuthConfirmWindow(plain []byte) (window time.Duration, ok bool) {
+	ack, err := ParseAck(plain)
+	if err != nil || ack.Result != AuthConfirm {
+		return 0, false
+	}
+	for _, t := range ack.TLVs {
+		if t.Type == 0xA1 && len(t.Value) == 2 {
+			return time.Duration(binary.LittleEndian.Uint16(t.Value)) * time.Second, true
+		}
+	}
+	return 0, false
 }
 
 // StatusProbeBody is the 0x0200 request: A1 21, FE the bare epoch.

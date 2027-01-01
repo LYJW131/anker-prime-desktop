@@ -147,6 +147,10 @@ const (
 	ResultOverflow         byte = 0x12 // chunks sent without waiting for acks
 )
 
+// AuthConfirm is the result code of a 0x0027 reply that wants the device's
+// button pressed before the account ID is accepted (AuthConfirmWindow).
+const AuthConfirm byte = 0x09
+
 // Pauses and timeouts of the session driver, from debugger session.py and
 // cover.py.
 const (

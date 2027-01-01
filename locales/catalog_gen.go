@@ -520,6 +520,24 @@ func (msgs Messages) StateWaiting() string {
 	return Catalog.Format(msgs.locale, "stateWaiting", nil)
 }
 
+// StateConfirm says "Press Its Button"
+// in the language the app shows.
+//
+// Connected, but the device wants its own button pressed before it accepts
+// the account ID.
+func StateConfirm() string {
+	return Catalog.Say("stateConfirm", nil)
+}
+
+// StateConfirm says "Press Its Button"
+// in the language of msgs.
+//
+// Connected, but the device wants its own button pressed before it accepts
+// the account ID.
+func (msgs Messages) StateConfirm() string {
+	return Catalog.Format(msgs.locale, "stateConfirm", nil)
+}
+
 // StateDisconnected says "Disconnected"
 // in the language the app shows.
 //
@@ -710,6 +728,22 @@ func DeadWaitingTitle() string {
 // A device's page while it shows nothing but its state.
 func (msgs Messages) DeadWaitingTitle() string {
 	return Catalog.Format(msgs.locale, "deadWaitingTitle", nil)
+}
+
+// DeadConfirmLine says "Press the button on the device to accept this account ID"
+// in the language the app shows.
+//
+// Under stateConfirm on a device's page that has no data yet.
+func DeadConfirmLine() string {
+	return Catalog.Say("deadConfirmLine", nil)
+}
+
+// DeadConfirmLine says "Press the button on the device to accept this account ID"
+// in the language of msgs.
+//
+// Under stateConfirm on a device's page that has no data yet.
+func (msgs Messages) DeadConfirmLine() string {
+	return Catalog.Format(msgs.locale, "deadConfirmLine", nil)
 }
 
 // TabLive says "Status"

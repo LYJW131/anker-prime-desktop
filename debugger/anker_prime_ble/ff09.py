@@ -437,6 +437,24 @@ def handshake_steps() -> list[tuple[int, list[tuple[int, bytes]], bool]]:
     ]
 
 
+# 0x0027 reply code: the device wants its button pressed before it accepts an
+# account ID it has not seen. Seen on the A110B as `09 A1 02 1E 00`.
+AUTH_CONFIRM = 0x09
+
+
+def auth_confirm_seconds(payload: bytes) -> Optional[int]:
+    """How long a 0x0027 reply gives to press the button, None if it asks for none.
+
+    A1 is a bare u16le, without the type tag most values carry.
+    """
+    if not payload or payload[0] != AUTH_CONFIRM:
+        return None
+    for tlv_type, value in parse_tlv(payload, 1):
+        if tlv_type == 0xA1 and len(value) == 2:
+            return int.from_bytes(value, "little")
+    return None
+
+
 def post_session_steps(
     user_id: Optional[str] = None,
     password: Optional[bytes] = None,

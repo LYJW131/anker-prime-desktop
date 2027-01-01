@@ -22,6 +22,7 @@
     "cmd_0022_a5": "CST-8",
     "cmd_020a_a2": "045553",
     "account_id_length": 40,
+    "auth_confirm": 9,
     "public_key_length": 64
   },
   "cover": {

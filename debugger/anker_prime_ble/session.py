@@ -198,6 +198,10 @@ class Session:
             plain=payload.hex().upper(), raw=raw.hex().upper(),
         )
         self._last_frame_at = time.monotonic()
+        if frame.command == 0x0027:
+            wait = ff09.auth_confirm_seconds(payload)
+            if wait is not None:
+                log.warning("new account ID: press the device's button within %ds", wait)
         self.on_frame(frame.command, payload)
         if self._pending is not None:
             expected, future = self._pending
