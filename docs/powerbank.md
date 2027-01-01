@@ -41,10 +41,14 @@ and A in turn:
 - the handshake, `0x0200` and `0x0300` decode with the map below. A small 5 V
   load moved from port to port showed up in that port's block alone, and `0xA6`
   read the same power each time: C1 3.4 W, C2 1.6 W, A 3.4 W;
-- C1 kept its last 3.4 W after the load came off, the sticky power slot again.
+- C1 kept its last 3.4 W after the load came off, the sticky power slot again;
+- `0x0202` to `0x0207` work as on the A110G: language, auto-lock, always-on,
+  brightness, all three charging modes, Pomodoro switch and duration, and every
+  clock setting were each written, read back from `0x0200` and restored.
 
-Not tested yet: output above 5 V, two ports at once, the charging base and every
-control command. The app offers no device settings for it until they are.
+Not tested yet: output above 5 V, two ports at once, the charging base, whether
+a custom charging mode really limits the ports, and the protocol mask
+(`0x021D`), which the app does not offer for it.
 `internal/device/testdata/gen_quirks.py` keeps one `0x0300` frame from the
 charging session, noted down cut off inside C2's block:
 
