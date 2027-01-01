@@ -44,11 +44,13 @@ and A in turn:
 - C1 kept its last 3.4 W after the load came off, the sticky power slot again;
 - `0x0202` to `0x0207` work as on the A110G: language, auto-lock, always-on,
   brightness, all three charging modes, Pomodoro switch and duration, and every
-  clock setting were each written, read back from `0x0200` and restored.
+  clock setting were each written, read back from `0x0200` and restored;
+- `0x021D` is acknowledged with `00` for every UFCS/SCP combination on C1 and C2.
+  The mask echoes nowhere in `0x0200`, so the ACK is the only evidence.
 
-Not tested yet: output above 5 V, two ports at once, the charging base, whether
-a custom charging mode really limits the ports, and the protocol mask
-(`0x021D`), which the app does not offer for it.
+Not tested yet: output above 5 V, two ports at once, the charging base, and
+whether a custom charging mode or the protocol mask changes what a port
+negotiates.
 `internal/device/testdata/gen_quirks.py` keeps one `0x0300` frame from the
 charging session, noted down cut off inside C2's block:
 

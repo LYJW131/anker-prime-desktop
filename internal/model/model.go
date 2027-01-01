@@ -92,14 +92,14 @@ var Models = []Model{
 		Ports: []string{"C1", "C2", "A", "DOCK"},
 	},
 	{
-		// Same telemetry and settings as the A110G, except the port protocols:
-		// 0x021D has not been tried on this model.
+		// Same telemetry and settings as the A110G.
 		ID: A110B, Family: FamilyPowerBank, Kind: device.KindPowerBank,
 		ModelByte: 0x06,
 		IdleSleep: true,
 		ChargingModes: true, BidirectionalCustomMode: true,
 		DisplayBrightness: true, AutoLockCount: 4, AlwaysOnActive: true, LanguageCount: 2,
 		ClockScreensaver: true, ClockCustomText: true, Pomodoro: true,
+		ProtocolPorts: 2, ProtocolBits: 0x0003, DefaultProtocolMask: 0x0003,
 		Ports: []string{"C1", "C2", "A", "DOCK"},
 	},
 }

@@ -12,7 +12,7 @@ Supported models today:
 |---|---|---|
 | A2687 | Anker Prime Charger (160W) | per-port V/A/W, 6-hour port history, cable rating, charging protocol, attached device, per-port power switch & countdown timer, charging modes (AI 2.0 / Standard / Custom), display/rotation/language, protocol management, custom screen covers & screensaver toggle |
 | A110G | Anker Prime Power Bank (20K, 220W) | battery, flow in and out, time to full, temperatures, health, per-port V/A/W & cable/protocol info, idle sleep, charging modes (Smart / Longevity / Custom bidirectional budgets), display & always-on, clock screensaver (themes & custom text), Pomodoro timer, protocol management |
-| A110B | Anker Prime Power Bank (20K, 220W) | the same as the A110G, without protocol management |
+| A110B | Anker Prime Power Bank (20K, 220W) | the same as the A110G |
 
 Other Anker Prime devices show up in the add-device list as not supported
 yet. [docs/adding-a-device.md](docs/adding-a-device.md) is the path from such
