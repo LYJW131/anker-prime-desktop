@@ -12,7 +12,7 @@ type Kind string
 
 const (
 	KindCharger   Kind = "charger"   // Anker Prime 160W charger, A2687
-	KindPowerBank Kind = "powerbank" // Anker Prime Power Bank 20K 220W, A110G
+	KindPowerBank Kind = "powerbank" // Anker Prime Power Bank 20K 220W, A110G and A110B
 )
 
 // Port is one physical port. The charger's ports always point out; the
@@ -84,7 +84,7 @@ type Charger struct {
 	TotalOutputPowerW  *float64           `json:"total_output_power_w"`
 }
 
-// PowerBank is the A110G's state.
+// PowerBank is the state of the A110G and A110B.
 type PowerBank struct {
 	Identity
 	StateCode            *int     `json:"state_code"`

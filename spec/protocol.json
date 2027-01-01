@@ -506,7 +506,7 @@
       }
     },
     "powerbank": {
-      "name": "Anker Prime Power Bank (20K, 220W) \u2014 A110G",
+      "name": "Anker Prime Power Bank (20K, 220W) \u2014 A110G / A110B",
       "name_prefix": null,
       "needs_account_id": true,
       "needs_realtime_probe": false,

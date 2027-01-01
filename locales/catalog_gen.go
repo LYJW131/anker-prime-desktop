@@ -295,7 +295,7 @@ func (msgs Messages) ModelA2687() string {
 // ModelA110G says "Anker Prime Power Bank (20K, 220W)"
 // in the language the app shows.
 //
-// Model A110G's full name.
+// Full name of the models A110G and A110B.
 func ModelA110G() string {
 	return Catalog.Say("modelA110G", nil)
 }
@@ -303,7 +303,7 @@ func ModelA110G() string {
 // ModelA110G says "Anker Prime Power Bank (20K, 220W)"
 // in the language of msgs.
 //
-// Model A110G's full name.
+// Full name of the models A110G and A110B.
 func (msgs Messages) ModelA110G() string {
 	return Catalog.Format(msgs.locale, "modelA110G", nil)
 }
@@ -327,7 +327,8 @@ func (msgs Messages) ModelShortA2687() string {
 // ModelShortA110G says "Prime Power Bank 20K"
 // in the language the app shows.
 //
-// Model A110G's name in the sidebar and the panel, which are narrow.
+// Name of the models A110G and A110B in the sidebar and the panel, which
+// are narrow.
 func ModelShortA110G() string {
 	return Catalog.Say("modelShortA110G", nil)
 }
@@ -335,7 +336,8 @@ func ModelShortA110G() string {
 // ModelShortA110G says "Prime Power Bank 20K"
 // in the language of msgs.
 //
-// Model A110G's name in the sidebar and the panel, which are narrow.
+// Name of the models A110G and A110B in the sidebar and the panel, which
+// are narrow.
 func (msgs Messages) ModelShortA110G() string {
 	return Catalog.Format(msgs.locale, "modelShortA110G", nil)
 }

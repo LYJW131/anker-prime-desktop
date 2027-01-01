@@ -16,7 +16,8 @@ type ID string
 
 const (
 	A2687 ID = "A2687" // Anker Prime Charger (160W, 3 ports)
-	A110G ID = "A110G" // Anker Prime Power Bank (20K, 220W)
+	A110G ID = "A110G" // Anker Prime Power Bank (20K, 220W), Black Myth: Wukong edition
+	A110B ID = "A110B" // Anker Prime Power Bank (20K, 220W)
 )
 
 // Family groups models that share a page layout and an icon.
@@ -89,6 +90,14 @@ var Models = []Model{
 		ClockScreensaver: true, ClockCustomText: true, Pomodoro: true,
 		ProtocolPorts: 2, ProtocolBits: 0x0003, DefaultProtocolMask: 0x0003,
 		Ports: []string{"C1", "C2", "A", "DOCK"},
+	},
+	{
+		// Same telemetry as the A110G. None of its control commands has been
+		// tried on this model, so it offers none.
+		ID: A110B, Family: FamilyPowerBank, Kind: device.KindPowerBank,
+		ModelByte: 0x06,
+		IdleSleep: true,
+		Ports:     []string{"C1", "C2", "A", "DOCK"},
 	},
 }
 

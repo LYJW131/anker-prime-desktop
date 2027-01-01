@@ -34,7 +34,7 @@ func main() {
 
 	m, ok := model.ByID(model.ID(*modelID))
 	if *id == "" || !ok {
-		fmt.Fprintln(os.Stderr, "usage: linkprobe -id <id> -model <A2687|A110G> [-for 20s] [-cover img -cover-id 1003]")
+		fmt.Fprintln(os.Stderr, "usage: linkprobe -id <id> -model <A2687|A110G|A110B> [-for 20s] [-cover img -cover-id 1003]")
 		os.Exit(2)
 	}
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))

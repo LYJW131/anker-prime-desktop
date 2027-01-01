@@ -32,6 +32,14 @@ func TestMatchRealAdverts(t *testing.T) {
 	}
 }
 
+// An A110B's manufacturer data as scanned, with the MAC zeroed.
+func TestMatchA110B(t *testing.T) {
+	m, prime, ok := Match(mfr(t, "0200000000000002b4063559550004"), "")
+	if !prime || !ok || m.ID != A110B {
+		t.Errorf("A110B: got %q prime=%v ok=%v, want %s", m.ID, prime, ok, A110B)
+	}
+}
+
 func TestMatchUnsupportedPrime(t *testing.T) {
 	m, prime, ok := Match(mfr(t, "027ce91377c36402b40b444a573704"), "AXXXX")
 	if !prime || ok || m.ID != "" {

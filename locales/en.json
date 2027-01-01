@@ -78,7 +78,7 @@
   },
   "modelA110G": "Anker Prime Power Bank (20K, 220W)",
   "@modelA110G": {
-    "description": "Model A110G's full name."
+    "description": "Full name of the models A110G and A110B."
   },
   "modelShortA2687": "Prime Charger 160W",
   "@modelShortA2687": {
@@ -86,7 +86,7 @@
   },
   "modelShortA110G": "Prime Power Bank 20K",
   "@modelShortA110G": {
-    "description": "Model A110G's name in the sidebar and the panel, which are narrow."
+    "description": "Name of the models A110G and A110B in the sidebar and the panel, which are narrow."
   },
   "modelByte": "Model {code}",
   "@modelByte": {
