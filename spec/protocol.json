@@ -22,6 +22,7 @@
     "cmd_0022_a5": "CST-8",
     "cmd_020a_a2": "045553",
     "account_id_length": 40,
+    "auth_confirm": 9,
     "public_key_length": 64
   },
   "cover": {
@@ -506,7 +507,7 @@
       }
     },
     "powerbank": {
-      "name": "Anker Prime Power Bank (20K, 220W) \u2014 A110G",
+      "name": "Anker Prime Power Bank (20K, 220W) \u2014 A110G / A110B",
       "name_prefix": null,
       "needs_account_id": true,
       "needs_realtime_probe": false,

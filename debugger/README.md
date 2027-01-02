@@ -6,6 +6,7 @@ desk, which turned out to speak the same BLE protocol:
 | device | model | what it reports |
 |---|---|---|
 | Prime Power Bank (20K, 220W) | A110G | battery %, per-port V/A/W both directions, totals, time to full, thermal state, 2 temperatures, Pomodoro timer |
+| Prime Power Bank (20K, 220W) | A110B | the same; the charging base and output above 5 V are untested |
 | Prime 160W charger | A2687 | per-port V/A/W, cable rating, fast-charge protocol, attached-device identity |
 
 Both push telemetry at roughly 1 Hz over BLE once a session is open. The usual
@@ -27,7 +28,7 @@ anker_prime_ble/
 ├── device.py     shared port/state shapes and the device interface
 ├── session.py    shared BLE session, handshake driver, capture recording
 ├── charger.py    A2687 telemetry + 0x021F select + 0x0220/0x0221 transfer
-├── powerbank.py  A110G telemetry decoding
+├── powerbank.py  A110G / A110B telemetry decoding
 ├── cloud.py      Anker login, screensaver list, OSS token, add_manual
 ├── image.py      240×240 JPEG crop + CRC32 hash_code
 ├── cover.py      register a local image and push pixels over BLE

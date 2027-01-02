@@ -295,7 +295,7 @@ func (msgs Messages) ModelA2687() string {
 // ModelA110G says "Anker Prime Power Bank (20K, 220W)"
 // in the language the app shows.
 //
-// Model A110G's full name.
+// Full name of the models A110G and A110B.
 func ModelA110G() string {
 	return Catalog.Say("modelA110G", nil)
 }
@@ -303,7 +303,7 @@ func ModelA110G() string {
 // ModelA110G says "Anker Prime Power Bank (20K, 220W)"
 // in the language of msgs.
 //
-// Model A110G's full name.
+// Full name of the models A110G and A110B.
 func (msgs Messages) ModelA110G() string {
 	return Catalog.Format(msgs.locale, "modelA110G", nil)
 }
@@ -327,7 +327,8 @@ func (msgs Messages) ModelShortA2687() string {
 // ModelShortA110G says "Prime Power Bank 20K"
 // in the language the app shows.
 //
-// Model A110G's name in the sidebar and the panel, which are narrow.
+// Name of the models A110G and A110B in the sidebar and the panel, which
+// are narrow.
 func ModelShortA110G() string {
 	return Catalog.Say("modelShortA110G", nil)
 }
@@ -335,7 +336,8 @@ func ModelShortA110G() string {
 // ModelShortA110G says "Prime Power Bank 20K"
 // in the language of msgs.
 //
-// Model A110G's name in the sidebar and the panel, which are narrow.
+// Name of the models A110G and A110B in the sidebar and the panel, which
+// are narrow.
 func (msgs Messages) ModelShortA110G() string {
 	return Catalog.Format(msgs.locale, "modelShortA110G", nil)
 }
@@ -516,6 +518,24 @@ func StateWaiting() string {
 // Connected, before the first numbers.
 func (msgs Messages) StateWaiting() string {
 	return Catalog.Format(msgs.locale, "stateWaiting", nil)
+}
+
+// StateConfirm says "Press Its Button"
+// in the language the app shows.
+//
+// Connected, but the device wants its own button pressed before it accepts
+// the account ID.
+func StateConfirm() string {
+	return Catalog.Say("stateConfirm", nil)
+}
+
+// StateConfirm says "Press Its Button"
+// in the language of msgs.
+//
+// Connected, but the device wants its own button pressed before it accepts
+// the account ID.
+func (msgs Messages) StateConfirm() string {
+	return Catalog.Format(msgs.locale, "stateConfirm", nil)
 }
 
 // StateDisconnected says "Disconnected"
@@ -708,6 +728,22 @@ func DeadWaitingTitle() string {
 // A device's page while it shows nothing but its state.
 func (msgs Messages) DeadWaitingTitle() string {
 	return Catalog.Format(msgs.locale, "deadWaitingTitle", nil)
+}
+
+// DeadConfirmLine says "Press the button on the device to accept this account ID"
+// in the language the app shows.
+//
+// Under stateConfirm on a device's page that has no data yet.
+func DeadConfirmLine() string {
+	return Catalog.Say("deadConfirmLine", nil)
+}
+
+// DeadConfirmLine says "Press the button on the device to accept this account ID"
+// in the language of msgs.
+//
+// Under stateConfirm on a device's page that has no data yet.
+func (msgs Messages) DeadConfirmLine() string {
+	return Catalog.Format(msgs.locale, "deadConfirmLine", nil)
 }
 
 // TabLive says "Status"

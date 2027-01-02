@@ -34,6 +34,7 @@ type Status struct {
 	Err       error     // the last failure, cleared on connect; see the errors below
 	LastFrame time.Time // any decoded frame
 	Name      string    // advertised name, which is the serial number
+	Confirm   bool      // the device waits for a press of its button to accept the account ID
 }
 
 // Stale reports whether a connected device's numbers are out of date.

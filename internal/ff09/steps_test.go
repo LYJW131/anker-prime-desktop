@@ -56,6 +56,19 @@ func TestSessionSteps(t *testing.T) {
 	}
 }
 
+func TestAuthConfirmWindow(t *testing.T) {
+	// An A110B's answer to a new account ID.
+	window, ok := AuthConfirmWindow([]byte{0x09, 0xA1, 0x02, 0x1E, 0x00})
+	if !ok || window != 30*time.Second {
+		t.Errorf("new account ID: %v %v, want 30s", window, ok)
+	}
+	for _, plain := range [][]byte{nil, {0x00}, {0x00, 0xA1, 0x02, 0x1E, 0x00}, {0x09}, {0x09, 0xA1, 0x01, 0x1E}} {
+		if window, ok := AuthConfirmWindow(plain); ok {
+			t.Errorf("% X: asks for the button within %v", plain, window)
+		}
+	}
+}
+
 func TestArmSteps(t *testing.T) {
 	id := strings.Repeat("0", 40)
 	steps, err := ArmSteps(9, id, false)

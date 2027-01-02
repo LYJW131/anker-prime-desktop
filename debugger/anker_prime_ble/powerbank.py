@@ -1,8 +1,9 @@
-"""Anker Prime Power Bank (20K, 220W) — model A110G — telemetry decoding.
+"""Anker Prime Power Bank (20K, 220W) — models A110G and A110B — telemetry decoding.
 
 Every field here was pinned down by making the hardware change state and
 watching which bytes moved; `docs/powerbank.md` records what was tested for
-each. Firmware v0.0.5.1, re-verified on v0.0.5.2.
+each. Firmware v0.0.5.1, re-verified on v0.0.5.2. The evidence is from an A110G;
+an A110B decoded with the same map, charging on C1 and discharging on C1, C2 and A.
 
 Two encodings are in play and mixing them up is the main trap:
 
@@ -591,7 +592,7 @@ def format_state(state: PowerBankState) -> str:
 
 PROFILE = DeviceProfile(
     key="powerbank",
-    name="Anker Prime Power Bank (20K, 220W) — A110G",
+    name="Anker Prime Power Bank (20K, 220W) — A110G / A110B",
     # The bank advertises its bare serial with no stable prefix, so scanning
     # falls back to the ff09 service UUID.
     name_prefix=None,

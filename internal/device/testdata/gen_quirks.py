@@ -93,6 +93,13 @@ CASES = {
         (0x0200, b""),
         (0x0200, tlv((0xB2, b"\x04" + le16(0)))),
     ]),
+    # A real A110B frame, charging on C1. It was noted down cut off inside C2's
+    # block, so C2 and everything after it must stay unset.
+    "powerbank: A110B, cut short": ("powerbank", [
+        (0x0300, bytes.fromhex(
+            "a10131" "a203041b3d" "a3040401011a" "a4020101" "a5040401a201" "a60404000000"
+            "a7080400000000000000" "a80f0402c6001500a201ff07ffffffff00" "a90f0400000000")),
+    ]),
     "powerbank: identity": ("powerbank", [
         (0x0029, tlv((0xA2, b"Charging"), (0xA3, b"v0.0.5.2"), (0xA4, b"AJ7DLCH0F49600286"), (0xA5, bytes.fromhex("7ce91378cada") + b"AJ7DLCH0F49"))),
         (0x0029, tlv((0xA3, b"zzz"), (0xA4, b"short"), (0xA5, b"ABCDEFGHIJ"))),

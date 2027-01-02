@@ -42,6 +42,8 @@ func TestConstantsMatchSpec(t *testing.T) {
 	eq(t, "account id length", 40, h.AccountIDLength)
 	eq(t, "public key length", len(mustEcdh(t).PublicCoordinates()), h.PublicKeyLength)
 
+	eq(t, "AuthConfirm", AuthConfirm, h.AuthConfirm)
+
 	c := s.Cover
 	eq(t, "CmdSelectCover", CmdSelectCover, c.CommandSelect)
 	eq(t, "CmdTransferStart", CmdTransferStart, c.CommandTransferStart)

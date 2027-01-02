@@ -28,6 +28,37 @@ at 99.4 W, and Anker documents that a bank on the A1902 base cannot output to
 other devices while charging, which matches those captures showing both USB-C
 ports as empty.
 
+## A110B
+
+The regular 20K 220W bank is an **A110B**. Everything else on this page was
+measured on the A110G; this is what an A110B (firmware `v0.0.5.2` MCU,
+`v1.7.0.7` ESP32) showed while charging on C1, then discharging through C1, C2
+and A in turn:
+
+- its model byte is `06` instead of `0A`; the five bytes after it,
+  `35 59 55 00 04`, are the same as on the A110G;
+- `0x0030` answers with `A110B`, `A110B_mcu` and `A110B_esp32`;
+- the handshake, `0x0200` and `0x0300` decode with the map below. A small 5 V
+  load moved from port to port showed up in that port's block alone, and `0xA6`
+  read the same power each time: C1 3.4 W, C2 1.6 W, A 3.4 W;
+- C1 kept its last 3.4 W after the load came off, the sticky power slot again;
+- `0x0202` to `0x0207` work as on the A110G: language, auto-lock, always-on,
+  brightness, all three charging modes, Pomodoro switch and duration, and every
+  clock setting were each written, read back from `0x0200` and restored;
+- `0x021D` is acknowledged with `00` for every UFCS/SCP combination on C1 and C2.
+  The mask echoes nowhere in `0x0200`, so the ACK is the only evidence.
+
+Not tested yet: output above 5 V, two ports at once, the charging base, and
+whether a custom charging mode or the protocol mask changes what a port
+negotiates.
+`internal/device/testdata/gen_quirks.py` keeps one `0x0300` frame from the
+charging session, noted down cut off inside C2's block:
+
+    A2 1B3D         27.61 %
+    A3 01 01 1A     1h26m to full
+    A5 01 A201      41.8 W in
+    A8 02 C600 1500 A201   C1 in, 19.8 V x 2.1 A = 41.6 W, reported 41.8 W
+
 ## Snapshot-only settings (`0x0200`)
 
 `0x0200` carries every writable setting (unlike the A2687 charger, A110G does
@@ -107,8 +138,8 @@ The power bank is the same stack as the A2687 top to bottom, so
   struct).
 
 It advertises `0000ff09` exactly like the charger. Manufacturer data is the same
-shape too — `02 | MAC(6) | 02 B4 | model` — with model byte `0A` for the bank
-against `05` for the charger.
+shape too — `02 | MAC(6) | 02 B4 | model | 5 more bytes` — with model byte `0A`
+for the A110G and `06` for the A110B against `05` for the charger.
 
 ## What is different
 
@@ -147,6 +178,23 @@ This was missed for a long time because **every capture taken here was shorter
 than 26 seconds**, so both "no account ID needed" and "account ID needed" predict
 exactly the same recording. That is the failure mode this repository's own notes
 warn about, walked into anyway.
+
+### A new account ID needs the button
+
+An A110B answers `0x0027` with a 40-character ID it has not seen with
+
+    09 A1 02 1E 00
+
+Result code `0x09`, then `A1` as a bare u16: `0x001E` = 30, the seconds to press
+its button. What recordings of it showed:
+
+- telemetry streams in the meantime, in plaintext even after the authenticated
+  `0x0200`; sessions with an accepted ID are encrypted;
+- on the press it sends `0x0027` again by itself, with `00`, and it remembers the
+  ID: later sessions get `00` at once;
+- sending `0x0027` again gets the same `09` reply. A press 43 s after the first
+  request and 7 s after the last was accepted;
+- without a press the link was still up after 50 s.
 
 `0x020A` remains charger-only: the bank has never been sent one and streams
 without it.

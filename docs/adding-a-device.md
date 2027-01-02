@@ -25,9 +25,10 @@ cd debugger && .venv/bin/python -m anker_prime_ble scan
 ```
 
 A Prime device advertises service `0xFF09` and manufacturer data under
-company `0xFFFF` laid out as `02 | MAC(6) | 02 B4 | model`. The last byte is
-the model byte (`0x05` charger, `0x0A` power bank). The app's add-device
-list already shows such a device, as not supported yet with its model byte.
+company `0xFFFF` laid out as `02 | MAC(6) | 02 B4 | model | 5 more bytes`. The
+model byte is byte 9, right after `02 B4` (`0x05` A2687, `0x0A` A110G, `0x06`
+A110B), not the last one: byte 14 is `0x04` on all three. The app's add-device list already shows
+such a device, as not supported yet with its model byte.
 
 Run the debugger from a terminal that has Bluetooth access, and quit the
 Anker phone app first: a device connected to the phone does not advertise.

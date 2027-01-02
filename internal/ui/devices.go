@@ -248,7 +248,7 @@ func ModelName(id model.ID) string {
 	switch id {
 	case model.A2687:
 		return locales.ModelA2687()
-	case model.A110G:
+	case model.A110G, model.A110B:
 		return locales.ModelA110G()
 	}
 	return string(id)
@@ -259,7 +259,7 @@ func ModelShort(id model.ID) string {
 	switch id {
 	case model.A2687:
 		return locales.ModelShortA2687()
-	case model.A110G:
+	case model.A110G, model.A110B:
 		return locales.ModelShortA110G()
 	}
 	return string(id)

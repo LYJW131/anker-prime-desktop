@@ -387,6 +387,22 @@ func TestNarrowWindowUsesOverlayDrawer(t *testing.T) {
 	}
 }
 
+func TestConfirmOnDeviceShows(t *testing.T) {
+	ui.TakeTurn(t)
+	r := newRig(t, "dark", 1280, 800, false)
+	r.be.Hold(demo.PowerBankID, true)
+	r.a.GoDevice(demo.PowerBankID, TabLive)
+	d := r.a.Store.Device(demo.PowerBankID)
+	for _, last := range []time.Time{{}, r.a.Store.Now()} { // before the first frame, and while streaming
+		d.Status = link.Status{Phase: link.PhaseConnected, Name: demo.PowerBankName, LastFrame: last, Confirm: true}
+		d.Notify()
+		r.tt.Frame()
+		r.tt.Advance(uikit.StatusDelay + 16*time.Millisecond)
+		r.tt.Frame()
+		r.want(t, locales.StateConfirm())
+	}
+}
+
 func TestEveryPhaseHasAState(t *testing.T) {
 	ui.TakeTurn(t)
 	phases := map[link.Phase]string{
